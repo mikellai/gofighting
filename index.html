@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a0f1c" />
+  <title>GoFighting</title>
+  <link rel="icon" href="./assets/portraits/face_rex.webp" />
+  <script type="module" crossorigin src="./assets/index-Bm9Ran-f.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CM0ON_Bc.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="frame">
+      <!-- 由下而上：高解析背景、角色立繪、戰鬥畫布（場景／角色／特效）、HUD 與介面 -->
+      <div id="bg"></div>
+      <div id="art"></div>
+      <div id="game"></div>
+      <div id="ui" aria-live="off"></div>
+    </div>
+    <div id="touch" hidden>
+      <div class="pad-dir" aria-label="方向盤">
+        <i data-bit="5">↖</i><i data-bit="1">↑</i><i data-bit="9">↗</i>
+        <i data-bit="4">←</i><b></b><i data-bit="8">→</i>
+        <i data-bit="6">↙</i><i data-bit="2">↓</i><i data-bit="10">↘</i>
+      </div>
+      <button class="pad-pause" type="button" aria-label="暫停">Ⅱ</button>
+      <div class="pad-atk" aria-label="攻擊鍵">
+        <i data-bit="16">LP<small>輕拳</small></i><i data-bit="32">HP<small>重拳</small></i>
+        <i data-bit="64">LK<small>輕腳</small></i><i data-bit="128">HK<small>重腳</small></i>
+      </div>
+    </div>
+    <p id="rotate" hidden>橫向握持可獲得較大的對戰畫面</p>
+  </div>
+</body>
+</html>
