@@ -39,6 +39,10 @@ class Layout {
     window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !this.touchSeen) { this.touchSeen = true; this.update(); } }, true);
     this.frame.addEventListener('pointerdown', (e) => { const z = this.hit(e); if (z) { e.preventDefault(); z.tap(); } });
     this.frame.addEventListener('pointermove', (e) => { const z = this.hit(e); this.frame.style.cursor = z ? 'pointer' : ''; if (e.pointerType === 'mouse') z?.hover?.(); });
+    // iPhone 的 Safari 不理會 viewport 的禁止縮放，連按兩下、雙指或長按都會放大畫面，必須攔下預設行為（指標事件不受影響）
+    const stop = (e: Event): void => { if (e.cancelable) e.preventDefault(); };
+    for (const n of ['touchstart', 'touchmove', 'touchend', 'dblclick']) this.stage.addEventListener(n, stop, { passive: false });
+    for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, stop, { passive: false });
     // 觸控的使用者手勢在放開時才成立；每次開啟網頁只自動嘗試一次，使用者離開全螢幕後不再強制
     window.addEventListener('touchend', () => { if (this.isPhone && !document.fullscreenElement) void enterFullscreen(); }, { once: true, capture: true });
     this.update();

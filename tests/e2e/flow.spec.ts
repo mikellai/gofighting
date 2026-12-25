@@ -178,6 +178,8 @@ test('手機：第一次觸控自動全螢幕並要求橫向，離開後不再�
   await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await p.evaluate(() => (window as any).__fs)).toBe(0);
   await p.touchscreen.tap(20, 20); await expect.poll(() => p.evaluate(() => [(window as any).__fs, (window as any).__lock, !!document.fullscreenElement])).toEqual([1, ['landscape'], true]);
   await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(200); await p.touchscreen.tap(20, 20); await p.waitForTimeout(200); expect(await p.evaluate(() => (window as any).__fs)).toBe(1);
+  // 連按、雙指都不得觸發瀏覽器的放大
+  expect(await p.evaluate(() => { const hit = (n: string, el: Element): boolean => !el.dispatchEvent(new Event(n, { bubbles: true, cancelable: true })); return ['touchstart', 'touchend', 'dblclick', 'gesturestart'].map((n) => ['.pad-dir', '.pad-atk', '#frame'].every((s) => hit(n, document.querySelector(s)!))); })).toEqual([true, true, true, true]);
   // 手機實際轉橫後，取消舞台的轉向
   await p.setViewportSize({ width: 844, height: 390 }); await expect.poll(() => p.evaluate(() => __bw.layout.turned)).toBe(false); await c.close();
   const t = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), q = await t.newPage(); await q.goto('/'); await q.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await q.evaluate(() => __bw.layout.turned)).toBe(false); await t.close();
