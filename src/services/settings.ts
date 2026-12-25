@@ -1,0 +1,87 @@
+import type { Difficulty } from '../ai/cpu';
+
+export type Action = 'up' | 'left' | 'down' | 'right' | 'LP' | 'HP' | 'LK' | 'HK';
+export const ACTIONS: readonly Action[] = ['up', 'left', 'down', 'right', 'LP', 'HP', 'LK', 'HK'];
+export type KeyMap = Record<Action, string>;
+export type DeviceChoice = 'auto' | 'keyboard' | 'pad1' | 'pad2';
+
+export interface Settings {
+  version: 2;
+  difficulty: Difficulty;
+  /** 0 關閉、1 標準、2 強 */
+  shake: 0 | 1 | 2;
+  reduceFlash: boolean;
+  music: number; sfx: number; mute: boolean;
+  devices: [DeviceChoice, DeviceChoice];
+  keys: [KeyMap, KeyMap];
+}
+
+const KEY = 'gofighting.settings';
+/** 改名前的儲存位置；新位置沒有資料時沿用，之後存檔一律寫入新位置 */
+const OLD_KEY = 'breakwater.settings';
+export const RESERVED_KEYS: readonly string[] = ['Escape', 'Enter', 'F2', 'Tab', 'KeyR'];
+
+export const defaults = (): Settings => ({
+  version: 2, difficulty: 'normal', shake: 1, reduceFlash: false, music: 5, sfx: 8, mute: false,
+  devices: ['auto', 'auto'],
+  keys: [
+    { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD', LP: 'KeyF', HP: 'KeyG', LK: 'KeyH', HK: 'KeyJ' },
+    { up: 'ArrowUp', left: 'ArrowLeft', down: 'ArrowDown', right: 'ArrowRight', LP: 'KeyK', HP: 'KeyL', LK: 'KeyI', HK: 'KeyO' },
+  ],
+});
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const oneOf = <T>(v: unknown, all: readonly T[], d: T): T => (all.includes(v as T) ? (v as T) : d);
+const level = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 10 ? v : d);
+
+/** 逐欄驗證；任何壞資料都回退到該欄預設值。鍵位有缺漏、保留鍵或衝突時整組還原。 */
+export function parseSettings(raw: string | null): Settings {
+  const d = defaults();
+  if (!raw) return d;
+  let o: unknown;
+  try { o = JSON.parse(raw); } catch { return d; }
+  if (!isObj(o) || o.version !== d.version) return d;
+  d.difficulty = oneOf(o.difficulty, ['easy', 'normal', 'hard'] as const, d.difficulty);
+  d.shake = oneOf(o.shake, [0, 1, 2] as const, d.shake);
+  d.reduceFlash = typeof o.reduceFlash === 'boolean' ? o.reduceFlash : d.reduceFlash;
+  d.mute = typeof o.mute === 'boolean' ? o.mute : d.mute;
+  d.music = level(o.music, d.music); d.sfx = level(o.sfx, d.sfx);
+  if (Array.isArray(o.devices) && o.devices.length === 2) {
+    d.devices = o.devices.map((v) => oneOf(v, ['auto', 'keyboard', 'pad1', 'pad2'] as const, 'auto')) as Settings['devices'];
+  }
+  if (Array.isArray(o.keys) && o.keys.length === 2 && o.keys.every(isObj)) {
+    const ks = o.keys as Record<string, unknown>[];
+    const all = ks.flatMap((k) => ACTIONS.map((a) => k[a]));
+    if (all.every((c) => typeof c === 'string' && c && !RESERVED_KEYS.includes(c)) && new Set(all).size === all.length) {
+      d.keys = ks.map((k) => Object.fromEntries(ACTIONS.map((a) => [a, k[a]]))) as unknown as Settings['keys'];
+    }
+  }
+  return d;
+}
+
+/** 檢查鍵位衝突；回傳已使用該鍵的玩家與動作，或 'reserved'。 */
+export function keyConflict(s: Settings, player: 0 | 1, action: Action, code: string): { player: 0 | 1; action: Action } | 'reserved' | null {
+  if (RESERVED_KEYS.includes(code)) return 'reserved';
+  for (const p of [0, 1] as const) for (const a of ACTIONS) {
+    if (s.keys[p][a] === code && !(p === player && a === action)) return { player: p, action: a };
+  }
+  return null;
+}
+
+class SettingsStore {
+  value: Settings;
+  private readonly subs = new Set<(s: Settings) => void>();
+  constructor() {
+    let raw: string | null = null;
+    try { raw = globalThis.localStorage?.getItem(KEY) ?? globalThis.localStorage?.getItem(OLD_KEY) ?? null; } catch { /* 無權限時使用預設值 */ }
+    this.value = parseSettings(raw);
+  }
+  update(p: Partial<Settings>): void { this.value = { ...this.value, ...p }; this.save(); }
+  reset(): void { this.value = defaults(); this.save(); }
+  onChange(fn: (s: Settings) => void): void { this.subs.add(fn); }
+  private save(): void {
+    try { globalThis.localStorage?.setItem(KEY, JSON.stringify(this.value)); } catch { /* 忽略寫入失敗，僅本次有效 */ }
+    this.subs.forEach((f) => f(this.value));
+  }
+}
+export const settings = new SettingsStore();

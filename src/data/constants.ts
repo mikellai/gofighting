@@ -1,0 +1,43 @@
+/** 可調平衡參數。修改後請同步 README 並重跑測試。 */
+export const TICK_RATE = 60;
+export const VIEW_W = 480;
+export const VIEW_H = 270;
+export const STAGE_W = 768;
+export const GROUND_Y = 228;
+export const START_X: readonly [number, number] = [314, 454];
+export const STAGE_MARGIN = 22;
+export const MAX_SEPARATION = 396;
+export const MAX_HP = 1000;
+export const MAX_METER = 300;
+export const ROUND_TICKS = 5940;
+export const INTRO_TICKS = 90;
+export const ROUND_END_TICKS = 170;
+export const KO_FREEZE = 22;
+export const WINS_NEEDED = 2;
+
+export const JUMP_VY = -5.8;
+export const GRAVITY = 0.26;
+export const JUMP_VX = 2.6;
+export const PREJUMP_TICKS = 4;
+export const LAND_TICKS = 3;
+export const LAND_ATTACK_TICKS = 4;
+export const DASH_TICKS = 12;
+export const DASH_DIST = 44;
+export const BACKDASH_DIST = 34;
+export const DOWN_TICKS = 36;
+export const WAKEUP_TICKS = 18;
+export const KNOCK_TICKS = 6;
+
+export const HISTORY = 30;
+export const SPECIAL_WINDOW = 15;
+export const SUPER_WINDOW = 30;
+export const LAST_DIR_WINDOW = 4;
+export const NEUTRAL_GAP = 6;
+export const BUFFER_TICKS = 5;
+export const DOUBLE_TAP = 12;
+export const CANCEL_WINDOW = 6;
+
+export const COMBO_STEP = 0.1;
+export const COMBO_MIN = 0.5;
+export const CHIP_RATE = 0.1;
+export const METER = { hitNormal: 25, hitSpecial: 35, blocked: 10, hurt: 15, guard: 8 } as const;

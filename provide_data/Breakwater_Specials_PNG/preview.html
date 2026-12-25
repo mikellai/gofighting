@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREAKWATER · 必殺技檢視</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1020;color:#fff4de;max-width:1060px;margin:auto;font:15px system-ui;padding:1.5vw}
+header,nav,aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0}
+b{font:italic 900 24px system-ui;margin-right:auto;letter-spacing:1px}button,select{background:#1b283f;color:#fff1d2;border:1px solid #55617b;border-radius:5px;padding:8px 12px;cursor:pointer;font:inherit}button:hover,select:hover{border-color:#fbb149}
+main{position:relative;aspect-ratio:16/9;background:center/cover url(harbor.png);overflow:hidden}main.grid{background:repeating-conic-gradient(#495773 0% 25%,#36405a 0% 50%) 0/28px 28px}
+main img{position:absolute;pointer-events:none}#out{margin-left:auto;color:#8cf3ef;font:14px monospace}small{color:#b2c1d3}#moves button,#fighters button{flex:1;min-width:80px}button.on{color:#10162b;background:#ffbf61;border-color:#ffbf61;font-weight:800}
+#caption{position:absolute;top:4%;left:3%;font-size:clamp(13px,2vw,21px);font-weight:bold;text-shadow:0 1px 4px #000}
+</style>
+<header><b>BREAKWATER</b><button id="flip">換向</button><button id="bg">透明格</button><label><input type="checkbox" id="fx" checked>命中特效</label></header>
+<aside id="fighters"></aside>
+<main><img id="body" alt=""><img id="effect" alt=""><span id="caption"></span></main>
+<nav id="moves"></nav>
+<nav><button id="prev">上一格</button><button id="play">暫停</button><button id="next">下一格</button><select id="speed" aria-label="速度"><option value="1">1 ×</option><option value="0.5" selected>0.5 ×</option><option value="0.25">0.25 ×</option></select><span id="out"></span></nav>
+<small>動作循環展示。特效與跳躍位置為預覽用，正式遊戲由命中事件及物理位置決定。可直接點特效鍵單獨播放。</small>
+<script src="preview-data.js"></script><script>
+const el=s=>document.getElementById(s),keys=['special1','special2','special3','super','victory','hit','superHit']
+let id='rex',key='special1',left=false,playing=true,clock=0,last=performance.now()
+function menu(name,list,fn){let e=el(name);e.replaceChildren();for(let [value,title] of list){let b=document.createElement('button');b.textContent=title;b.classList.toggle('on',value===id||value===key);b.onclick=()=>fn(value);e.append(b)}}
+function choose(n,k){id=n;key=k;clock=0;menu('fighters',Object.keys(DATA).map(v=>[v,v.toUpperCase()]),v=>choose(v,key))
+menu('moves',keys.map(v=>[v,DATA[id].moves[v]?.name||(v==='hit'?'打擊特效':'超必特效')]),v=>choose(id,v));show()}
+function sum(a){return a.reduce((p,v)=>p+v,0)}
+function idx(arr,t){let j=0;while(j<arr.length-1&&t>=arr[j])t-=arr[j++];return j}
+function seq(){let d=DATA[id];return d.animations[key]?.map(f=>f.ticks)||d.fx.ticks[key]}
+function set(im,file,x,y,h,flip){if(im.getAttribute('src')!==file)im.src=file;Object.assign(im.style,{left:x+'%',top:y+'%',height:h+'%',transform:flip?'scaleX(-1)':'none'})}
+function show(){
+let d=DATA[id],m=d.moves[key],body=el('body'),fx=el('effect'),a=seq(),i=idx(a,clock),f=d.animations[key]?.[i],mflip=left!==(d.nativeFacing==='left')
+body.hidden=!f;fx.hidden=true
+let name=m?.name||d.fx.name
+el('caption').textContent=id.toUpperCase()+'  /  '+name+'  '+(m?.command||'')
+el('out').textContent=(i+1)+' / '+a.length+' · '+Math.floor(clock)+' / '+sum(a)+' ticks'
+if(f){
+let p=d.frames[f.frame],x=key==='victory'?50:left?58:42
+set(body,id+'/'+p.file,x-(mflip?p.w-p.pivotX:p.pivotX)*.14*9/16,88-(p.pivotY+f.previewLift)*.14,p.h*.14,mflip)
+}
+let e=m?m.hitEffect:key
+if(!e||m&&!el('fx').checked)return
+let t=clock-(m?m.previewAt:0),ticks=d.fx.ticks[e]
+if(t<0||t>=sum(ticks))return
+let size=m?(key==='super'?37:24):70,[x,y]=m?m.previewPoint:[50,50]
+fx.hidden=false;set(fx,id+'/fx/'+d.fx.animations[e][idx(ticks,t)]+'.png',(left?100-x:x)-size*9/32,y-size/2,size,left)
+}
+function run(t){if(playing){clock=(clock+Math.min(t-last,80)*.06*+el('speed').value)%sum(seq());show()}last=t;requestAnimationFrame(run)}
+function toggle(v){playing=v;el('play').textContent=v?'暫停':'播放'}
+function step(n){toggle(false);let a=seq(),i=(idx(a,clock)+n+a.length)%a.length;clock=sum(a.slice(0,i));show()}
+el('play').onclick=()=>toggle(!playing);el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1)
+el('flip').onclick=()=>{left=!left;show()};el('fx').onchange=show
+el('bg').onclick=()=>document.querySelector('main').classList.toggle('grid')
+choose(id,key);requestAnimationFrame(run)
+</script></html>

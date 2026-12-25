@@ -1,0 +1,368 @@
+{
+  "nativeFacing": "right",
+  "ticksPerSecond": 60,
+  "sheet": "sheet.png",
+  "cellWidth": 768,
+  "cellHeight": 448,
+  "columns": 3,
+  "rows": 6,
+  "origin": [
+    0.5,
+    0.9464285714285714
+  ],
+  "frames": {
+    "special1-0": {
+      "index": 0,
+      "file": "frames/special1-0.png",
+      "w": 343,
+      "h": 336,
+      "pivotX": 172,
+      "pivotY": 333
+    },
+    "special1-1": {
+      "index": 1,
+      "file": "frames/special1-1.png",
+      "w": 396,
+      "h": 332,
+      "pivotX": 178,
+      "pivotY": 329
+    },
+    "special1-2": {
+      "index": 2,
+      "file": "frames/special1-2.png",
+      "w": 358,
+      "h": 335,
+      "pivotX": 175,
+      "pivotY": 332
+    },
+    "special2-0": {
+      "index": 3,
+      "file": "frames/special2-0.png",
+      "w": 188,
+      "h": 295,
+      "pivotX": 94,
+      "pivotY": 292
+    },
+    "special2-1": {
+      "index": 4,
+      "file": "frames/special2-1.png",
+      "w": 239,
+      "h": 411,
+      "pivotX": 108,
+      "pivotY": 408
+    },
+    "special2-2": {
+      "index": 5,
+      "file": "frames/special2-2.png",
+      "w": 188,
+      "h": 371,
+      "pivotX": 94,
+      "pivotY": 368
+    },
+    "special3-0": {
+      "index": 6,
+      "file": "frames/special3-0.png",
+      "w": 283,
+      "h": 248,
+      "pivotX": 127,
+      "pivotY": 245
+    },
+    "special3-1": {
+      "index": 7,
+      "file": "frames/special3-1.png",
+      "w": 390,
+      "h": 246,
+      "pivotX": 125,
+      "pivotY": 243
+    },
+    "special3-2": {
+      "index": 8,
+      "file": "frames/special3-2.png",
+      "w": 198,
+      "h": 255,
+      "pivotX": 99,
+      "pivotY": 252
+    },
+    "victory-0": {
+      "index": 9,
+      "file": "frames/victory-0.png",
+      "w": 222,
+      "h": 380,
+      "pivotX": 111,
+      "pivotY": 377
+    },
+    "victory-1": {
+      "index": 10,
+      "file": "frames/victory-1.png",
+      "w": 234,
+      "h": 386,
+      "pivotX": 117,
+      "pivotY": 383
+    },
+    "victory-2": {
+      "index": 11,
+      "file": "frames/victory-2.png",
+      "w": 227,
+      "h": 415,
+      "pivotX": 114,
+      "pivotY": 412
+    },
+    "super-0": {
+      "index": 12,
+      "file": "frames/super-0.png",
+      "w": 302,
+      "h": 381,
+      "pivotX": 151,
+      "pivotY": 378
+    },
+    "super-1": {
+      "index": 13,
+      "file": "frames/super-1.png",
+      "w": 301,
+      "h": 316,
+      "pivotX": 151,
+      "pivotY": 313
+    },
+    "super-2": {
+      "index": 14,
+      "file": "frames/super-2.png",
+      "w": 372,
+      "h": 350,
+      "pivotX": 156,
+      "pivotY": 347
+    },
+    "super-3": {
+      "index": 15,
+      "file": "frames/super-3.png",
+      "w": 469,
+      "h": 339,
+      "pivotX": 188,
+      "pivotY": 336
+    },
+    "super-4": {
+      "index": 16,
+      "file": "frames/super-4.png",
+      "w": 393,
+      "h": 346,
+      "pivotX": 173,
+      "pivotY": 343
+    },
+    "super-5": {
+      "index": 17,
+      "file": "frames/super-5.png",
+      "w": 346,
+      "h": 375,
+      "pivotX": 173,
+      "pivotY": 372
+    }
+  },
+  "animations": {
+    "special1": [
+      {
+        "frame": "special1-0",
+        "ticks": 9,
+        "previewLift": 0
+      },
+      {
+        "frame": "special1-1",
+        "ticks": 5,
+        "previewLift": 0
+      },
+      {
+        "frame": "special1-2",
+        "ticks": 17,
+        "previewLift": 0
+      }
+    ],
+    "special2": [
+      {
+        "frame": "special2-0",
+        "ticks": 6,
+        "previewLift": 0
+      },
+      {
+        "frame": "special2-1",
+        "ticks": 8,
+        "previewLift": 50
+      },
+      {
+        "frame": "special2-2",
+        "ticks": 24,
+        "previewLift": 18
+      }
+    ],
+    "special3": [
+      {
+        "frame": "special3-0",
+        "ticks": 11,
+        "previewLift": 0
+      },
+      {
+        "frame": "special3-1",
+        "ticks": 5,
+        "previewLift": 0
+      },
+      {
+        "frame": "special3-2",
+        "ticks": 18,
+        "previewLift": 0
+      }
+    ],
+    "victory": [
+      {
+        "frame": "victory-0",
+        "ticks": 14,
+        "previewLift": 0
+      },
+      {
+        "frame": "victory-1",
+        "ticks": 22,
+        "previewLift": 0
+      },
+      {
+        "frame": "victory-2",
+        "ticks": 90,
+        "previewLift": 0
+      }
+    ],
+    "super": [
+      {
+        "frame": "super-0",
+        "ticks": 4,
+        "previewLift": 0
+      },
+      {
+        "frame": "super-1",
+        "ticks": 4,
+        "previewLift": 0
+      },
+      {
+        "frame": "super-2",
+        "ticks": 3,
+        "previewLift": 0
+      },
+      {
+        "frame": "super-3",
+        "ticks": 3,
+        "previewLift": 0
+      },
+      {
+        "frame": "super-4",
+        "ticks": 15,
+        "previewLift": 0
+      },
+      {
+        "frame": "super-5",
+        "ticks": 15,
+        "previewLift": 0
+      }
+    ]
+  },
+  "moves": {
+    "special1": {
+      "name": "破浪拳",
+      "command": "236+LP",
+      "phaseTicks": [
+        9,
+        5,
+        17
+      ],
+      "holdLast": false,
+      "hitEffect": "hit",
+      "previewPoint": [
+        59,
+        59
+      ],
+      "previewAt": 9
+    },
+    "special2": {
+      "name": "升潮擊",
+      "command": "623+HP",
+      "phaseTicks": [
+        6,
+        8,
+        24
+      ],
+      "holdLast": false,
+      "hitEffect": "hit",
+      "previewPoint": [
+        52,
+        25
+      ],
+      "previewAt": 6
+    },
+    "special3": {
+      "name": "掃岸踢",
+      "command": "214+LK",
+      "phaseTicks": [
+        11,
+        5,
+        18
+      ],
+      "holdLast": false,
+      "hitEffect": "hit",
+      "previewPoint": [
+        63,
+        81
+      ],
+      "previewAt": 11
+    },
+    "victory": {
+      "name": "舉拳致意",
+      "command": null,
+      "phaseTicks": null,
+      "holdLast": true,
+      "hitEffect": null
+    },
+    "super": {
+      "name": "裂港重砲",
+      "command": "236236+HP",
+      "phaseTicks": [
+        8,
+        6,
+        30
+      ],
+      "holdLast": false,
+      "hitEffect": "superHit",
+      "previewPoint": [
+        64,
+        51
+      ],
+      "previewAt": 11
+    }
+  },
+  "fx": {
+    "name": "日焰",
+    "sheet": "effects.png",
+    "cellWidth": 512,
+    "cellHeight": 512,
+    "origin": [
+      0.5,
+      0.5
+    ],
+    "animations": {
+      "hit": [
+        0,
+        1,
+        2
+      ],
+      "superHit": [
+        3,
+        4,
+        5
+      ]
+    },
+    "ticks": {
+      "hit": [
+        2,
+        3,
+        4
+      ],
+      "superHit": [
+        3,
+        4,
+        6
+      ]
+    }
+  }
+}

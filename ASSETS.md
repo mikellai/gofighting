@@ -1,0 +1,96 @@
+# 素材清單
+
+## 來源與授權
+
+- `title/harbor_duo.png` 是專案擁有者提供的「夕陽港灣雙鬥士」原檔，未縮小、未加濾鏡。`portraits/face_*.webp` 由它裁切而來。
+- `provide_data/Breakwater_Fighters_demo/` 是擁有者提供的手繪動作包（每人 18 張透明動作圖與一張立繪）。戰鬥角色與 `portraits/rex.webp`、`rin.webp` 都由它產生，請勿移動或改名。
+- 對戰港景（`stage/` 的 `sky`、`sea`、`dock`、`glint*`）與 HUD 頭像 `portraits/hud_*.webp` 取自擁有者提供的對戰示意圖 `03-fight.png`；被角色與 HUD 擋住的部分，以主選單原圖和同一張圖的乾淨區段補畫（`tools/art/harbor.py`）。
+- 其餘素材由 `tools/art/` 的程式原創產生，沒有描摹任何現成遊戲的圖片、音樂或字型。
+- 授權由專案擁有者決定。介面中文使用玩家系統字型。
+
+重新產生（需 Python 3.8+、numpy、scipy、Pillow、fontTools）：
+
+```bash
+python3 tools/art/build.py
+```
+
+可只產生部分：`audio stage effects font portraits fighters`。**會覆寫 `public/assets/` 的同名檔案，換上手繪素材後請勿對該類別執行。**
+
+## 狀態
+
+| 檔案（`public/assets/` 下） | 尺寸 | 內容 | 狀態 |
+|---|---|---|---|
+| `title/harbor_duo.png` | 1672×941 | 主選單背景 | 正式 |
+| `portraits/{rex,rin}.webp` | 680×1160、700×1200，透明 | 選角、VS、結算立繪 | 正式（手繪立繪） |
+| `portraits/face_*.webp` | 230×230、120×120 | 選角頭像 | 正式（裁自原圖） |
+| `portraits/{kenji,victor,luna,diego}.webp` | 800×1180，透明 | 選角、VS、結算立繪 | 正式（取自追加包 portrait.png） |
+| `portraits/face_*.webp`、`hud_*.webp`（四位追加角色） | 384×384、360×239，透明 | 選角與 HUD 頭像 | 正式（取自追加包 avatar.png） |
+| `fighters/rex_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | REX 基本動作，兩配色；由 18 張手繪動作圖產生 | 正式；缺的姿勢為組合 |
+| `fighters/rin_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | RIN 基本動作，兩配色；來源與做法同 REX | 正式；缺的姿勢為組合 |
+| `portraits/hud_{rex,rin}.webp` | 172×114 | 對戰血條旁的頭像 | 正式（裁自對戰示意圖） |
+| `stage/sky.webp` | 1672×500 | 天空、城市、貨輪與吊車 | 正式造型，遮蔽處為補畫 |
+| `stage/sea.webp`、`glint{0,1,2}.webp` | 1672×152 | 海面與三層波光 | 同上 |
+| `stage/dock.webp` | 2676×461，透明背景 | 碼頭、欄杆、纜樁；兩側各延伸 502 px | 同上 |
+| `stage/gull.webp` | 4 倍解析度，四格 | 海鷗動畫 | 暫代 |
+| `fx/fx.webp`＋`fx.json` | 2048×2355，3 倍解析度 | 普通技命中與防禦火花、格反光圈、塵土；砲焰與原色弧光只供產生器取用，遊戲未直接使用 | 暫代 |
+| `specials/{角色}_{p1,p2}.webp`＋`.json` | 2.86 倍（原圖解析度，未縮放） | 六人的三招必殺、超必殺與勝利動畫，兩配色 | 正式（取自 `provide_data/Breakwater_Specials_PNG/`） |
+| `specials/{角色}_fx.webp` | 原圖解析度 | 專屬打擊特效 hit／superHit；揮擊弧光由 `fx.webp` 依角色重新上色 | 正式；弧光為暫代 |
+| `fx/chi.png` | 1536×1024，3×2 格，每格 512×512，透明 | KENJI 赤雷氣功波：0～2 飛行、3 集氣、4～5 命中爆炸 | 正式（原檔取自 `provide_data/Kenji_Chi_Wave/chi.png`，未重新壓縮） |
+| `fx/nova.png` | 1536×1024，透明 | KENJI 超必殺「赤雷・天轟波」主體；流動效果由 `src/render/vfxtex.ts` 的著色器產生，蓄力核心與火焰粒子也由此圖裁出 | 正式（原檔取自 `provide_data/Kenji_Super/nova.png`） |
+| `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
+| `title/logo.svg` | 向量 | 首頁字標 GO FIGHTING，由 `tools/art/hd/logo.py` 產生 | 正式 |
+| `ui/gofighting.woff` | 向量 | 原創介面字型（大寫英數）：選單與 HUD | 暫代 |
+| `audio/*.wav` | 單聲道 | 17 個音效＋`bgm.wav` | 暫代（程式合成） |
+| `fighters/{kenji,victor,luna,diego}_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，2.86 倍（原圖解析度，未放大），1～2 頁 | 各角色基本動作，兩配色 | 正式；缺的姿勢為組合 |
+
+## 替換角色
+
+1. 每格以 256×256 邏輯單位作畫，乘上 `scale` 即實際像素（現為 3 倍，768×768）。透明背景、朝右，腳底中心對準 (128,220)。朝左由程式翻轉。
+2. 打包成一頁或多頁圖集，P1、P2 的排列必須相同。每頁建議不超過 4096×4096。
+3. 更新 `<角色>.json`：
+   - `scale`：解析度倍率；`filter`：`linear`（高清）或 `nearest`（Pixel Art）
+   - `textures`：各配色的頁面檔名
+   - `rects`：每格 `[x, y, 寬, 高, 頁碼]`；`pivots`：腳底錨點，相對於該矩形左上角（皆為實際像素）
+   - `anims.<動作>.frames`：`f` 為影格編號，`phase` 為 `s` 起手／`a` 有效／`r` 收招／`-` 其他，`ticks` 為每格步數（1/60 秒）
+   - `loop`、`events`
+4. 攻擊動作每個階段至少一格。出招時間由 `src/data/moves.ts` 決定，圖格會自動分配，換圖不改變平衡。
+5. 執行 `npm test`，會檢查動作是否齊全。
+6. 開啟 `http://localhost:5173/?viewer`（僅開發環境），逐格檢查錨點與判定框。
+
+動作命名：`idle walkF walkB crouch guard crouchGuard guardHit crouchGuardHit jump …`（`*Hit` 為擋下攻擊的後座，缺少時自動退回防禦姿勢）；攻擊為 `5`（站）、`2`（蹲）、`j`（空中）加 `LP HP LK HK`；必殺為 `<角色>_special1`～`3`、`<角色>_super`，另有 `rin_counter` 與 `win`。
+
+舞台圖層以 1672 px＝480 邏輯單位計，位置與視差寫在 `src/render/stage.ts`。HUD 為 SVG，版面座標與示意圖相同，寫在 `src/render/hud.ts`，顏色在 `src/style.css`。
+
+舞台、肖像、音效直接覆寫同名檔即可，比例請維持不變。檔名集中在 `src/services/assets.ts` 與 `src/render/backdrop.ts`。
+
+六位角色使用 `tools/art/painted/`。四位追加角色的原圖在 `provide_data/Breakwater_Fighters_Expansion/`（請勿移動或改名），接點與招式組合寫在 `roster.py`：
+- `poses.py` 是 37 種動作的影格清單；`parts.py` 是接點、切割範圍與 P2 換色；`make.py` 組圖並打包。
+- 重新產生：`python3 tools/art/painted/make.py`（或加角色 id，每人約半分鐘）；預覽：`python3 tools/art/painted/make.py --sheet out.png rin 5HP 2HK`，P2 配色用 `--sheet2`。
+- 待機、走路、防禦、站姿拳腳、跳躍、受擊、倒地直接使用手繪圖。蹲姿與空中攻擊與低段受擊，以腰帶為界組合上下半身，或轉動手臂與踢腿。
+- `atk(招式, 距離, …)` 的距離是有效影格拳腳前緣的位置，比攻擊框多約 4～7 單位；修改招式判定時要一併更新。
+- 日後若有專屬動作圖，放進 `provide_data/Breakwater_Fighters_demo/<角色>/frames/`、在 `moves.json` 加上原點，再到 `poses.py` 換掉對應影格即可。
+
+### 必殺、超必殺、勝利動畫與打擊特效
+
+- 來源是 `provide_data/Breakwater_Specials_PNG/`，請勿移動或改名（單元測試也會讀取其中的名稱與步數）。`Breakwater_Specials_WebP/` 是同內容的另一種格式，目前沒有使用。
+- 重新產生：`python3 tools/art/painted/specials.py`（可加角色 id）；`--sheet 目錄` 輸出兩配色對照圖。
+- 載入時由 `src/services/specials.ts` 接在基本圖集後面。這些動作標示 `exact`，影格步數與 `src/data/moves.ts` 的起手／有效／收招逐步對應；改時間時兩邊要一起改，測試會檢查。
+- 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。
+- 打擊特效的位置由每段判定的 `tip`（拳腳前端）決定，取對手身上最靠近它的一點。
+
+`tools/art/rig.py`、`tools/art/poses.py` 與 `tools/art/hd/` 的 `rex.py`、`rin.py`、`make.py` 是先前的算圖版角色，遊戲已不使用。`tools/art/cutout/source/fight.png` 仍是港景的來源圖。
+
+缺檔時遊戲仍可進行：角色圖以半透明框代替，缺少的音效不發聲。
+
+## 視覺差距與需手工修整之處
+
+六位角色以每人 18 張手繪圖為基礎，不是整套逐格手繪：
+
+- **角度**：沒有轉身的圖，空中踢擊以側面旋轉呈現。
+- **臉部**：普通技出招時沒有喊叫表情，只有受擊與倒地的表情不同。
+- **優先補畫**：蹲下與空中攻擊，目前仍是現有圖的組合。
+- **動作**：關鍵姿勢之間直接切換，沒有中間格；走路只有同一側的腳步。
+- **立繪**：同角對戰時，P2 立繪沿用同一張圖，以邊框顏色區分。
+- **舞台**：示意圖只有一個畫面寬，碼頭兩側是延伸補畫；角色原本站立處的地板與海面紋理比原圖單純。
+- **HUD 頭像**：原圖只有 172×114，在 1920 寬以上的視窗會略為柔和。
+- **音樂**：單一合成循環。

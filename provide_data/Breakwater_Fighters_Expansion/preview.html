@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREAKWATER · 四人動作檢視</title>
+<style>
+*{box-sizing:border-box}body{background:#0a0f20;color:#f9efce;max-width:1180px;margin:auto;font:15px system-ui;padding:1.5vw}
+header,nav,aside{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 0}b{font:italic 900 24px system-ui;margin-right:auto;letter-spacing:1px}
+button,select{background:#1a263e;color:#fff1d2;border:1px solid #566483;border-radius:4px;padding:8px 12px;cursor:pointer;font:inherit}
+button:hover,select:hover{border-color:#fbab52}main{position:relative;aspect-ratio:16/9;background:center/cover url(harbor.png);overflow:hidden}
+main.grid{background:repeating-conic-gradient(#495773 0% 25%,#36405a 0% 50%) 0/28px 28px}
+main img{position:absolute;pointer-events:none}#right{transform:scaleX(-1)}#out{margin-left:auto;color:#8cf3ef;font:14px monospace}small{color:#a4b7cf}label{font-weight:800;color:#ff9d55}label+label{color:#55e3ea}
+aside button{flex:1;min-width:64px;padding:8px}button.on{color:#10162b;background:#ffbf61;border-color:#ffbf61;font-weight:800}
+</style>
+<header><b>BREAKWATER</b><label>P1 <select id="one"></select></label><label>P2 <select id="two"></select></label><button id="swap">換邊</button><button id="bg">透明格</button></header>
+<main><img id="left" alt=""><img id="right" alt=""></main>
+<aside id="actions"></aside>
+<nav><button id="prev">上一格</button><button id="play">暫停</button><button id="next">下一格</button><select id="speed" aria-label="速度"><option value="1">1 ×</option><option value="0.5">0.5 ×</option><option value="0.25">0.25 ×</option></select><span id="out"></span></nav>
+<small>兩人同步演示同一動作。固定腳底基線以便比較，跳躍高度與位移由遊戲控制。空白鍵播放或暫停，左右鍵逐格檢查。</small>
+<script src="preview-data.js"></script><script>
+const el=s=>document.getElementById(s),titles=['待機','步行','格擋','蹲下','直拳','高踢','跳躍','受擊','倒地','起身','立繪']
+const actions=Object.keys(DATA.kenji.animations).concat('portrait'),one=el('one'),two=el('two')
+for(let k of Object.keys(DATA))for(let menu of [one,two])menu.add(new Option(k.toUpperCase(),k))
+one.value='kenji';two.value='luna'
+let key='idle',playing=true,i=0,time=0,last=performance.now()
+function seq(){return DATA.kenji.animations[key]||[{frame:'portrait',ticks:60}]}
+function show(){
+let f=seq()[i]
+for(let [id,img,x,flip] of [[one.value,'left',25,false],[two.value,'right',75,true]]){
+let p=DATA[id].frames[f.frame],im=el(img)
+if(!p)p={file:'portrait.png',h:558,w:372,pivotX:186,pivotY:526}
+let path=id+'/'+p.file
+if(im.getAttribute('src')!==path)im.src=path
+im.style.height=p.h/400*57+'%';im.style.left=(x-(flip?p.w-p.pivotX:p.pivotX)/400*57*9/16)+'%';im.style.top=(88-p.pivotY/400*57)+'%'
+}
+el('out').textContent=(i+1)+' / '+seq().length+' · '+f.frame+' · '+f.ticks+' ticks'
+}
+function choose(k){key=k;i=time=0;for(let button of el('actions').children)button.classList.toggle('on',button.value===key);show()}
+actions.forEach((k,j)=>{let b=document.createElement('button');b.value=k;b.textContent=titles[j];b.onclick=()=>choose(k);el('actions').append(b)})
+function run(t){if(playing){time+=Math.min(t-last,80)*.06*+el('speed').value
+while(time>=seq()[i].ticks){time-=seq()[i].ticks;i=(i+1)%seq().length;show()}}last=t;requestAnimationFrame(run)}
+function toggle(v){playing=v;el('play').textContent=v?'暫停':'播放'}
+el('play').onclick=()=>toggle(!playing)
+function step(n){toggle(false);time=0;i=(i+n+seq().length)%seq().length;show()}
+el('next').onclick=()=>step(1);el('prev').onclick=()=>step(-1)
+one.onchange=two.onchange=show;el('swap').onclick=()=>{let old=one.value;one.value=two.value;two.value=old;show()}
+el('bg').onclick=()=>document.querySelector('main').classList.toggle('grid')
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return
+if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle(!playing);else step(e.code==='ArrowRight'?1:-1)}})
+choose('idle');requestAnimationFrame(run)
+</script></html>

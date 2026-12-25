@@ -1,0 +1,272 @@
+import { superSkill } from '../core/casts';
+import { canFire, shotSkill } from '../core/projectiles';
+import { Btn, type AttackButton, type CharId, type FighterState, type InputMask, type MatchState, type ProjectileKind } from '../core/types';
+import { CHARS, moveOf, totalTicks } from '../data/moves';
+import { MAX_METER } from '../data/constants';
+import { Rng } from './rng';
+
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+interface Tuning { delay: number; interval: number; block: number; antiAir: number; punish: number; combo: number; attack: number }
+// 相鄰難度對打時，高一級約贏四分之三；調整後請跑 tests/unit/ai.test.ts
+export const TUNING: Record<Difficulty, Tuning> = {
+  easy: { delay: 18, interval: 19, block: 0.5, antiAir: 0.3, punish: 0.45, combo: 0.38, attack: 0.49 },
+  normal: { delay: 15, interval: 16, block: 0.58, antiAir: 0.4, punish: 0.55, combo: 0.5, attack: 0.55 },
+  hard: { delay: 12, interval: 13, block: 0.69, antiAir: 0.56, punish: 0.69, combo: 0.69, attack: 0.62 },
+};
+
+/** 各角色的打法：close 近身壓制、range 維持踢擊距離；其餘為各情境使用的必殺（near 為貼身時偶爾使用）。 */
+interface Plan { style: 'close' | 'range'; rush: string; mix: string; antiAir: string; near?: string; parry?: string; /** 中遠距離使用的飛行物 */ zone?: string }
+export const PLANS: Record<CharId, Plan> = {
+  rex: { style: 'close', rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2' },
+  rin: { style: 'range', rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', parry: 'rin_special2' },
+  kenji: { style: 'close', rush: 'kenji_special1', mix: 'kenji_special3', antiAir: 'kenji_special2', zone: 'kenji_special1' },
+  victor: { style: 'close', rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', near: 'victor_special2' },
+  luna: { style: 'range', rush: 'luna_special1', mix: 'luna_special1', antiAir: 'luna_special3', near: 'luna_special2' },
+  diego: { style: 'close', rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2' },
+};
+
+const ZONE_MID = 0.6;
+/** 對手的可觀測快照；只取畫面上看得到的資訊。 */
+interface Seen { x: number; y: number; vy: number; state: string; move: string | null; moveT: number; shot: { kind: ProjectileKind; x: number; dir: 1 | -1 } | null }
+/** 範圍型超必殺的使用時機：回傳出手機率（再乘上難度的反擊率）。d 為水平距離 */
+const open = (o: Seen): boolean => o.state === 'attack' || o.state === 'land';
+const grounded = (o: Seen): boolean => o.y >= 0 && o.state !== 'prejump' && o.state !== 'airhit';
+const SUPER_USE: Partial<Record<CharId, (o: Seen, d: number) => number>> = {
+  // 水平壓制：對手在地面時從中遠距離貫穿
+  rex: (o, d) => (!grounded(o) || d < 60 ? 0 : open(o) ? 0.5 : d > 120 ? 0.22 : 0.12),
+  // 近身連段：只在水龍範圍內
+  rin: (o, d) => (d > 200 ? 0 : !grounded(o) ? 0.3 : open(o) ? 0.6 : d < 150 ? 0.25 : 0.1),
+  // 迎擊跳入
+  diego: (o, d) => (o.y < -18 && d < 180 ? 0.95 : d < 150 && open(o) ? 0.55 : d < 110 && grounded(o) ? 0.1 : 0),
+  // 中距離封路
+  luna: (o, d) => (d < 90 || d > 340 || !grounded(o) ? 0 : open(o) ? 0.5 : 0.24),
+  // 捕捉落地：起手 19 步，要在對手上升時就出手，岩柱才會剛好在落地時竄起
+  victor: (o, d) => (d > 400 ? 0 : o.y < 0 && o.vy < 0.5 && o.state === 'air' ? 1 : o.state === 'attack' && d > 60 ? 0.25 : 0),
+};
+/** 相對面向的方向（九宮格）＋按鍵 */
+interface Key { dir: number; btn?: AttackButton }
+
+/** 電腦對手：只輸出虛擬按鍵，必殺也以真實方向序列輸入。 */
+export class CpuPlayer {
+  private readonly rng: Rng;
+  private readonly t: Tuning;
+  private readonly seen: Seen[] = [];
+  private queue: Key[] = [];
+  private hold = 5;
+  private wait = 0;
+  private wantCombo = false;
+  private blockFor = 0;
+  private guardedMove = '';
+  /** 眼前這顆飛行物是否已決定過如何應對 */
+  private shotJudged = false;
+  /** 距離下次可以牽制的步數，避免連續發射 */
+  private zoneWait = 0;
+
+  constructor(private readonly who: 0 | 1, difficulty: Difficulty, seed: number) {
+    this.rng = new Rng(seed);
+    this.t = TUNING[difficulty];
+  }
+
+  reset(): void { this.seen.length = 0; this.queue = []; this.hold = 5; this.wait = 0; this.blockFor = 0; this.guardedMove = ''; this.shotJudged = false; this.zoneWait = 0; }
+
+  next(s: MatchState): InputMask {
+    const me = s.f[this.who], foe = s.f[1 - this.who];
+    if (s.phase !== 'fight') { this.reset(); return 0; }
+    // 同時有兩顆時先看最近的
+    const q = s.shots.filter((x) => x.owner !== this.who).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
+    this.seen.push({ shot: q ? { kind: q.kind, x: q.x, dir: q.dir } : null, x: foe.x, y: foe.y, vy: foe.vy, state: foe.state, move: foe.move, moveT: foe.moveT });
+    if (this.zoneWait > 0) this.zoneWait--;
+    if (this.seen.length > this.t.delay + 1) this.seen.shift();
+    const obs = this.seen[0];
+
+    this.followUp(s, me);
+    if (this.queue.length === 0) this.think(s, me, foe, obs);
+    const k = this.queue.shift() ?? { dir: this.hold };
+    return toMask(k, me.facing);
+  }
+
+  /** 命中確認：依自己的取消窗接招。 */
+  private followUp(s: MatchState, me: FighterState): void {
+    if (!this.wantCombo || me.cancelTicks <= 0 || this.queue.length > 0) return;
+    if (me.move === '5LP') this.queue = [{ dir: 5, btn: 'HP' }];
+    else if (me.move === '5HP') {
+      this.wantCombo = false;
+      // 崩城起手慢，趁打擊停頓以每步一個方向輸入才接得上
+      if (this.hasSuper(s, me)) this.command(CHARS[me.char].supers[0].move, me, me.char === 'victor' ? 1 : 2);
+      else this.command(this.rush(s, me), me);
+    }
+  }
+
+  /** 能量已滿，且沒有自己的超必殺飛行物在場上 */
+  private hasSuper(s: MatchState, me: FighterState): boolean { return me.meter >= MAX_METER && canFire(s, this.who, moveOf(me.char, CHARS[me.char].supers[0].move)); }
+  /** 主力必殺；飛行物還在場上時改用另一招 */
+  private rush(s: MatchState, me: FighterState): string { const p = PLANS[me.char]; return canFire(s, this.who, moveOf(me.char, p.rush)) ? p.rush : p.mix; }
+
+  /** 看到飛行物接近：每顆只判斷一次，選擇防禦或跳過；回傳是否已決定行動。 */
+  private faceShot(me: FighterState, o: Seen, busy: boolean): boolean {
+    if (!o.shot) { this.shotJudged = false; return false; }
+    if (this.shotJudged || busy) return false;
+    // 畫面是 delay 步之前的，依速度推算還有幾步到達
+    const eta = ((me.x - o.shot.x) * o.shot.dir) / shotSkill(o.shot.kind).speed - this.t.delay;
+    if (eta < -6 || eta > 24) return false;
+    this.shotJudged = true;
+    if (eta > 14 && this.rng.chance(this.t.antiAir * 0.6)) { this.blockFor = 0; this.jumpIn(); return true; }
+    if (this.rng.chance(this.t.block)) { this.blockFor = Math.max(0, Math.ceil(eta)) + 14; this.hold = this.rng.chance(0.5) ? 1 : 4; }
+    return false;
+  }
+
+  private think(s: MatchState, me: FighterState, foe: FighterState, o: Seen): void {
+    const dist = Math.abs(me.x - o.x);
+    const busy = me.state === 'attack' || me.state === 'hitstun' || me.state === 'airhit' || me.state === 'down' || me.state === 'wakeup';
+    if (this.faceShot(me, o, busy)) return;
+    // 看到攻擊：每一招只判斷一次要不要防
+    if (o.state === 'attack' && o.move) {
+      const m = moveOf(foe.char, o.move);
+      const key = `${o.move}:${o.moveT <= this.t.delay ? 'new' : 'old'}`;
+      // 超大氣功波橫越全場，看到蓄力就要準備防禦
+      const beam = m.projectile === 'nova', reach = beam ? shotSkill('nova').reach : m.area ? superSkill(m.area).range : (m.box ? m.box[0] + m.box[2] : 0) + (m.motion?.dx ?? 0) + 30;
+      if (this.guardedMove !== o.move && key.endsWith('new') && dist < reach + 20) {
+        this.guardedMove = o.move;
+        if (this.rng.chance(this.t.block)) {
+          this.blockFor = m.area ? m.freeze!.ticks + m.startup + m.active : totalTicks(m) + (beam ? m.freeze!.ticks + Math.ceil(dist / shotSkill('nova').speed) : 0);
+          if (beam) this.shotJudged = true;
+          this.hold = m.guard === 'low' ? 1 : m.guard === 'overhead' ? 4 : this.rng.chance(0.5) ? 1 : 4;
+          if (PLANS[me.char].parry && m.kind === 'normal' && m.stance !== 'air' && m.guard !== 'low' && this.rng.chance(this.t.punish * 0.35)) {
+            this.command(PLANS[me.char].parry!, me); return;
+          }
+        }
+      }
+      // 看到收招破綻：反擊
+      if (o.moveT > m.startup + m.active && dist < 95 && !busy && this.wait <= 0 && this.rng.chance(this.t.punish)) {
+        this.blockFor = 0; this.wait = this.t.interval;
+        this.punish(s, me, dist); return;
+      }
+    } else this.guardedMove = '';
+
+    if (this.blockFor > 0) { this.blockFor--; return; }
+    if (busy) { this.hold = this.rng.chance(0.5) ? 4 : 1; this.wait = 0; return; }
+    if (--this.wait > 0) return;
+    this.wait = this.t.interval + Math.floor(this.rng.next() * this.t.interval);
+    this.wantCombo = this.rng.chance(this.t.combo);
+
+    const use = SUPER_USE[me.char];
+    if (use && this.hasSuper(s, me)) { const p = use(o, dist); if (p > 0 && this.rng.chance(this.t.punish * p)) { this.command(CHARS[me.char].supers[0].move, me); return; } }
+
+    // 對空
+    if (o.y < -18 && dist < 110) {
+      if (this.rng.chance(this.t.antiAir)) this.command(PLANS[me.char].antiAir, me);
+      else this.hold = 4;
+      return;
+    }
+    // 起身壓制前先靠近，不打無敵中的對手
+    if (o.state === 'down' || o.state === 'wakeup') { this.hold = dist > 60 ? 6 : this.rng.chance(0.3) ? 4 : 5; return; }
+
+    const losing = me.hp < foe.hp - 200;
+    if (this.zone(s, me, o, dist)) return;
+    if (PLANS[me.char].style === 'close') this.close(s, me, dist, losing); else this.range(me, dist, losing, s);
+  }
+
+  /** 中遠距離牽制：依對手動作決定要不要出手；限制與玩家相同，仍走一般指令輸入。 */
+  private zone(s: MatchState, me: FighterState, o: Seen, dist: number): boolean {
+    const move = PLANS[me.char].zone;
+    // 對手在空中時會直接越過，不浪費
+    if (!move || dist <= 108 || o.y < 0 || o.state === 'prejump' || o.state === 'airhit') return false;
+    const far = dist > 175, still = o.state === 'idle' || o.state === 'crouch' || o.state === 'walkB' || o.state === 'attack' || o.state === 'land';
+    if (this.hasSuper(s, me) && this.rng.chance(this.t.punish * (o.state === 'attack' || o.state === 'land' ? 0.5 : far ? 0.25 : 0.15))) { this.command(CHARS[me.char].supers[0].move, me); return true; }
+    if (this.zoneWait > 0 || !canFire(s, this.who, moveOf(me.char, move))) return false;
+    // 遠距離放心發射；中距離要看對手是否停著、後退或出招，正在衝過來就先不放
+    if (!this.rng.chance(this.t.attack * (far ? 0.85 : still ? ZONE_MID : 0.2))) return false;
+    this.command(move, me); this.zoneWait = 70 + Math.floor(this.rng.next() * 70);
+    return true;
+  }
+
+  private close(s: MatchState, me: FighterState, dist: number, losing: boolean): void {
+    const r = this.rng;
+    const atk = this.t.attack + (losing ? 0.12 : 0);
+    if (dist > 170) { if (r.chance(0.3)) this.dash(6); else this.hold = 6; return; }
+    if (dist > 82) {
+      if (!SUPER_USE[me.char] && this.hasSuper(s, me) && dist < 125 && r.chance(this.t.punish * 0.3)) this.command(CHARS[me.char].supers[0].move, me);
+      else if (dist < 108 && r.chance(atk * 0.45)) this.command(r.chance(0.65) ? this.rush(s, me) : PLANS[me.char].mix, me);
+      else if (r.chance(0.14)) this.jumpIn();
+      else this.hold = r.chance(0.82) ? 6 : r.chance(0.5) ? 5 : 4;
+      return;
+    }
+    if (!r.chance(atk)) { this.hold = r.pick([4, 1, 6, 5]); return; }
+    if (PLANS[me.char].near && r.chance(0.16)) { this.command(PLANS[me.char].near!, me); return; }
+    if (dist < 54) this.queue = [{ dir: 5, btn: r.pick(['LP', 'LP', 'HP'] as const) }];
+    else {
+      const x = r.next();
+      if (x < 0.3) this.queue = [{ dir: 5, btn: 'HP' }];
+      else if (x < 0.5) this.queue = [{ dir: 5, btn: 'HK' }];
+      else if (x < 0.75) this.queue = [{ dir: 2, btn: r.pick(['LK', 'HK'] as const) }];
+      else this.queue = [{ dir: 5, btn: 'LK' }];
+    }
+  }
+
+  private range(me: FighterState, dist: number, losing: boolean, s: MatchState): void {
+    const r = this.rng, p = PLANS[me.char];
+    const atk = this.t.attack + (losing ? 0.12 : 0);
+    if (dist > 150) { this.hold = r.chance(0.72) ? 6 : 5; if (r.chance(0.15)) this.dash(6); return; }
+    // 維持 64～100 px 的踢擊距離
+    if (dist > 84) {
+      if (dist < 118 && r.chance(atk * 0.45)) this.command(p.mix !== p.rush && r.chance(0.35) ? p.mix : p.rush, me);
+      else if (r.chance(0.12)) this.jumpIn();
+      else this.hold = r.chance(0.6) ? 6 : r.pick([5, 4]);
+      return;
+    }
+    if (dist < 48) {
+      const x = r.next();
+      if (x < 0.25) this.dash(4);
+      else if (x < 0.25 + atk * 0.6) this.queue = [{ dir: 5, btn: 'LP' }];
+      else if (x < 0.9 && s.timer % 3 === 0) { if (p.parry) this.command(p.parry, me); else this.queue = [{ dir: 2, btn: 'LK' }]; }
+      else this.hold = 4;
+      return;
+    }
+    if (!r.chance(atk)) { this.hold = r.pick([4, 1, 5, 6]); return; }
+    if (p.near && r.chance(0.16)) { this.command(p.near, me); return; }
+    const x = r.next();
+    if (x < 0.35) this.queue = [{ dir: 5, btn: 'HK' }];
+    else if (x < 0.55) this.queue = [{ dir: 5, btn: 'LK' }];
+    else if (x < 0.8) this.queue = [{ dir: 2, btn: r.pick(['LK', 'HK'] as const) }];
+    else this.queue = [{ dir: 5, btn: 'HP' }];
+  }
+
+  private punish(s: MatchState, me: FighterState, dist: number): void {
+    if (this.hasSuper(s, me) && this.rng.chance(me.char === 'victor' ? 0.2 : 0.6)) { this.command(CHARS[me.char].supers[0].move, me); return; }
+    if (dist < 60) { this.wantCombo = this.rng.chance(this.t.combo); this.queue = [{ dir: 5, btn: dist < 48 ? 'LP' : 'HP' }]; }
+    else this.command(this.rush(s, me), me);
+  }
+
+  private dash(dir: 4 | 6): void {
+    this.queue = [{ dir: 5 }, { dir }, { dir }, { dir: 5 }, { dir }, { dir: 5 }];
+    this.hold = dir === 6 ? 5 : 4;
+  }
+
+  private jumpIn(): void {
+    const btn = this.rng.pick(['HP', 'HK', 'LK'] as const);
+    const q: Key[] = [{ dir: 9 }, { dir: 9 }];
+    for (let i = 0; i < 24; i++) q.push({ dir: 5 });
+    q.push({ dir: 5, btn });
+    this.queue = q;
+  }
+
+  /** 將指令拆成逐步方向輸入，最後一步同時按攻擊。 */
+  private command(move: string, me: FighterState, each: 1 | 2 = 2): void {
+    const c = [...CHARS[me.char].supers, ...CHARS[me.char].specials].find((x) => x.move === move);
+    if (!c) return;
+    const q: Key[] = [];
+    c.motion.forEach((dir, i) => {
+      q.push({ dir });
+      if (each === 2 && i < c.motion.length - 1) q.push({ dir });
+    });
+    q[q.length - 1] = { dir: c.motion[c.motion.length - 1], btn: c.button };
+    this.queue = q;
+  }
+}
+
+export function toMask(k: { dir: number; btn?: AttackButton }, facing: 1 | -1): InputMask {
+  const h = ((k.dir - 1) % 3 - 1) * facing;
+  const v = Math.floor((k.dir - 1) / 3) - 1;
+  return (h > 0 ? Btn.R : h < 0 ? Btn.L : 0) | (v > 0 ? Btn.U : v < 0 ? Btn.D : 0) | (k.btn ? Btn[k.btn] : 0);
+}

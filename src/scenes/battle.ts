@@ -1,0 +1,347 @@
+import Phaser from 'phaser';
+import { BaseScene } from './base';
+import { StageView } from '../render/stage';
+import { FighterView } from '../render/fighter';
+import { FxPool } from '../render/fx';
+import { ChiView } from '../render/chi';
+import { SuperView, SUPER_TONE } from '../render/supers';
+import { ScreenShake } from '../render/shake';
+import { Hud } from '../render/hud';
+import { drawDebug } from '../render/debug';
+import { audio } from '../services/audio';
+import { layout, type Zone } from '../services/layout';
+import { session } from '../services/session';
+import { settings } from '../services/settings';
+import { input, type NavEvent } from '../input/manager';
+import { releaseTouch } from '../input/touch';
+import { toDir } from '../input/command';
+import { createMatch, resetRound, step } from '../core/sim';
+import { Btn, type AttackButton, type CharId, type InputMask, type MatchState, type SimEvent } from '../core/types';
+import { CHARS, moveOf } from '../data/moves';
+import { GROUND_Y, VIEW_W } from '../data/constants';
+import { CpuPlayer } from '../ai/cpu';
+import { TrainingDummy, type DummyMode } from '../ai/dummy';
+import { finalizeFighters, queueFighters, type Pal } from '../services/assets';
+import { setBackdrop } from '../render/backdrop';
+import { Portrait } from '../render/portrait';
+import type { UiText } from '../render/ui';
+import { keyLabel } from './options';
+import { comboHint, normalRows, specialRows } from './movelist';
+
+const VS_TICKS = 110;
+const DUMMY_LABEL: Record<DummyMode, string> = { stand: '靜止', guard: '全防', afterHit: '首次受擊後防禦' };
+const DUMMY: readonly DummyMode[] = ['stand', 'guard', 'afterHit'];
+const DIR_ARROW = ['', '↙', '↓', '↘', '←', '', '→', '↖', '↑', '↗'];
+/** 揮擊弧光（顏色依角色）：名稱、出現步（相對起手結束）、偏移。打擊特效另由命中事件產生。 */
+const SWING: Record<string, { fx: string; at: number; x: number; y: number }[]> = {
+  rex_special2: [{ fx: 'rise', at: 0, x: 0, y: 0 }], rex_special3: [{ fx: 'sweep', at: 0, x: 12, y: -6 }],
+  rin_special1: [{ fx: 'sweep', at: 0, x: 14, y: -14 }], rin_special3: [{ fx: 'moon', at: 0, x: 0, y: 0 }],
+  kenji_special2: [{ fx: 'rise', at: 0, x: 0, y: 0 }], kenji_special3: [{ fx: 'sweep', at: 0, x: 6, y: -4 }],
+  victor_special3: [{ fx: 'kick', at: 0, x: 8, y: -106 }],
+  luna_special1: [{ fx: 'kick', at: 0, x: 8, y: -92 }], luna_special2: [{ fx: 'moon', at: 0, x: 0, y: 0 }], luna_special3: [{ fx: 'rise', at: 0, x: 0, y: 0 }],
+  diego_special2: [{ fx: 'rise', at: 0, x: 6, y: 0 }], diego_special3: [{ fx: 'kick', at: 0, x: 8, y: -72 }],
+};
+
+export class BattleScene extends BaseScene {
+  state!: MatchState;
+  private stageV!: StageView; private views!: [FighterView, FighterView]; private fx!: FxPool; private chi!: ChiView; private shake = new ScreenShake(); private supers!: SuperView; private superNames!: [UiText, UiText]; private hud!: Hud;
+  private world!: Phaser.GameObjects.Container; private dim!: Phaser.GameObjects.Rectangle; private flashR!: Phaser.GameObjects.Rectangle;
+  private banner!: UiText; private bannerKey = ''; private dbg!: Phaser.GameObjects.Graphics; private dbgLabels!: [UiText, UiText]; private debug = false;
+  private vs: { L: Portrait; R: Portrait; all: UiText[] } | null = null; private vsT = 0;
+  private cpu: CpuPlayer | null = null; private dummy: TrainingDummy | null = null;
+  private cam = 144; private shakeT = 0; private flashT = 0; private bannerT = 0;
+  private hint: UiText | null = null; private chips: UiText[] = []; private histEl: UiText | null = null; private dmgEl: UiText | null = null;
+  private hist: string[] = []; private lastHist = ''; private histN = 0; private comboMax = 0; private lastDmg = 0; private lastCombo = [0, 0];
+  paused = false; private menu: { items: { t: string; f: () => void }[]; sel: number; els: UiText[]; zones: Zone[]; hl: UiText } | null = null;
+  private done = 0;
+  constructor() { super('Battle'); }
+  private get pals(): [Pal, Pal] { return ['p1', session.setup.p1 === session.setup.p2 ? 'p2' : 'p1']; }
+  private get need(): [readonly [CharId, Pal], readonly [CharId, Pal]] { return [[session.setup.p1, this.pals[0]], [session.setup.p2, this.pals[1]]]; }
+  /** 只載入這場用到的角色圖集 */
+  preload(): void { setBackdrop('menu'); queueFighters(this, this.need);
+    if (!this.load.list.size) return;
+    const bar = this.ui.box(144, 131, 192, 2, { cls: 'boot', html: '<i></i>' }), step = (p: number): void => { (bar.el.firstElementChild as HTMLElement).style.width = `${Math.round(p * 100)}%`; };
+    this.ui.text(240, 138, '載入角色中…', { size: 9, align: 'center', min: 12 });
+    this.load.on('progress', step); this.load.once('complete', () => this.load.off('progress', step));
+  }
+
+  protected build(): void {
+    const st = session.setup, training = st.mode === 'training';
+    input.versus = st.mode === 'versus';
+    this.state = createMatch({ p1: st.p1, p2: st.p2, training, infiniteMeter: training && session.infinite });
+    const seed = session.seed ?? (Date.now() & 0xffffff);
+    this.cpu = st.mode === 'cpu' ? new CpuPlayer(1, st.difficulty, seed) : null;
+    this.dummy = training ? new TrainingDummy(session.dummy) : null;
+    this.paused = false; this.menu = null; this.done = 0; this.cam = 144; this.shakeT = this.flashT = this.bannerT = 0;
+    this.hist = []; this.lastHist = ''; this.histN = 0; this.comboMax = 0; this.lastDmg = 0; this.lastCombo = [0, 0]; this.chips = []; this.histEl = this.dmgEl = this.hint = null;
+
+    const pals = this.pals; finalizeFighters(this, this.need); setBackdrop('off'); this.bannerKey = '';
+    this.stageV = new StageView(this);
+    this.dim = this.add.rectangle(0, 0, VIEW_W, 270, 0x0c0a24, 0.8).setOrigin(0).setVisible(false);
+    this.views = [new FighterView(this, st.p1, pals[0]), new FighterView(this, st.p2, pals[1])];
+    const fxLayer = this.add.container(0, 0);
+    this.fx = new FxPool(this, fxLayer);
+    this.shake.clear(); this.chi = new ChiView(this, this.shake); this.supers = new SuperView(this, this.chi, this.shake, [st.p1, st.p2]);
+    this.world = this.add.container(0, 0, [this.stageV.back, this.dim, this.views[0].shadow, this.views[1].shadow, this.chi.back, this.supers.back, this.views[1].sprite, this.supers.mid, this.views[0].sprite, this.supers.front, this.chi.front, fxLayer]);
+    this.dbg = this.add.graphics();
+    this.hud = new Hud(this.ui, this.state, st.mode === 'cpu');
+    this.flashR = this.add.rectangle(0, 0, VIEW_W, 270, 0xfff0ca, 0.26).setOrigin(0).setVisible(false);
+    this.banner = this.ui.box(0, 62, VIEW_W, 60, { cls: 'banner', z: 3, html: '<b></b>' }).show(false);
+    // 先填好文字並保持透明，發動當下不需重新排版；顏色依角色
+    this.superNames = ([st.p1, st.p2] as const).map((c) => {
+      const m = moveOf(c, CHARS[c].supers[0].move), b = this.ui.box(0, 58, VIEW_W, 62, { cls: 'supername', z: 3, html: '<i></i><b></b><small></small>' });
+      b.el.children[1].textContent = m.name; b.el.children[2].textContent = m.en ?? '';
+      if (c !== 'kenji') { const T = SUPER_TONE[c]; for (const [k, v] of [['--b1', T.brush[0]], ['--b2', T.brush[1]], ['--ink', T.ink], ['--glow', T.glow], ['--sub', T.glow]]) b.el.style.setProperty(k, v); }
+      return b;
+    }) as [UiText, UiText];
+    this.dbgLabels = [this.ui.text(6, 42, '', { size: 7.5, min: 9 }).show(false), this.ui.text(474, 42, '', { size: 7.5, min: 9, align: 'right' }).show(false)];
+    if (training) this.buildTraining(); else this.buildVs(st.p1, st.p2);
+    layout.setBattle(true);
+    input.onBlur = () => { if (!this.paused && !this.done) this.pause(); };
+    audio.music(true);
+  }
+
+  // ── VS 立繪 ──
+  private buildVs(a: CharId, b: CharId): void {
+    const c = this.state.cfg, bg = this.ui.box(0, 0, VIEW_W, 270, { cls: 'vs-bg', z: 5 });
+    const L = new Portrait(this.ui, 0, 28, 262, 196, true, { layer: 'ui', cls: 'vs-l', z: 6 }).set(a), R = new Portrait(this.ui, 218, 28, 262, 196, false, { layer: 'ui', cls: 'vs-r', z: 6 }).set(b);
+    const name = (x: number, id: CharId, right: boolean): UiText => this.ui.text(x, 235, CHARS[id].name, { size: 30, display: true, z: 7, align: right ? 'right' : 'left', color: right ? '#a5fae8' : '#ffc890' });
+    this.vs = { L, R, all: [bg, L.box, R.box, name(26, c.p1, false), name(454, c.p2, true), this.ui.text(240, 100, 'VS', { size: 84, display: true, align: 'center', z: 7 }).cls('hero', true)] };
+    this.vsT = VS_TICKS;
+    this.zoneVs = this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { this.vsT = Math.min(this.vsT, 1); } });
+  }
+  private zoneVs: Zone | null = null;
+  private endVs(): void {
+    if (this.vs) this.ui.drop(this.vs.all); this.vs = null; if (this.zoneVs) this.dropZones([this.zoneVs]); this.zoneVs = null;
+    if (!session.hintShown) {
+      session.hintShown = true;
+      this.hint = this.ui.text(240, 233, layout.isTouch ? '按 Ⅱ 暫停，暫停選單可查看招式表' : 'Esc 暫停，暫停選單可查看招式表', { size: 9.5, align: 'center', min: 12, bg: '#101628' });
+    }
+  }
+
+  // ── 訓練 ──
+  private buildTraining(): void {
+    this.histEl = this.ui.text(8, 98, '', { size: 9, min: 10 });
+    this.dmgEl = this.ui.text(472, 98, '', { size: 8.5, align: 'right', min: 10 });
+    const mk = (x: number, w: number, f: () => void): UiText => { const t = this.ui.text(x + w / 2, 42, '', { size: 8, align: 'center', min: 9, bg: '#101628' }); this.zone({ x, y: 40, w, h: 22, tap: f }); return t; };
+    this.chips = [mk(96, 60, () => this.resetTraining()), mk(160, 118, () => this.cycleDummy()), mk(284, 60, () => this.toggleMeter()), mk(348, 50, () => { this.pause(); this.showMoves(); })];
+    this.paintTraining();
+  }
+  private paintTraining(): void {
+    if (!this.dummy) return;
+    ['R 重置', `假人：${DUMMY_LABEL[this.dummy.mode]}`, `能量：${session.infinite ? '無限' : '一般'}`, '招式表'].forEach((t, i) => this.chips[i].set(t));
+    this.dmgEl!.set(`當次傷害 ${this.lastDmg}\n連段 ${this.lastCombo[0]} 擊　總傷害 ${this.lastCombo[1]}\n最高連擊 ${this.comboMax}`);
+  }
+  private cycleDummy(): void { if (!this.dummy) return; this.dummy.mode = DUMMY[(DUMMY.indexOf(this.dummy.mode) + 1) % 3]; this.dummy.reset(); session.dummy = this.dummy.mode; audio.play('move'); this.paintTraining(); }
+  private toggleMeter(): void { session.infinite = !session.infinite; this.state.cfg.infiniteMeter = session.infinite; audio.play('move'); this.paintTraining(); }
+  private resetTraining(): void {
+    resetRound(this.state); this.state.f[0].maxCombo = 0; this.dummy?.reset(); this.fx.clear(); this.chi.clear(); this.supers.clear(); this.shake.clear(); this.shakeT = this.flashT = 0;
+    this.hist = []; this.lastHist = ''; this.histN = 0; this.histEl?.set(''); this.lastDmg = 0; this.lastCombo = [0, 0]; this.comboMax = 0;
+    input.releaseAll(); releaseTouch(); audio.play('ok'); this.paintTraining();
+  }
+  private recordHistory(m: InputMask): void {
+    const f = this.state.f[0], d = toDir(m, 1);
+    const b = (['LP', 'HP', 'LK', 'HK'] as const).filter((k) => m & Btn[k]).join('+');
+    const cur = `${DIR_ARROW[d]}${b ? ` ${b}` : ''}`;
+    void f;
+    if (cur === this.lastHist) { this.histN = Math.min(99, this.histN + 1); return; }
+    this.lastHist = cur; this.histN = 1;
+    if (!cur) return;
+    this.hist.unshift(cur); this.hist.length = Math.min(this.hist.length, 11);
+    this.histEl!.set(this.hist.join('\n'));
+  }
+
+  // ── 暫停 ──
+  pause(): void {
+    if (this.paused || this.done) return;
+    this.paused = true; input.releaseAll(); releaseTouch(); audio.play('ok');
+    this.showMenu();
+  }
+  private inMoves = false;
+  private showMenu(): void {
+    this.inMoves = false;
+    const tr = this.dummy !== null;
+    const items = [
+      { t: '繼續', f: () => this.resume() }, { t: '查看招式', f: () => this.showMoves() },
+      tr ? { t: '重置訓練', f: () => { this.resume(); this.resetTraining(); } } : { t: '重新開始比賽', f: () => this.go('Battle') },
+      { t: '回到選角', f: () => this.go('Select') }, { t: '回主選單', f: () => this.go('Title') },
+    ];
+    this.openPanel('PAUSE', items, 150, 30, 180, 208, 70, 32);
+  }
+  /** 招式指令表：一次顯示一位角色，雙方不同時可切換 */
+  private showMoves(who: 0 | 1 = 0): void {
+    const c = [this.state.cfg.p1, this.state.cfg.p2] as const, id = c[who], other = (1 - who) as 0 | 1;
+    const items = [{ t: '返回', f: () => this.showMenu() }];
+    if (c[0] !== c[1]) items.unshift({ t: `查看 ${CHARS[c[other]].name}`, f: () => this.showMoves(other) });
+    this.openPanel('MOVES', items, 10, 4, 460, 262, items.length > 1 ? 229 : 240, 17);
+    this.inMoves = true;
+    const m = this.menu!, put = (x: number, y: number, t: string, color = '#ffffff', align: 'left' | 'right' = 'left'): void => { m.els.push(this.ui.text(x, y, t, { size: 8, min: 7, z: 9, color, align })); };
+    const HEAD = '#8f9cc4', NOTE = '#b8c2e0', tone = who ? '#42dfcf' : '#ff8748';
+    m.els.push(this.ui.text(24, 26, `${CHARS[id].name}　${CHARS[id].style}`, { size: 10, min: 10, z: 9, color: tone }));
+    const col = (x: number, y: number, head: string, rows: string[], color?: string): void => { put(x, y, head, HEAD); put(x, y + 11, rows.join('\n'), color); };
+    const S = specialRows(id);
+    col(24, 42, '必殺技', S.map((r) => r.name), '#ffd9a0'); col(82, 42, '指令', S.map((r) => r.input)); col(172, 42, '數字標示', S.map((r) => r.cmd), NOTE);
+    col(238, 42, '起手／有效／收招', S.map((r) => r.ticks), NOTE); col(306, 42, '傷害', S.map((r) => r.damage)); col(352, 42, '說明', S.map((r) => r.note), NOTE);
+    const N = normalRows(id), key = (b: AttackButton): string => keyLabel(settings.value.keys[who][b]);
+    col(24, 106, '普通技', N.map((r) => `${r.button}　${key(r.button)} 鍵`), '#ffd9a0');
+    ['站姿', '蹲姿（按住下）', '空中'].forEach((h, i) => col([92, 204, 338][i], 106, h, N.map((r) => r.cells[i])));
+    put(24, 170, [comboHint(), '前衝／後撤：同方向連按兩下　　防禦：按住後方；低段須蹲防，中段須站防', '超必殺需要 POWER 三格全滿；指令相近時，滿能量會優先使出超必殺', '方向以面向右側標示，面向左側時左右相反'].join('\n'), NOTE);
+  }
+  private openPanel(title: string, items: { t: string; f: () => void }[], x: number, y: number, w: number, h: number, top: number, gap: number): void {
+    this.closePanel();
+    const shade = this.ui.box(0, 0, VIEW_W, 270, { cls: 'shade', z: 8 }), panel = this.ui.box(x, y, w, h, { cls: 'panel', z: 8 });
+    const hl = this.ui.box(162, top, 156, 19, { cls: 'pick', z: 8 }), head = this.ui.text(240, y + 7, title, { size: 21, display: true, align: 'center', z: 9, color: '#ffffff' });
+    const els = [...items.map((it, i) => this.ui.text(240, top + i * gap, it.t, { size: 10.5, align: 'center', min: 11, z: 9 })), shade, panel, hl, head];
+    const zones = [this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { /* 遮住下層按鈕 */ } }), ...items.map((it, i) => this.zone({ x: 160, y: top + i * gap - 3, w: 160, h: gap, hover: () => { if (this.menu && this.menu.sel !== i) { this.menu.sel = i; this.paintMenu(); } }, tap: () => it.f() }))];
+    this.menu = { items, sel: 0, els, zones, hl };
+    // 對戰文字暫時隱藏，避免與面板重疊
+    [this.histEl, this.dmgEl, this.hint, ...this.chips, ...this.dbgLabels].forEach((e) => e?.show(false));
+    this.menuGeom = { top, gap }; this.paintMenu();
+  }
+  private menuGeom = { top: 0, gap: 0 };
+  private paintMenu(): void {
+    const m = this.menu; if (!m) return;
+    m.hl.pos(162, this.menuGeom.top + m.sel * this.menuGeom.gap - 2);
+    m.items.forEach((_, i) => m.els[i].color(i === m.sel ? '#ffffff' : '#a9b4d6'));
+  }
+  private closePanel(): void { const m = this.menu; if (!m) return; this.ui.drop(m.els); this.dropZones(m.zones); this.menu = null; }
+  private resume(): void {
+    this.closePanel(); this.paused = false; input.releaseAll(); releaseTouch(); this.stepper.reset();
+    [this.histEl, this.dmgEl, this.hint, ...this.chips].forEach((e) => e?.show(true));
+  }
+
+  protected nav(e: NavEvent): void {
+    if (e.a === 'debug') { this.debug = !this.debug; return; }
+    if (this.menu) {
+      const m = this.menu, n = m.items.length;
+      if (e.a === 'up' || e.a === 'down') { m.sel = (m.sel + (e.a === 'up' ? n - 1 : 1)) % n; audio.play('move'); this.paintMenu(); }
+      else if (e.a === 'ok') { audio.play('ok'); m.items[m.sel].f(); }
+      else if (e.a === 'pause' || e.a === 'back') { audio.play('back'); if (this.inMoves) this.showMenu(); else this.resume(); }
+      return;
+    }
+    if (e.a === 'pause') { if (!this.vs) this.pause(); return; }
+    if (this.vs && e.a === 'ok') { this.vsT = Math.min(this.vsT, 1); return; }
+    if (e.a === 'reset' && this.dummy) this.resetTraining();
+  }
+
+  // ── 模擬 ──
+  protected tick(): void {
+    if (this.paused) return;
+    if (this.vs) {
+      this.vsT--;
+      const k = Math.min(1, (VS_TICKS - this.vsT) / 12), off = (1 - k) * (1 - k) * 120;
+      this.vs.L.box.pos(-off, 28); this.vs.R.box.pos(218 + off, 28);
+      if (this.vsT <= 0) { this.endVs(); input.flush(); }
+      return;
+    }
+    const s = this.state;
+    const m1 = input.sample(0);
+    const m2 = this.cpu ? this.cpu.next(s) : this.dummy ? this.dummy.next(s, 1) : input.sample(1);
+    const { events } = step(s, m1, m2);
+    if (this.dummy) this.recordHistory(m1);
+    this.moveFx();
+    for (const e of events) { this.react(e); this.chi.react(e); this.supers.react(e); }
+    this.fx.tick(); this.supers.tick(s); this.chi.tick(s); this.shake.tick(); this.hud.tick(s);
+    if (this.shakeT > 0) this.shakeT--; if (this.flashT > 0) this.flashT--;
+    if (this.bannerT > 0) this.bannerT--;
+    this.updateBanner();
+    if (this.hint && s.phase === 'fight' && s.phaseT > 150) { this.ui.drop([this.hint]); this.hint = null; }
+    if (s.phase === 'matchEnd' && ++this.done > 40) {
+      session.summary = { winner: s.winner!, wins: [...s.wins], maxCombo: [s.f[0].maxCombo, s.f[1].maxCombo] };
+      this.go('Results');
+    }
+    const target = StageView.clampCam((s.f[0].x + s.f[1].x) / 2 - VIEW_W / 2);
+    this.cam = s.phase === 'intro' && s.phaseT <= 1 ? target : Math.abs(target - this.cam) < 0.5 ? target : this.cam + (target - this.cam) * 0.3;
+  }
+  private moveFx(): void {
+    if (this.state.hitstop > 0) return;
+    for (const f of this.state.f) {
+      if (f.state !== 'attack' || !f.move) continue;
+      for (const q of SWING[f.move] ?? []) if (f.moveT === moveOf(f.char, f.move).startup + q.at) {
+        const x0 = f.x, y0 = f.y;
+        this.fx.spawnChar(f.char, q.fx, f.x + q.x * f.facing, GROUND_Y + f.y + q.y, f.facing === -1, () => ({ x: f.x - x0, y: f.y - y0 }));
+      }
+    }
+  }
+  private react(e: SimEvent): void {
+    const s = this.state;
+    switch (e.type) {
+      case 'hit': {
+        const a = s.f[e.attacker], k = moveOf(a.char, e.move).kind;
+        const big = e.ko || k === 'super';
+        // 必殺用角色專屬特效；多段超必殺只有最後一段用大型特效
+        const own = e.shot || e.area ? true : k !== 'normal' && this.fx.spawnChar(a.char, k === 'super' && e.last ? 'superHit' : 'hit', e.x, e.y, a.facing === -1);
+        if (!own) this.fx.spawn(big ? 'hitS' : e.heavy ? 'hitH' : 'hitL', e.x, e.y, e.attacker === 1, 3);
+        audio.play(big ? 'hitS' : e.heavy ? 'hitH' : 'hitL');
+        if (!settings.value.reduceFlash) this.views[1 - e.attacker].flash = 2;
+        // 超必殺有自己的震動，不疊加一般震動
+        if (e.heavy && k !== 'super') this.shakeT = 5;
+        if (big && (e.last || e.ko) && !settings.value.reduceFlash) this.flashT = 2;
+        this.hud.comboHit(e.attacker, e.combo, s.f[1 - e.attacker].comboDamage);
+        if (this.dummy && e.attacker === 0) { this.lastDmg = e.damage; this.lastCombo = [e.combo, s.f[1].comboDamage]; this.comboMax = Math.max(this.comboMax, e.combo); this.paintTraining(); }
+        break;
+      }
+      case 'block': if (!e.shot && !e.area) this.fx.spawn('block', e.x, e.y, s.f[e.attacker].facing === 1, 3); audio.play('block', e.heavy ? 1 : 0.7); break;
+      case 'parry': this.fx.spawn('parry', e.x, e.y, false, 3); audio.play('parry'); break;
+      case 'moveStart': {
+        if (e.kind === 'super') audio.play('super');
+        else if (e.kind !== 'counter') audio.play(e.move.includes('H') || e.kind !== 'normal' ? 'whiffH' : 'whiffL');
+        break;
+      }
+      case 'launch': if (e.kind === 'nova') { audio.play('hitS', 0.8); audio.play('whiffH'); if (!settings.value.reduceFlash) this.flashT = 2; } break;
+      case 'beat':
+        if (e.char === 'victor') { audio.play('hitH'); audio.play('down', 0.9); } else if (e.char === 'rex') { audio.play('hitS', 0.8); audio.play('whiffH'); } else audio.play('whiffH', 0.9);
+        if (e.index === 0 && !settings.value.reduceFlash) this.flashT = 2;
+        break;
+      case 'jump': audio.play('jump'); this.fx.spawn('dust', s.f[e.who].x, GROUND_Y + 1); break;
+      case 'dash': audio.play('jump', 0.7); this.fx.spawn('dust', s.f[e.who].x, GROUND_Y + 1); break;
+      case 'land': audio.play('land', 0.8); break;
+      case 'down': audio.play('down'); this.fx.spawn('dust', s.f[e.who].x - 18, GROUND_Y + 1); this.fx.spawn('dust', s.f[e.who].x + 18, GROUND_Y + 1); break;
+      case 'comboEnd': this.hud.comboEnd((1 - e.defender) as 0 | 1); break;
+      case 'fight': this.setBanner('FIGHT!'); this.bannerT = 45; audio.play('bell'); break;
+      case 'roundEnd': if (e.by === 'ko') audio.play('ko'); else audio.play('bell'); this.hud.comboEnd(0); this.hud.comboEnd(1); break;
+      default: break;
+    }
+  }
+  private setBanner(k: string | null): void {
+    if (k === this.bannerKey) return;
+    this.bannerKey = k ?? ''; this.banner.show(!!k); if (!k) return;
+    const el = this.banner.el.firstElementChild as HTMLElement; el.textContent = k; this.banner.cls('hot', /FIGHT|K\.O/.test(k)); this.banner.cls('win', k.endsWith('WINS'));
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  }
+  private updateBanner(): void {
+    const s = this.state;
+    if (s.phase === 'intro') { this.setBanner(s.phaseT > 12 && s.phaseT < 80 ? `ROUND ${Math.min(3, s.round)}` : null); return; }
+    if (s.phase === 'roundEnd') {
+      const k = s.phaseT < 80 ? (s.resultBy === 'time' ? 'TIME UP' : 'K.O.') : s.result === 'draw' ? 'DRAW' : `${CHARS[s.result === 'p1' ? s.cfg.p1 : s.cfg.p2].name} WINS`;
+      this.setBanner(s.phaseT > 14 ? k : null); return;
+    }
+    if (this.bannerT <= 0) this.setBanner(null);
+  }
+
+  /** 超必殺發動時顯示招名；雙方同時發動時只顯示一個 */
+  private paintSuperName(): void {
+    const s = this.state, who = this.menu ? null : this.supers.naming ?? (s.freeze > 0 ? s.f.findIndex((f) => f.char === 'kenji' && f.state === 'attack' && !!f.move && !!moveOf(f.char, f.move).freeze) : null);
+    this.superNames.forEach((n, i) => n.cls('on', i === who));
+  }
+  protected render(): void {
+    const cam = this.cam, s = this.state;
+    this.stageV.update(cam, this.clock);
+    // 出招者畫在上層
+    const top = this.supers.caster ?? (s.f[1].state === 'attack' && s.f[0].state !== 'attack' ? 1 : 0);
+    this.world.moveBelow(this.views[1 - top].sprite, this.views[top].sprite); this.world.moveBelow<Phaser.GameObjects.GameObject>(this.supers.mid, this.views[top].sprite);
+    s.f.forEach((f, i) => this.views[i].update(f, cam, this.clock, s.hitstop > 0));
+    const sprites = this.views.map((v) => v.sprite), dark = Math.max(this.chi.dark, this.supers.dark);
+    this.fx.draw(cam); this.supers.draw(cam, sprites); this.chi.draw(s, cam, sprites); this.paintSuperName();
+    this.shake.apply(this.world);
+    const amp = settings.value.shake * 2;
+    if (this.shakeT > 0 && amp) { this.world.x += this.shakeT % 2 ? amp : -amp; this.world.y += (this.shakeT % 3 === 0 ? 1 : 0) * settings.value.shake; }
+    this.dim.setVisible(dark > 0).setAlpha(dark / 0.8);
+    this.flashR.setVisible(this.flashT > 0);
+    this.hud.draw(s);
+    drawDebug(this.dbg, s, cam, this.dbgLabels, this.debug && !this.menu);
+  }
+  protected onShutdown(): void { layout.setBattle(false); releaseTouch(); this.menu = null; this.vs = null; this.cpu = null; }
+  /** 測試用：目前特效數量 */
+  get fxCount(): number { return this.fx.count + this.chi.count + this.supers.count; }
+}

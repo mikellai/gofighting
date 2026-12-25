@@ -1,0 +1,31 @@
+﻿角色,招式,識別碼,指令,圖集索引,每格ticks,命中特效
+rex,破浪拳,special1,236+LP,0 / 1 / 2,9 / 5 / 17,日焰 hit
+rex,升潮擊,special2,623+HP,3 / 4 / 5,6 / 8 / 24,日焰 hit
+rex,掃岸踢,special3,214+LK,6 / 7 / 8,11 / 5 / 18,日焰 hit
+rex,舉拳致意,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+rex,裂港重砲,super,236236+HP,12 / 13 / 14 / 15 / 16 / 17,4 / 4 / 3 / 3 / 15 / 15,日焰 superHit
+rin,潮影步,special1,236+LK,0 / 1 / 2,7 / 4 / 15,潮汐 hit
+rin,回風架,special2,214+LP,3 / 4 / 5,3 / 10 / 22,潮汐 hit
+rin,月弧踢,special3,623+HK,6 / 7 / 8,8 / 7 / 21,潮汐 hit
+rin,靜水禮,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+rin,斷潮連舞,super,236236+HK,12 / 13 / 14 / 15 / 16 / 17,4 / 5 / 6 / 6 / 14 / 14,潮汐 superHit
+kenji,震岳掌,special1,236+LP,0 / 1 / 2,8 / 5 / 16,赤雷 hit
+kenji,破空肘,special2,623+HP,3 / 4 / 5,7 / 6 / 21,赤雷 hit
+kenji,斷岩足,special3,214+HK,6 / 7 / 8,13 / 5 / 20,赤雷 hit
+kenji,黑帶一禮,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+kenji,雷鳴雙掌,super,236236+HP,12 / 13 / 14 / 15 / 16 / 17,6 / 6 / 4 / 3 / 12 / 13,赤雷 superHit
+victor,鋼肩突進,special1,236+HP,0 / 1 / 2,11 / 7 / 20,碎岩 hit
+victor,重錘落,special2,214+HP,3 / 4 / 5,15 / 6 / 23,碎岩 hit
+victor,鐵靴衝,special3,236+HK,6 / 7 / 8,10 / 5 / 21,碎岩 hit
+victor,鐵壁,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+victor,地裂重擊,super,236236+HP,12 / 13 / 14 / 15 / 16 / 17,7 / 8 / 4 / 4 / 15 / 15,碎岩 superHit
+luna,旋風側踢,special1,236+LK,0 / 1 / 2,7 / 4 / 14,星芒 hit
+luna,星落踵,special2,214+HK,3 / 4 / 5,12 / 5 / 18,星芒 hit
+luna,疾風膝,special3,623+LK,6 / 7 / 8,6 / 6 / 20,星芒 hit
+luna,冠軍手勢,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+luna,極光連環踢,super,236236+HK,12 / 13 / 14 / 15 / 16 / 17,5 / 5 / 6 / 6 / 12 / 12,星芒 superHit
+diego,赤焰肘,special1,236+LP,0 / 1 / 2,7 / 4 / 17,紫焰 hit
+diego,騰龍膝,special2,623+HK,3 / 4 / 5,8 / 5 / 20,紫焰 hit
+diego,裂風脛,special3,214+LK,6 / 7 / 8,9 / 5 / 17,紫焰 hit
+diego,泰拳敬禮,victory,WIN,9 / 10 / 11,14 / 22 / 90,—
+diego,炎龍飛膝,super,236236+HK,12 / 13 / 14 / 15 / 16 / 17,5 / 6 / 4 / 4 / 13 / 14,紫焰 superHit

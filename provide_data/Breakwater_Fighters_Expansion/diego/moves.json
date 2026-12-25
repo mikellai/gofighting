@@ -1,0 +1,295 @@
+{
+  "nativeFacing": "right",
+  "ticksPerSecond": 60,
+  "sheet": "sheet.png",
+  "cellWidth": 768,
+  "cellHeight": 448,
+  "columns": 3,
+  "rows": 6,
+  "origin": [
+    0.5,
+    0.9464285714285714
+  ],
+  "loops": [
+    "idle",
+    "walk",
+    "guard",
+    "crouch"
+  ],
+  "frames": {
+    "idle-a": {
+      "index": 0,
+      "file": "frames/idle-a.png",
+      "w": 257,
+      "h": 398,
+      "pivotX": 129,
+      "pivotY": 395
+    },
+    "idle-b": {
+      "index": 1,
+      "file": "frames/idle-b.png",
+      "w": 278,
+      "h": 373,
+      "pivotX": 139,
+      "pivotY": 370
+    },
+    "block": {
+      "index": 2,
+      "file": "frames/block.png",
+      "w": 281,
+      "h": 383,
+      "pivotX": 141,
+      "pivotY": 380
+    },
+    "stride": {
+      "index": 3,
+      "file": "frames/stride.png",
+      "w": 325,
+      "h": 391,
+      "pivotX": 163,
+      "pivotY": 388
+    },
+    "pass": {
+      "index": 4,
+      "file": "frames/pass.png",
+      "w": 176,
+      "h": 399,
+      "pivotX": 97,
+      "pivotY": 396
+    },
+    "crouch": {
+      "index": 5,
+      "file": "frames/crouch.png",
+      "w": 269,
+      "h": 304,
+      "pivotX": 135,
+      "pivotY": 301
+    },
+    "punch-load": {
+      "index": 6,
+      "file": "frames/punch-load.png",
+      "w": 304,
+      "h": 367,
+      "pivotX": 152,
+      "pivotY": 364
+    },
+    "punch-extend": {
+      "index": 7,
+      "file": "frames/punch-extend.png",
+      "w": 357,
+      "h": 363,
+      "pivotX": 146,
+      "pivotY": 360
+    },
+    "punch-return": {
+      "index": 8,
+      "file": "frames/punch-return.png",
+      "w": 319,
+      "h": 368,
+      "pivotX": 160,
+      "pivotY": 365
+    },
+    "kick-load": {
+      "index": 9,
+      "file": "frames/kick-load.png",
+      "w": 210,
+      "h": 402,
+      "pivotX": 86,
+      "pivotY": 399
+    },
+    "kick-extend": {
+      "index": 10,
+      "file": "frames/kick-extend.png",
+      "w": 363,
+      "h": 402,
+      "pivotX": 69,
+      "pivotY": 399
+    },
+    "kick-return": {
+      "index": 11,
+      "file": "frames/kick-return.png",
+      "w": 212,
+      "h": 402,
+      "pivotX": 61,
+      "pivotY": 399
+    },
+    "jump-start": {
+      "index": 12,
+      "file": "frames/jump-start.png",
+      "w": 237,
+      "h": 303,
+      "pivotX": 119,
+      "pivotY": 300
+    },
+    "airborne": {
+      "index": 13,
+      "file": "frames/airborne.png",
+      "w": 210,
+      "h": 302,
+      "pivotX": 95,
+      "pivotY": 299
+    },
+    "landing": {
+      "index": 14,
+      "file": "frames/landing.png",
+      "w": 271,
+      "h": 390,
+      "pivotX": 125,
+      "pivotY": 387
+    },
+    "recoil": {
+      "index": 15,
+      "file": "frames/recoil.png",
+      "w": 241,
+      "h": 382,
+      "pivotX": 121,
+      "pivotY": 379
+    },
+    "fall": {
+      "index": 16,
+      "file": "frames/fall.png",
+      "w": 353,
+      "h": 317,
+      "pivotX": 169,
+      "pivotY": 314
+    },
+    "down": {
+      "index": 17,
+      "file": "frames/down.png",
+      "w": 419,
+      "h": 91,
+      "pivotX": 210,
+      "pivotY": 88
+    }
+  },
+  "animations": {
+    "idle": [
+      {
+        "frame": "idle-a",
+        "ticks": 22
+      },
+      {
+        "frame": "idle-b",
+        "ticks": 16
+      }
+    ],
+    "walk": [
+      {
+        "frame": "stride",
+        "ticks": 8
+      },
+      {
+        "frame": "pass",
+        "ticks": 7
+      }
+    ],
+    "guard": [
+      {
+        "frame": "block",
+        "ticks": 8
+      }
+    ],
+    "crouch": [
+      {
+        "frame": "crouch",
+        "ticks": 8
+      }
+    ],
+    "punch": [
+      {
+        "frame": "punch-load",
+        "ticks": 6
+      },
+      {
+        "frame": "punch-extend",
+        "ticks": 4
+      },
+      {
+        "frame": "punch-return",
+        "ticks": 7
+      },
+      {
+        "frame": "idle-a",
+        "ticks": 3
+      }
+    ],
+    "kick": [
+      {
+        "frame": "kick-load",
+        "ticks": 8
+      },
+      {
+        "frame": "kick-extend",
+        "ticks": 5
+      },
+      {
+        "frame": "kick-return",
+        "ticks": 8
+      },
+      {
+        "frame": "idle-a",
+        "ticks": 4
+      }
+    ],
+    "jump": [
+      {
+        "frame": "jump-start",
+        "ticks": 6
+      },
+      {
+        "frame": "airborne",
+        "ticks": 22
+      },
+      {
+        "frame": "landing",
+        "ticks": 12
+      },
+      {
+        "frame": "crouch",
+        "ticks": 4
+      }
+    ],
+    "hit": [
+      {
+        "frame": "recoil",
+        "ticks": 9
+      },
+      {
+        "frame": "idle-b",
+        "ticks": 5
+      }
+    ],
+    "knockdown": [
+      {
+        "frame": "recoil",
+        "ticks": 5
+      },
+      {
+        "frame": "fall",
+        "ticks": 9
+      },
+      {
+        "frame": "down",
+        "ticks": 36
+      }
+    ],
+    "getup": [
+      {
+        "frame": "down",
+        "ticks": 4
+      },
+      {
+        "frame": "crouch",
+        "ticks": 8
+      },
+      {
+        "frame": "idle-b",
+        "ticks": 6
+      },
+      {
+        "frame": "idle-a",
+        "ticks": 3
+      }
+    ]
+  }
+}

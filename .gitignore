@@ -1,0 +1,13 @@
+node_modules
+dist
+test-results
+playwright-report
+__pycache__
+.DS_Store
+*.log
+.env
+.env.*
+.claude/settings.local.json
+
+# 與 Breakwater_Specials_PNG 內容相同的另一種格式，遊戲未使用
+/Breakwater_Specials_WebP/

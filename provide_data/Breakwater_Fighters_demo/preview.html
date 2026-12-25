@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakwater • 動作檢視</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1220px;background:#0d1020;color:#fff0cb;font:16px system-ui;padding:1.5vw}header,footer,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}b{font:bold italic 23px system-ui;color:#ffb768;margin-right:auto}button,select{font:inherit;border:1px solid #545e80;background:#1b233e;color:#fff2d1;padding:7px 12px;border-radius:5px;cursor:pointer}button:hover{border-color:orange}main{aspect-ratio:16/9;position:relative;overflow:hidden;background:center/cover url(harbor.png)}main.grid{background:repeating-conic-gradient(#424965 0% 25%,#33394d 0% 50%) 0/32px 32px}main img{position:absolute;pointer-events:none}small{color:#a4b4cd}#readout{color:#74e9ec;margin-left:auto;font-variant-numeric:tabular-nums}
+</style>
+<header><b>BREAKWATER  /  動作檢視</b><button id="bg">切換透明格</button></header>
+<main><img id="rex"><img id="rin"></main>
+<nav><select id="act"></select><button id="prev">上格</button><button id="play">暫停</button><button id="next">下格</button><select id="speed"><option value="1">1 ×</option><option value="0.5">0.5 ×</option><option value="0.25">0.25 ×</option></select><span id="readout"></span></nav>
+<small>兩人同步展示同一動作。跳躍與位移由遊戲物理控制，此處固定基線方便檢查。</small>
+<script src="preview-data.js"></script>
+<script>
+const el=s=>document.getElementById(s),a=el('act'),names=['待機','步行','格擋','蹲下','直拳','高踢','跳躍','受擊','倒地','起身']
+Object.keys(DATA.rex.animations).forEach((k,i)=>a.add(new Option(names[i],k)))
+let playing=true,i=0,elapsed=0,then=performance.now()
+function anim(){return DATA.rex.animations[a.value]}
+function show(){
+let f=anim()[i]
+for(let [id,x] of [['rex',27],['rin',73]]){
+let d=DATA[id],p=d.frames[f.frame],im=el(id)
+im.src=id+'/'+p.file; im.style.height=p.h/400*57+'%'; im.style.left=(x-p.pivotX/400*57*9/16)+'%';im.style.top=(88-p.pivotY/400*57)+'%'
+}
+el('readout').textContent=(i+1)+' / '+anim().length+' · '+f.frame+' · '+f.ticks+' ticks'
+}
+function run(t){if(playing){elapsed+=Math.min(t-then,80)*.06*+el('speed').value
+if(elapsed>=anim()[i].ticks){elapsed-=anim()[i].ticks;i=(i+1)%anim().length;show()}}then=t;requestAnimationFrame(run)}
+function toggle(v){playing=v;el('play').textContent=v?'暫停':'播放'}
+el('play').onclick=()=>toggle(!playing)
+function step(n){toggle(false);elapsed=0;i=(i+n+anim().length)%anim().length;show()}
+el('next').onclick=()=>step(1);el('prev').onclick=()=>step(-1)
+el('bg').onclick=()=>document.querySelector('main').classList.toggle('grid')
+a.onchange=()=>{i=elapsed=0;show()};show();requestAnimationFrame(run)
+</script></html>

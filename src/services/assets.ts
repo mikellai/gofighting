@@ -1,0 +1,149 @@
+import Phaser from 'phaser';
+import type { CharId } from '../core/types';
+import { CHAR_IDS } from '../data/moves';
+import { mergeSpecials, pages } from './specials';
+
+export type Pal = 'p1' | 'p2';
+export interface AnimFrame { f: number; phase: 's' | 'a' | 'r' | '-'; ticks: number }
+/** exact：影格步數與出招時間逐步對應，不再按階段平均分配 */
+export interface AnimDef { loop: boolean; exact?: boolean; frames: AnimFrame[]; events: { frame: number; type: string }[] }
+export interface FighterManifest {
+  name: string; status: string; cell: number; pivot: [number, number];
+  /** 圖集每個邏輯單位的像素數；省略為 1 */
+  scale?: number;
+  /** 個別頁碼的倍率（必殺圖與基本圖解析度不同時使用） */
+  pageScale?: Record<number, number>;
+  /** 取樣方式：高解析素材用 linear；真正的 Pixel Art 才用 nearest */
+  filter?: 'linear' | 'nearest';
+  /** 每個配色的圖集檔名，可分多頁 */
+  textures: Record<Pal, string | string[]>;
+  /** x, y, 寬, 高, 頁碼（省略為 0） */
+  rects: ([number, number, number, number] | [number, number, number, number, number])[];
+  pivots: [number, number][];
+  anims: Record<string, AnimDef>;
+}
+export type FxFrames = Record<string, { rect: [number, number, number, number]; pivot: [number, number] }[]>;
+/** 必殺、超必殺、勝利動畫與專屬特效；格式見 tools/art/painted/specials.py */
+export interface SpecialsManifest {
+  scale: number; textures: Record<Pal, string>;
+  rects: [number, number, number, number][]; pivots: [number, number][];
+  /** base：改用基本圖集同名動作的第一格 */
+  anims: Record<string, Omit<AnimDef, 'frames'> & { frames: (AnimFrame & { base?: string })[] }>;
+  fxTexture: string; fx: Record<string, FxCell[]>;
+}
+export interface FxCell { rect: [number, number, number, number]; pivot: [number, number]; scale: number; ticks: number }
+export interface FxManifest { scale: number; filter?: 'linear' | 'nearest'; frames: FxFrames }
+
+export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'parry', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
+export type SfxName = (typeof SFX)[number];
+const STAGE = ['sky', 'sea', 'glint0', 'glint1', 'glint2', 'dock'] as const;
+export const SHADOW_RES = 3;
+
+/** 載入失敗的素材鍵；由 fallback 補上，遊戲仍可進入。 */
+export const missing: string[] = [];
+let fighters: Partial<Record<CharId, FighterManifest>> = {};
+let fx: FxManifest = { scale: 1, frames: {} };
+const specials: Partial<Record<CharId, SpecialsManifest>> = {};
+/** KENJI 氣功波圖集（3×2 格，每格 512）：0～2 飛行、3 集氣、4～5 命中 */
+export const CHI_TEX = 'chi';
+/** KENJI 超必殺「赤雷・天轟波」主體 */
+export const NOVA_TEX = 'nova';
+/** 範圍型超必殺的主體特效（素材包原圖） */
+export const superTex = (c: CharId): string => `super_${c}`;
+const hasSuperFx = (c: CharId): boolean => c !== 'kenji';
+export const charFxTex = (c: CharId): string => `charfx_${c}`;
+export const charFx = (c: CharId, n: string): FxCell[] | undefined => specials[c]?.fx[n];
+export const manifestOf = (c: CharId): FighterManifest => fighters[c]!;
+export const fxManifest = (): FxFrames => fx.frames;
+export const fxScale = (): number => fx.scale;
+export const fighterTex = (c: CharId, p: Pal, page = 0): string => `fighter_${c}_${p}_${page}`;
+
+/** 檔名集中於此，替換素材只需覆寫同名檔案或修改這份清單。路徑一律相對，遵循 Vite base。 */
+export function queueAssets(load: Phaser.Loader.LoaderPlugin): void {
+  load.setBaseURL(import.meta.env.BASE_URL);
+  load.setPath('assets/');
+  load.on('loaderror', (f: Phaser.Loader.File) => { missing.push(f.key); });
+  for (const c of CHAR_IDS) { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
+  for (const s of STAGE) load.image(s, `stage/${s}.webp`);
+  load.spritesheet('gull', 'stage/gull.webp', { frameWidth: 80, frameHeight: 48 });
+  load.image('fx', 'fx/fx.webp'); load.json('fx_man', 'fx/fx.json');
+  for (const s of SFX) load.audio(s, `audio/${s}.wav`);
+  load.audio('bgm', 'audio/bgm.wav');
+}
+
+type Draw = (g: CanvasRenderingContext2D) => void;
+function canvasTex(tex: Phaser.Textures.TextureManager, key: string, w: number, h: number, draw?: Draw): void {
+  if (tex.exists(key)) return;
+  const t = tex.createCanvas(key, w, h)!; draw?.(t.getContext()); t.refresh();
+}
+const sample = (t: Phaser.Textures.Texture, f?: string): void => { t.setFilter(f === 'nearest' ? Phaser.Textures.FilterMode.NEAREST : Phaser.Textures.FilterMode.LINEAR); };
+
+const texPath = (f: string): string => (f.includes('/') ? f : `fighters/${f}`);
+const baseManifest = (scene: Phaser.Scene, c: CharId): FighterManifest | undefined => scene.cache.json.get(`man_${c}`) as FighterManifest | undefined;
+
+/** 建立場景、特效影格與缺檔替代。角色圖集在進入對戰前才載入。 */
+export function finalizeAssets(scene: Phaser.Scene): void {
+  const tex = scene.textures;
+  for (const c of CHAR_IDS) {
+    const m = baseManifest(scene, c), s = scene.cache.json.get(`sp_${c}`) as SpecialsManifest | undefined;
+    if (s) specials[c] = s;
+    fighters[c] = m ? (s ? mergeSpecials(m, s) : m) : fallbackManifest(c);
+  }
+  canvasTex(tex, 'sky', 1672, 500, (g) => { g.fillStyle = '#6c3f7a'; g.fillRect(0, 0, 1672, 500); });
+  canvasTex(tex, 'dock', 2676, 461, (g) => { g.fillStyle = '#4b4567'; g.fillRect(0, 160, 2676, 301); });
+  for (const k of [...STAGE, 'gull']) canvasTex(tex, k, 1, 1);
+  const m = scene.cache.json.get('fx_man') as FxManifest | undefined;
+  fx = m?.frames && tex.exists('fx') ? m : { scale: 1, frames: {} };
+  if (tex.exists('fx')) { const t = tex.get('fx'); sample(t, fx.filter); for (const [n, fr] of Object.entries(fx.frames)) fr.forEach((q, i) => t.add(`${n}${i}`, 0, ...q.rect)); }
+
+  // 接觸陰影：柔邊橢圓，依離地高度切換大小
+  for (const [i, w] of [66, 50, 36].entries()) canvasTex(tex, `shadow${i}`, w * SHADOW_RES, 12 * SHADOW_RES, (g) => {
+    const W = w * SHADOW_RES, H = 12 * SHADOW_RES; g.setTransform(1, 0, 0, H / W, 0, 0);
+    const q = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); q.addColorStop(0, `rgba(10,8,28,${0.85 - i * 0.15})`); q.addColorStop(0.55, `rgba(10,8,28,${0.62 - i * 0.14})`); q.addColorStop(1, 'rgba(10,8,28,0)');
+    g.fillStyle = q; g.fillRect(0, 0, W, W);
+  });
+}
+
+/** 排入這場需要的角色圖集，並釋放用不到的，避免大型貼圖長期佔用記憶體。 */
+export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
+  scene.load.setBaseURL(import.meta.env.BASE_URL); scene.load.setPath('assets/');
+  const keep = new Set(need.flatMap(([c, p]) => pages(manifestOf(c), p).map((_, i) => fighterTex(c, p, i))));
+  for (const [c] of need) keep.add(charFxTex(c)).add(superTex(c)).add(`vfx_bit_${c}`);
+  for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|vfx_bit)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
+  for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
+  for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
+  if (!need.some(([c]) => c === 'kenji')) { for (const k of scene.textures.getTextureKeys()) if (k === CHI_TEX || k === NOVA_TEX) scene.textures.remove(k); }
+  else {
+    if (!scene.textures.exists(CHI_TEX)) scene.load.spritesheet(CHI_TEX, 'fx/chi.png', { frameWidth: 512, frameHeight: 512 });
+    if (!scene.textures.exists(NOVA_TEX)) scene.load.image(NOVA_TEX, 'fx/nova.png');
+  }
+  for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
+}
+/** 圖集載入後切出影格；缺檔時改用替代圖。 */
+export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
+  const tex = scene.textures;
+  for (const k of [CHI_TEX, NOVA_TEX, ...need.map(([c]) => superTex(c))]) if (tex.exists(k)) sample(tex.get(k));
+  for (const [c, p] of need) {
+    let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
+    // 只缺必殺圖集時退回基本圖集，仍可對戰
+    if (m.pageScale && base && !tex.exists(fighterTex(c, p, n - 1))) { m = fighters[c] = base; n = pages(m, p).length; }
+    if (Array.from({ length: n }, (_, i) => i).some((i) => !tex.exists(fighterTex(c, p, i)))) { m = fighters[c] = fallbackManifest(c); if (tex.exists(fighterTex(c, p))) tex.remove(fighterTex(c, p)); }
+    canvasTex(tex, fighterTex(c, p), 60, 142, (g) => drawMissing(g, p));
+    m.rects.forEach(([x, y, w, h, pg], i) => { const t = tex.get(fighterTex(c, p, pg ?? 0)); if (!t.has(`f${i}`)) t.add(`f${i}`, 0, x, y, w, h); });
+    for (let i = 0; i < n; i++) if (tex.exists(fighterTex(c, p, i))) sample(tex.get(fighterTex(c, p, i)), m.filter);
+    const fxKey = charFxTex(c);
+    if (tex.exists(fxKey)) { const t = tex.get(fxKey); sample(t); for (const [k, cells] of Object.entries(specials[c]?.fx ?? {})) cells.forEach((q, i) => { if (!t.has(`${k}${i}`)) t.add(`${k}${i}`, 0, ...q.rect); }); }
+  }
+}
+
+function fallbackManifest(c: CharId): FighterManifest {
+  const names = ['idle', 'walkF', 'walkB', 'crouchIn', 'crouch', 'guard', 'crouchGuard', 'prejump', 'jump', 'land', 'dash', 'backdash', 'hitHigh', 'hitLow', 'hitCrouch', 'airhit', 'down', 'wakeup', 'win'];
+  const one: AnimDef = { loop: true, frames: [{ f: 0, phase: '-', ticks: 6 }], events: [] };
+  return { name: c, status: 'missing', cell: 256, pivot: [128, 220], scale: 1, textures: { p1: '', p2: '' }, rects: [[0, 0, 60, 142]], pivots: [[30, 141]], anims: Object.fromEntries(names.map((n) => [n, one])) };
+}
+function drawMissing(g: CanvasRenderingContext2D, p: Pal): void {
+  g.fillStyle = p === 'p1' ? '#ff8748' : '#42dfcf'; g.font = 'bold 9px monospace';
+  g.globalAlpha = 0.35; g.fillRect(12, 0, 36, 142); g.globalAlpha = 1; g.strokeStyle = g.fillStyle; g.strokeRect(12.5, 0.5, 35, 141); g.fillText('MISSING', 10, 70);
+}
+/** 測試用：重設模組狀態 */
+export const resetAssets = (): void => { fighters = {}; fx = { scale: 1, frames: {} }; missing.length = 0; };
