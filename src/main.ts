@@ -29,6 +29,7 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene, SelectScene, BattleScene, ResultsScene, OptionsScene],
 });
 
+layout.onCover = () => { input.releaseAll(); input.onBlur?.(); };
 layout.onScale = (rs) => game.scale.resize(VIEW_W * rs, VIEW_H * rs);
 
 // 開發環境才暴露的測試介面，正式建置不包含

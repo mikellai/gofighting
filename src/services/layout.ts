@@ -27,12 +27,33 @@ class Layout {
   /** 使用者在 OPTIONS 選擇的全螢幕；未選擇時手機自動進入 */
   wantFull: boolean | null = null;
 
+  /** 滑動提示蓋住畫面時通知（對戰要暫停） */
+  onCover: (() => void) | null = null;
+  private swipe!: HTMLElement; private swipeSkip = false; private swipeWait = 0;
+
+  /** iPhone 橫拿時 Safari 的網址列會佔掉約兩成高度，網頁無法自行隱藏，只能請使用者往上滑 */
+  private updateSwipe(): void {
+    const ua = navigator.userAgent, w = window.innerWidth, h = window.innerHeight;
+    const safari = /iPhone/.test(ua) && /Safari\//.test(ua) && !(navigator as Navigator & { standalone?: boolean }).standalone && !fullscreenSupported();
+    const wide = safari && w > h;
+    if (!wide) this.swipeSkip = false;
+    const root = document.documentElement;
+    if (root.classList.contains('tall') !== wide) { root.classList.toggle('tall', wide); window.scrollTo(0, 0); }
+    const need = wide && !this.swipeSkip && h < Math.min(screen.width, screen.height) - 20;
+    window.clearTimeout(this.swipeWait);
+    if (!need) this.swipe.hidden = true;
+    // 轉向途中的尺寸還會變，穩定後才顯示
+    else if (this.swipe.hidden) this.swipeWait = window.setTimeout(() => { this.swipe.hidden = false; window.scrollTo(0, 0); this.onCover?.(); }, 350);
+  }
+
   install(): void {
     if (this.installed) return;
     this.installed = true;
     this.stage = document.getElementById('stage')!;
     this.frame = document.getElementById('frame')!;
     this.touchEl = document.getElementById('touch')!;
+    this.swipe = document.getElementById('swipe')!;
+    this.swipe.addEventListener('click', () => { this.swipeSkip = true; this.update(); });
     const up = (): void => this.update();
     window.addEventListener('resize', up);
     window.addEventListener('orientationchange', up);
@@ -117,6 +138,7 @@ class Layout {
     document.body.classList.toggle('touch', touch);
     this.touchEl.hidden = !controls;
     document.getElementById('rotate')!.hidden = !(touch && portrait);
+    this.updateSwipe();
   }
 }
 export const layout = new Layout();

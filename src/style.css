@@ -129,6 +129,16 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 .portrait #frame { margin-top: 5vh; }
 .portrait .pad-dir, .portrait .pad-atk { bottom: calc(var(--sb) + 40px); width: 160px; height: 160px; }
 .portrait .pad-pause { left: calc(50% - 23px); top: auto; bottom: calc(var(--sb) + 210px); }
+/* iPhone 橫拿：讓文件可以捲動，Safari 才會收起網址列；遊戲固定在視窗上，不跟著捲 */
+html.tall, html.tall body { height: auto; overflow: visible; }
+html.tall body { height: 300vh; }
+#swipe { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 12, 32, .86); touch-action: pan-y; }
+#swipe[hidden] { display: none; }
+#swipe b { font-size: 24px; color: #fff; }
+#swipe small { font-size: 14px; color: #b8c2e0; }
+#swipe i { width: 30px; height: 30px; border: solid #ff8748; border-width: 5px 0 0 5px; transform: rotate(45deg); animation: swipe-up 1.1s ease-in-out infinite; }
+@keyframes swipe-up { from { translate: 0 18px; opacity: .2; } 60% { opacity: 1; } to { translate: 0 -10px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #swipe i { animation: none; } }
 #rotate { font-size: 13px; color: #9aa6c8; margin: 14px 0; }
 /* 橫向：半透明疊在滿版畫面上，讓出底部的 POWER 量表；暫停鍵放在兩條量表之間 */
 body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }

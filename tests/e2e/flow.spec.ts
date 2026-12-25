@@ -197,6 +197,22 @@ test('手機：觸控自動全螢幕並要求橫向，被系統關掉後會恢�
   const t = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), q = await t.newPage(); await q.goto('/'); await q.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await q.evaluate(() => __bw.layout.turned)).toBe(false); await t.close();
 });
 
+test('iPhone 橫拿：網址列佔住畫面時提示上滑並暫停，收起後滿版；可略過', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 852, height: 310 }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }), p = await c.newPage();
+  // 改視窗大小時 Playwright 會連 screen 一起改，固定為實機的值
+  await p.addInitScript(() => { Object.defineProperty(document, 'fullscreenEnabled', { value: false }); Object.defineProperty(Screen.prototype, 'width', { get: () => 393 }); Object.defineProperty(Screen.prototype, 'height', { get: () => 852 }); });
+  await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title'));
+  const tip = p.locator('#swipe'), h = async (): Promise<number> => (await p.locator('#frame').boundingBox())!.height;
+  await expect(tip).toBeVisible(); expect(await p.evaluate(() => document.documentElement.scrollHeight > innerHeight * 2)).toBe(true);
+  await p.setViewportSize({ width: 852, height: 393 }); await expect(tip).toBeHidden(); expect(await h()).toBeGreaterThan(390);
+  // 對戰中網址列又出現：暫停並再次提示，略過後可繼續玩
+  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Battle')); await waitScene(p, 'Battle'); await p.waitForTimeout(400); await p.setViewportSize({ width: 852, height: 310 }); await expect(tip).toBeVisible();
+  await expect(p.getByText('PAUSE')).toBeVisible(); await tip.tap(); await expect(tip).toBeHidden(); await p.waitForTimeout(600); await expect(tip).toBeHidden();
+  // 直拿不提示、不可捲動；再轉回橫向重新提示
+  await p.setViewportSize({ width: 393, height: 659 }); await p.waitForTimeout(600); await expect(tip).toBeHidden(); expect(await p.evaluate(() => document.documentElement.classList.contains('tall'))).toBe(false);
+  await p.setViewportSize({ width: 852, height: 310 }); await expect(tip).toBeVisible(); await c.close();
+});
+
 test('主選單：滑鼠點選、手把操作、視窗縮放與全螢幕', async ({ page: p }) => {
   const on = (): Promise<string | null> => p.locator('.title .item.on').textContent();
   const ratio = async (): Promise<void> => { const v = p.viewportSize()!, r = (await p.locator('#frame').boundingBox())!; expect(r.width / r.height).toBeCloseTo(16 / 9, 1); expect(Math.min(Math.abs(r.width - v.width), Math.abs(r.height - v.height))).toBeLessThan(2); };
