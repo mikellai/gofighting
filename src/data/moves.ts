@@ -1,5 +1,6 @@
 import { skill as CHI } from '../core/chi.mjs';
 import { skill as NOVA } from '../core/nova.mjs';
+import { skills as WAVE, type WaveId } from '../core/waves.mjs';
 import { moves as AREA, type SuperId } from '../core/supers.mjs';
 import type { AttackButton, CharDef, CharId, GuardClass, HitSegment, MoveDef, Rect, Stance } from '../core/types';
 
@@ -76,6 +77,11 @@ const area = (id: SuperId, en: string, button: AttackButton, active: number, tot
     hits: q.power.map((d, i) => seg(q.beats[i] + 1, i < q.power.length - 1 ? q.beats[i + 1] : active, d, i === q.power.length - 1 ? 32 : 0)),
   };
 };
+/** 普通氣功波：數值集中在 core/waves.mjs。傷害只由飛行物造成，本體沒有攻擊框也不前移 */
+const wave = (id: WaveId, en: string, active: number, limb: Rect, note: string): Spec => {
+  const q = WAVE[id];
+  return { name: q.name, en, command: q.command, startup: q.release, active, recovery: q.duration - q.release - active, guard: 'mid', box: null, limb, hits: [seg(1, active, q.damage, 12)], projectile: id === 'rex' ? 'thunder' : 'tide', note };
+};
 interface Kit { motions: readonly [readonly number[], AttackButton][]; sup: AttackButton; s1: Spec; s2: Spec; s3: Spec; super: Spec }
 /**
  * 每人三招必殺與一招超必殺，編號對應 Breakwater_Specials 素材包的 special1～3 與 super。
@@ -98,11 +104,7 @@ export const REX: CharDef = {
   id: 'rex', name: 'REX', style: '碼頭重拳', walkF: 1.55, walkB: 1.15, normals: NORMAL_IDS,
   ...kit('rex', {
     motions: [[QCF, 'LP'], [DP, 'HP'], [QCB, 'LK']], sup: 'HP',
-    s1: {
-      name: '破浪拳', command: '236+LP', startup: 9, active: 5, recovery: 17, guard: 'mid',
-      box: [12, -92, 60, 40], limb: [12, -86, 46, 28], hits: [{ ...seg(1, 5, 100, 12), tip: [70, -72] }],
-      motion: { from: 8, to: 14, dx: 28 }, note: '突進直拳',
-    },
+    s1: wave('rex', 'Azure Thunder Lance', 5, [12, -86, 54, 28], '高速雷電氣功波，場上限一枚'),
     s2: {
       name: '升潮擊', command: '623+HP', startup: 6, active: 8, recovery: 24, guard: 'mid',
       box: [2, -146, 42, 90], limb: [4, -140, 30, 50], hits: [{ ...seg(1, 8, 125, 12, true), tip: [38, -132] }],
@@ -117,33 +119,23 @@ export const REX: CharDef = {
   }),
 };
 
-const RIN_KIT = kit('rin', {
-  motions: [[QCF, 'LK'], [QCB, 'LP'], [DP, 'HK']], sup: 'HK',
-  s1: {
-    name: '潮影步', command: '236+LK', startup: 7, active: 4, recovery: 15, guard: 'mid',
-    box: [14, -48, 76, 40], limb: [14, -42, 60, 28], hits: [{ ...seg(1, 4, 85, 12), tip: [88, -24] }],
-    motion: { from: 3, to: 11, dx: 36 }, note: '貼地突進踢，不穿身',
-  },
-  s2: {
-    name: '回風架', command: '214+LP', kind: 'parry', startup: 3, active: 10, recovery: 22, guard: 'mid',
-    box: null, hits: [seg(1, 10, 110, 14)], note: '格反地面非低段拳腳',
-  },
-  s3: {
-    name: '月弧踢', command: '623+HK', startup: 8, active: 7, recovery: 21, guard: 'mid',
-    box: [2, -148, 48, 100], limb: [6, -130, 32, 60], hits: [{ ...seg(1, 7, 115, 12, true), tip: [42, -130] }],
-    motion: { from: 6, to: 15, dx: 20 }, note: '高踢對空，擊倒',
-  },
-  super: area('rin', 'Azure Dragon Cyclone', 'HK', 21, 49, '滿能量，水龍環身四段，後退可避', [8, -74, 46, 40], { from: 7, to: 36, height: 58 }),
-});
 export const RIN: CharDef = {
-  id: 'rin', name: 'RIN', style: '潮流踢術', walkF: 1.85, walkB: 1.35, normals: NORMAL_IDS, ...RIN_KIT, counterMove: 'rin_counter',
-  moves: {
-    ...RIN_KIT.moves,
-    rin_counter: special({
-      id: 'rin_counter', name: '回風反擊', command: '回風架成功', kind: 'counter', startup: 0, active: 1, recovery: 18, guard: 'mid',
-      box: null, hits: [], note: '回風架成功後自動反擊',
-    }),
-  },
+  id: 'rin', name: 'RIN', style: '潮流踢術', walkF: 1.85, walkB: 1.35, normals: NORMAL_IDS,
+  ...kit('rin', {
+    motions: [[QCF, 'LK'], [QCB, 'LP'], [DP, 'HK']], sup: 'HK',
+    s1: {
+      name: '潮影步', command: '236+LK', startup: 7, active: 4, recovery: 15, guard: 'mid',
+      box: [14, -48, 76, 40], limb: [14, -42, 60, 28], hits: [{ ...seg(1, 4, 85, 12), tip: [88, -24] }],
+      motion: { from: 3, to: 11, dx: 36 }, note: '貼地突進踢，不穿身',
+    },
+    s2: wave('rin', 'Jade Tide Wheel', 10, [12, -106, 40, 24], '慢速旋轉水輪，可跟在後方前進'),
+    s3: {
+      name: '月弧踢', command: '623+HK', startup: 8, active: 7, recovery: 21, guard: 'mid',
+      box: [2, -148, 48, 100], limb: [6, -130, 32, 60], hits: [{ ...seg(1, 7, 115, 12, true), tip: [42, -130] }],
+      motion: { from: 6, to: 15, dx: 20 }, note: '高踢對空，擊倒',
+    },
+    super: area('rin', 'Azure Dragon Cyclone', 'HK', 21, 49, '滿能量，水龍環身四段，後退可避', [8, -74, 46, 40], { from: 7, to: 36, height: 58 }),
+  }),
 };
 
 export const KENJI: CharDef = {

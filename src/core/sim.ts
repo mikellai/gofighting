@@ -325,10 +325,7 @@ export function guards(def: FighterState, attackerX: number, m: MoveDef): boolea
   return true;
 }
 
-/** 回風架可格反的攻擊：地面、非低段的普通技。 */
-export const parryable = (m: MoveDef): boolean => m.kind === 'normal' && m.stance !== 'air' && m.guard !== 'low';
-
-interface Contact { atk: 0 | 1; m: MoveDef; seg: number; x: number; y: number; guarded: boolean; parried: boolean }
+interface Contact { atk: 0 | 1; m: MoveDef; seg: number; x: number; y: number; guarded: boolean }
 
 function findContact(s: MatchState, atk: 0 | 1, dx: number): Contact | null {
   const a = s.f[atk], d = s.f[1 - atk];
@@ -353,12 +350,7 @@ function findContact(s: MatchState, atk: 0 | 1, dx: number): Contact | null {
     if (!best || area > best.area) best = { x: i.x + i.w / 2, y: i.y + i.h / 2, area };
   }
   if (!best) return null;
-  let parried = false;
-  if (d.state === 'attack' && d.move) {
-    const dm = moveOf(d.char, d.move);
-    parried = dm.kind === 'parry' && activeSegment(dm, d.moveT) >= 0 && parryable(m);
-  }
-  return { atk, m, seg, x: best.x, y: best.y, guarded: !parried && guards(d, a.x, m), parried };
+  return { atk, m, seg, x: best.x, y: best.y, guarded: guards(d, a.x, m) };
 }
 
 const gain = (f: FighterState, n: number): void => {
@@ -421,19 +413,6 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
     const a = s.f[who], d = s.f[dw];
     const h = c.m.hits[c.seg];
     const heavy = c.m.kind !== 'normal' || c.m.hitstop >= 7;
-    if (c.parried) {
-      const pm = moveOf(d.char, d.move!);
-      const dmg = dealDamage(s, dw, pm.hits[0].damage);
-      gain(d, C.METER.hitSpecial); gain(a, C.METER.hurt);
-      enterHit(a, d, pm, pm.hits[0].push, false, 0);
-      startMove(s, dw, CHARS[d.char].counterMove!, ev);
-      s.hitstop = Math.max(s.hitstop, 10);
-      ev.push({ type: 'parry', defender: dw, x: c.x, y: c.y + C.GROUND_Y });
-      // 反擊掌打在對手身前，不是格反發生的位置
-      const hitX = a.x - Math.sign(a.x - d.x || d.facing) * 10;
-      ev.push({ type: 'hit', attacker: dw, x: hitX, y: C.GROUND_Y - 98, damage: dmg, heavy: true, move: pm.id, last: true, combo: a.comboHits, ko: a.hp <= 0 });
-      continue;
-    }
     // 相打時攻方可能已被打斷，招式資料使用快照 c.m
     if (a.state === 'attack') a.segHit |= 1 << c.seg;
     const isSuper = c.m.kind === 'super';

@@ -2,12 +2,22 @@ import { STAGE_W } from '../data/constants';
 import { moveOf } from '../data/moves';
 import * as chi from './chi.mjs';
 import * as nova from './nova.mjs';
-import type { ShotEvent, ShotTarget } from './chi.mjs';
+import * as waves from './waves.mjs';
+import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './chi.mjs';
 import type { MatchState, MoveDef, Projectile, ProjectileKind } from './types';
 
+interface Engine {
+  skill: Readonly<ShotSkill>;
+  launch(owner: 0 | 1, x: number, feetY: number, dir: 1 | -1): Shot;
+  advance(shot: Projectile, enemy: ShotTarget, minX: number, maxX: number): { shot: Projectile | null; event?: ShotEvent };
+}
+const wave = (id: waves.WaveId): Engine => ({
+  skill: waves.skills[id], launch: (o, x, y, d) => waves.launch(id, o, x, y, d),
+  advance: (q, e, a, b) => waves.advance(q as Projectile & waves.Wave, e, a, b),
+});
 /** 飛行物的種類與規則；飛行與掃掠碰撞在各自的 .mjs，傷害結算統一在 sim.ts。 */
-const ENGINE = { chi, nova } as const;
-export const shotSkill = (k: ProjectileKind): chi.ShotSkill => ENGINE[k].skill;
+const ENGINE: Record<ProjectileKind, Engine> = { chi, nova, thunder: wave('rex'), tide: wave('rin') };
+export const shotSkill = (k: ProjectileKind): Readonly<ShotSkill> => ENGINE[k].skill;
 export const shotOf = (s: MatchState, who: 0 | 1, kind: ProjectileKind): Projectile | undefined => s.shots.find((q) => q.owner === who && q.kind === kind);
 /** 同一位玩家的同一種飛行物最多一顆 */
 export const canFire = (s: MatchState, who: 0 | 1, m: MoveDef): boolean => !m.projectile || !shotOf(s, who, m.projectile);
@@ -22,7 +32,9 @@ export function fire(s: MatchState, who: 0 | 1, m: MoveDef): Projectile | null {
 
 /** 飛行物目前的判定範圍（中心與半徑），供除錯圖層使用 */
 export function shotCore(q: Projectile): { x: number; y: number; rx: number; ry: number } {
-  return q.kind === 'nova' ? { x: q.x, y: q.y + nova.skill.drop, rx: nova.skill.rx, ry: nova.skill.ry } : { x: q.x, y: q.y, rx: chi.skill.r, ry: chi.skill.r };
+  if (q.kind === 'nova') return { x: q.x, y: q.y + nova.skill.drop, rx: nova.skill.rx, ry: nova.skill.ry };
+  const { r } = shotSkill(q.kind), low = q.kind === 'tide' ? waves.skills.rin.drop : 0;
+  return { x: q.x, y: q.y + low, rx: r, ry: r };
 }
 
 /** 全部飛行物各推進一步。先以同一時刻的狀態算完，結果才交由呼叫端一起結算，因此可以互相命中。 */

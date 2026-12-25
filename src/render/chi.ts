@@ -19,6 +19,8 @@ const PALMS: Record<string, readonly (readonly [number, number, number])[]> = {
 };
 const RED = 0xff3514, ORANGE = 0xff7a22, GOLD = 0xffc64a, PALE = 0xfff0c4, PINK = 0xff8cf0, BLUE = 0x2f9cff, ICE = 0xb8f2ff;
 const rnd = Phaser.Math.FloatBetween;
+/** 這裡只負責 KENJI 的兩種；其餘普通氣功波在 waves.ts */
+const mine = (k: string | undefined): k is 'chi' | 'nova' => k === 'chi' || k === 'nova';
 interface Burst { x: number; y: number; dir: 1 | -1; size: number; t: number }
 type Put = { tex: string; frame?: string | number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; ox?: number; add?: boolean; /** 畫在角色後方 */ behind?: boolean };
 
@@ -53,8 +55,8 @@ export class ChiView {
 
   // ── 事件 ──
   react(e: SimEvent): void {
-    if (e.type === 'launch') { if (e.kind === 'nova') this.novaLaunch(e.x, e.y, e.dir); else this.sparkle(e.x - e.dir * 6, e.y, 12, 3.2, [GOLD, PALE, RED], 13); }
-    else if ((e.type === 'hit' || e.type === 'block') && e.shot) this.impact(e.type, e.x, e.y, e.shot);
+    if (e.type === 'launch') { if (e.kind === 'nova') this.novaLaunch(e.x, e.y, e.dir); else if (e.kind === 'chi') this.sparkle(e.x - e.dir * 6, e.y, 12, 3.2, [GOLD, PALE, RED], 13); }
+    else if ((e.type === 'hit' || e.type === 'block') && mine(e.shot?.kind)) this.impact(e.type, e.x, e.y, e.shot!);
     else if (e.type === 'roundStart') this.clear();
   }
   private impact(type: 'hit' | 'block', x: number, y: number, { kind, dir }: ShotTag): void {
@@ -117,7 +119,7 @@ export class ChiView {
   // ── 每步 ──
   private charging(f: FighterState): { kind: 'chi' | 'nova'; e: number; p: number; x: number; y: number } | null {
     const m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null;
-    if (!m?.projectile || f.emitted || f.moveT > m.startup) return null;
+    if (!m || !mine(m.projectile) || f.emitted || f.moveT > m.startup) return null;
     const e = f.moveT - 1, L = PALMS[m.projectile]; let i = 0;
     while (i < L.length - 1 && L[i + 1][0] <= e) i++;
     const a = L[i], b = L[Math.min(i + 1, L.length - 1)], k = b[0] > a[0] ? (e - a[0]) / (b[0] - a[0]) : 0;
@@ -143,7 +145,7 @@ export class ChiView {
     }
     if (s.hitstop === 0 && s.freeze === 0) for (const q of s.shots) {
       if (q.kind === 'nova') { want = Math.max(want, 0.6); this.novaTrail(q); }
-      else this.parts.emit({ tex: VFX.streak, x: q.x - q.dir * rnd(8, 20), y: GROUND_Y + q.y + rnd(-11, 11), vx: q.dir * rnd(0.6, 2.4), vy: rnd(-0.3, 0.3), life: rnd(8, 15), size: rnd(8, 20), to: 4, ratio: 0.13, along: true, tint: this.t % 2 ? GOLD : ORANGE });
+      else if (q.kind === 'chi') this.parts.emit({ tex: VFX.streak, x: q.x - q.dir * rnd(8, 20), y: GROUND_Y + q.y + rnd(-11, 11), vx: q.dir * rnd(0.6, 2.4), vy: rnd(-0.3, 0.3), life: rnd(8, 15), size: rnd(8, 20), to: 4, ratio: 0.13, along: true, tint: this.t % 2 ? GOLD : ORANGE });
     }
     // 瞬間壓暗，之後慢慢恢復
     this.dark += (want - this.dark) * (want > this.dark ? 0.4 : 0.05); if (this.dark < 0.01 && !want) this.dark = 0;
@@ -175,6 +177,7 @@ export class ChiView {
     for (const q of s.shots) {
       const x = q.x, y = GROUND_Y + q.y;
       if (q.kind === 'nova') { this.behind = true; if (this.balls[ball]) this.nova(this.balls[ball++], x, y, q.dir, q.age); this.behind = false; continue; }
+      if (q.kind !== 'chi') continue;
       this.put({ tex: VFX.glow, x, y, w: 92 + 8 * Math.sin(this.t * 0.5), tint: RED, alpha: 0.6, add: true });
       this.put({ tex: VFX.glow, x, y: GROUND_Y + 3, w: 84, h: 12, tint: RED, alpha: 0.35, add: true });
       this.cell(Math.floor(q.age / 3) % 3, x, y, q.dir, FLY);

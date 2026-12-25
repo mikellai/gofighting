@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { SuperId } from '../core/supers.mjs';
-import { NOVA_TEX, superTex } from '../services/assets';
+import type { WaveId } from '../core/waves.mjs';
+import { NOVA_TEX, superTex, waveTex } from '../services/assets';
 
 /** 氣功波的附屬特效貼圖，進入對戰時烘焙一次。火焰與能量核心直接取自 nova.png，加上柔邊遮罩。 */
 export const VFX = { glow: 'vfx_glow', streak: 'vfx_streak', ring: 'vfx_ring', wave: 'vfx_wave', bolt: 'vfx_bolt', core: 'vfx_core', flame: 'vfx_flame', puff: 'vfx_puff' } as const;
@@ -126,6 +127,15 @@ export function bakeBits(scene: Phaser.Scene, id: SuperId): void {
     t.add(i, 0, i * S, 0, S, S);
   });
   t.refresh();
+}
+
+/** 普通氣功波主體：原圖先高品質縮到接近實際顯示的大小，旋轉與高速移動時邊緣才不會閃爍 */
+export const waveBody = (id: WaveId): string => `vfx_wave_${id}`;
+export function bakeWave(scene: Phaser.Scene, id: WaveId): void {
+  const tex = scene.textures, key = waveBody(id);
+  if (tex.exists(key) || !tex.exists(waveTex(id))) return;
+  const src = tex.get(waveTex(id)).getSourceImage() as HTMLImageElement, w = id === 'rex' ? 768 : 512, h = Math.round((w * src.height) / src.width);
+  const t = tex.createCanvas(key, w, h)!, g = t.getContext(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); t.refresh();
 }
 
 const LIVE = 'LiveFlow';

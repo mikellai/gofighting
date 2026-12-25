@@ -34,7 +34,7 @@ export interface SpecialsManifest {
 export interface FxCell { rect: [number, number, number, number]; pivot: [number, number]; scale: number; ticks: number }
 export interface FxManifest { scale: number; filter?: 'linear' | 'nearest'; frames: FxFrames }
 
-export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'parry', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
+export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
 export type SfxName = (typeof SFX)[number];
 const STAGE = ['sky', 'sea', 'glint0', 'glint1', 'glint2', 'dock'] as const;
 export const SHADOW_RES = 3;
@@ -50,6 +50,9 @@ export const CHI_TEX = 'chi';
 export const NOVA_TEX = 'nova';
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
+/** REX 蒼雷穿波、RIN 碧潮輪的主體（素材包原圖） */
+export const waveTex = (c: CharId): string => `wave_${c}`;
+const hasWave = (c: CharId): boolean => c === 'rex' || c === 'rin';
 const hasSuperFx = (c: CharId): boolean => c !== 'kenji';
 export const charFxTex = (c: CharId): string => `charfx_${c}`;
 export const charFx = (c: CharId, n: string): FxCell[] | undefined => specials[c]?.fx[n];
@@ -108,10 +111,11 @@ export function finalizeAssets(scene: Phaser.Scene): void {
 export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
   scene.load.setBaseURL(import.meta.env.BASE_URL); scene.load.setPath('assets/');
   const keep = new Set(need.flatMap(([c, p]) => pages(manifestOf(c), p).map((_, i) => fighterTex(c, p, i))));
-  for (const [c] of need) keep.add(charFxTex(c)).add(superTex(c)).add(`vfx_bit_${c}`);
-  for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|vfx_bit)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
+  for (const [c] of need) keep.add(charFxTex(c)).add(superTex(c)).add(`vfx_bit_${c}`).add(waveTex(c)).add(`vfx_wave_${c}`);
+  for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|wave|vfx_bit|vfx_wave)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
   for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
+  for (const [c] of need) if (hasWave(c) && !scene.textures.exists(waveTex(c))) scene.load.image(waveTex(c), `fx/waves/${c}.png`);
   if (!need.some(([c]) => c === 'kenji')) { for (const k of scene.textures.getTextureKeys()) if (k === CHI_TEX || k === NOVA_TEX) scene.textures.remove(k); }
   else {
     if (!scene.textures.exists(CHI_TEX)) scene.load.spritesheet(CHI_TEX, 'fx/chi.png', { frameWidth: 512, frameHeight: 512 });
@@ -122,7 +126,7 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
 /** 圖集載入後切出影格；缺檔時改用替代圖。 */
 export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
   const tex = scene.textures;
-  for (const k of [CHI_TEX, NOVA_TEX, ...need.map(([c]) => superTex(c))]) if (tex.exists(k)) sample(tex.get(k));
+  for (const k of [CHI_TEX, NOVA_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c)])]) if (tex.exists(k)) sample(tex.get(k));
   for (const [c, p] of need) {
     let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
     // 只缺必殺圖集時退回基本圖集，仍可對戰

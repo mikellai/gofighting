@@ -20,6 +20,7 @@ THIGH = dict(rex={'special3-0': [(150, 108), (283, 90), (283, 248), (150, 248)],
              rin={'special1-0': [(200, 95), (270, 85), (270, 278), (200, 278)], 'special1-2': [(190, 95), (265, 85), (265, 278), (190, 278)], 'special3-0': [(150, 125), (240, 110), (240, 270), (150, 270)], 'special3-1': [(165, 180), (200, 130), (250, 20), (305, 20), (305, 110), (230, 250), (165, 250)],
                   'special3-2': [(170, 125), (265, 110), (265, 270), (170, 270)], 'super-3': [(150, 145), (260, 130), (260, 300), (150, 300)], 'super-4': [(200, 130), (390, 110), (390, 200), (200, 220)]})
 parts.HEAD.update({('rex', 'special2-0'): (115, 40), ('rex', 'special2-1'): (110, 56), ('rex', 'victory-1'): (90, 60), ('rex', 'victory-2'): (86, 64), ('kenji', 'special2-1'): (160, 34)})
+parts.HUE.update({('rin', f'mid-{i}'): 9 for i in (21, 22, 23)})
 for _c in THIGH: parts.THIGH[_c].update(THIGH[_c])
 
 # KENJI 兩招氣功波：雙掌姿勢與補間格（super-0～5 取自素材包，mid-27～32 取自 Kenji_Super 的展示檔）。(格, 階段, 步數)
@@ -35,6 +36,18 @@ def timeline(c, ix):
         t, end = f['at'], f['at'] + f['ticks']
         while t < end: p, stop = ('s', a) if t < a else ('a', a + n) if t < a + n else ('r', end); e = min(end, stop); out.append(dict(f=ix(f['frame']), phase=p, ticks=e - t)); t = e
     return out
+# REX 蒼雷穿波、RIN 碧潮輪：發射姿勢與補間格取自 Breakwater_Duo，步數以其 poses.json 為準；(招式, 起手, 有效)
+DUO = os.path.join(ROOT, 'provide_data', 'Breakwater_Duo'); SHOOT = dict(rex=('special1', 9, 5), rin=('special2', 3, 10))
+def duo(c):
+    d = json.load(open(os.path.join(DUO, 'poses.json')))[c]
+    for f in d['frames']:
+        if not f['frame'].startswith('mid-'): continue      # 關鍵姿勢與 Breakwater_Specials_PNG 相同
+        im = Image.open(os.path.join(DUO, f['file'])).convert('RGBA'); x = f['pivotX']
+        if d['nativeFacing'] == 'left': im = im.transpose(Image.FLIP_LEFT_RIGHT); x = im.width - x
+        yield f['frame'], im, (x, f['pivotY'])
+def shoot(c, ix):
+    k, s, a = SHOOT[c]; L = json.load(open(os.path.join(DUO, 'poses.json')))[c]['frames']
+    return k, [dict(f=ix(f['frame']), phase='s' if f['at'] < s else 'a' if f['at'] < s + a else 'r', ticks=f['ticks']) for f in L]
 def poses(c, left):
     piv = json.load(open(os.path.join(SUPERS, 'pivots.json')))[c]
     for n in MID:
@@ -53,6 +66,8 @@ def frames(c):
         if man['nativeFacing'] == 'left': im = im.transpose(Image.FLIP_LEFT_RIGHT); px = f['w'] - px
         out.append((n, im, (px, f['pivotY'])))
     for n, im, p in (mids() if c == 'kenji' else poses(c, man['nativeFacing'] == 'left')): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
+    if c in SHOOT:
+        for n, im, p in duo(c): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
     return man, out
 def anims(c, man):
     ix = lambda n: man['frames'][n]['index']; A = {}
@@ -63,7 +78,7 @@ def anims(c, man):
     if c in AREA: fr = timeline(c, ix); A[f'{c}_super'] = dict(loop=False, exact=True, frames=fr, events=[dict(frame=[f['phase'] for f in fr].index('a'), type='active')])
     if c == 'kenji':
         for k, L in WAVE.items(): A[f'{c}_{k}'] = dict(loop=False, exact=True, frames=[dict(f=ix(n), phase=p, ticks=t) for n, p, t in L], events=[dict(frame=[p for _, p, _ in L].index('a'), type='active')])
-    if c == 'rin': A['rin_counter'] = dict(loop=False, exact=True, frames=[dict(f=ix('special2-1'), phase='a', ticks=1), dict(f=ix('special2-1'), phase='r', ticks=9), dict(f=ix('special2-2'), phase='r', ticks=9)], events=[dict(frame=0, type='active')])
+    if c in SHOOT: k, fr = shoot(c, ix); A[f'{c}_{k}'] = dict(loop=False, exact=True, frames=fr, events=[dict(frame=[f['phase'] for f in fr].index('a'), type='active')])
     A['win'] = dict(loop=False, frames=[dict(f=ix(a['frame']), phase='-', ticks=a['ticks']) for a in man['animations']['victory']], events=[])
     return A
 def pack(sizes, S=2048):

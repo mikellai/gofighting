@@ -29,7 +29,7 @@ describe('AI 難度', () => {
     for (const k of ['block', 'antiAir', 'punish', 'combo', 'attack'] as const) { expect(easy[k]).toBeLessThan(normal[k]); expect(normal[k]).toBeLessThan(hard[k]); }
   });
   it('六位角色的打法都指向自己的招式', () => {
-    for (const c of CHAR_IDS) for (const m of [PLANS[c].rush, PLANS[c].mix, PLANS[c].antiAir, PLANS[c].parry]) if (m) expect(CHARS[c].specials.map((x) => x.move)).toContain(m);
+    for (const c of CHAR_IDS) for (const m of [PLANS[c].rush, PLANS[c].mix, PLANS[c].antiAir, PLANS[c].zone]) if (m) expect(CHARS[c].specials.map((x) => x.move)).toContain(m);
   });
   it('六位角色互打：都能分出勝負、會用全部必殺，且沒有一面倒', () => {
     const win = Object.fromEntries(CHAR_IDS.map((c) => [c, 0])), used = new Set<string>(); let per = 0;

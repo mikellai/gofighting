@@ -1,0 +1,122 @@
+{
+  "rex": {
+    "nativeFacing": "right",
+    "slot": "special1",
+    "frames": [
+      {
+        "frame": "special1-0",
+        "ticks": 5,
+        "previewLift": 0,
+        "at": 0,
+        "file": "poses/rex-special1-0.webp",
+        "pivotX": 172,
+        "pivotY": 333
+      },
+      {
+        "frame": "mid-18",
+        "ticks": 4,
+        "previewLift": 0,
+        "at": 5,
+        "file": "poses/rex-mid-18.webp",
+        "pivotX": 172,
+        "pivotY": 332
+      },
+      {
+        "frame": "special1-1",
+        "ticks": 3,
+        "previewLift": 0,
+        "at": 9,
+        "file": "poses/rex-special1-1.webp",
+        "pivotX": 178,
+        "pivotY": 329
+      },
+      {
+        "frame": "mid-19",
+        "ticks": 2,
+        "previewLift": 0,
+        "at": 12,
+        "file": "poses/rex-mid-19.webp",
+        "pivotX": 165,
+        "pivotY": 333
+      },
+      {
+        "frame": "special1-2",
+        "ticks": 11,
+        "previewLift": 0,
+        "at": 14,
+        "file": "poses/rex-special1-2.webp",
+        "pivotX": 175,
+        "pivotY": 332
+      },
+      {
+        "frame": "mid-20",
+        "ticks": 6,
+        "previewLift": 0,
+        "at": 25,
+        "file": "poses/rex-mid-20.webp",
+        "pivotX": 176,
+        "pivotY": 346
+      }
+    ]
+  },
+  "rin": {
+    "nativeFacing": "left",
+    "slot": "special2",
+    "frames": [
+      {
+        "frame": "special2-0",
+        "ticks": 2,
+        "previewLift": 0,
+        "at": 0,
+        "file": "poses/rin-special2-0.webp",
+        "pivotX": 149,
+        "pivotY": 364
+      },
+      {
+        "frame": "mid-21",
+        "ticks": 1,
+        "previewLift": 0,
+        "at": 2,
+        "file": "poses/rin-mid-21.webp",
+        "pivotX": 160,
+        "pivotY": 362
+      },
+      {
+        "frame": "special2-1",
+        "ticks": 5,
+        "previewLift": 0,
+        "at": 3,
+        "file": "poses/rin-special2-1.webp",
+        "pivotX": 167,
+        "pivotY": 364
+      },
+      {
+        "frame": "mid-22",
+        "ticks": 5,
+        "previewLift": 0,
+        "at": 8,
+        "file": "poses/rin-mid-22.webp",
+        "pivotX": 162,
+        "pivotY": 362
+      },
+      {
+        "frame": "special2-2",
+        "ticks": 16,
+        "previewLift": 0,
+        "at": 13,
+        "file": "poses/rin-special2-2.webp",
+        "pivotX": 140,
+        "pivotY": 364
+      },
+      {
+        "frame": "mid-23",
+        "ticks": 6,
+        "previewLift": 0,
+        "at": 29,
+        "file": "poses/rin-mid-23.webp",
+        "pivotX": 138,
+        "pivotY": 365
+      }
+    ]
+  }
+}

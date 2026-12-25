@@ -16,7 +16,8 @@ export const ATTACK_BUTTONS: readonly AttackButton[] = ['LP', 'HP', 'LK', 'HK'];
 export type Rect = readonly [number, number, number, number];
 export interface WorldRect { x: number; y: number; w: number; h: number }
 
-export type ProjectileKind = 'chi' | 'nova';
+/** chi、nova 為 KENJI；thunder 為 REX 的蒼雷穿波，tide 為 RIN 的碧潮輪 */
+export type ProjectileKind = 'chi' | 'nova' | 'thunder' | 'tide';
 /** 場上的飛行物；move 為發射它的招式 */
 export interface Projectile extends Shot { kind: ProjectileKind; move: string }
 
@@ -29,7 +30,7 @@ export interface Cast extends SuperCast {
 
 export type CharId = 'rex' | 'kenji' | 'rin' | 'victor' | 'luna' | 'diego';
 export type GuardClass = 'mid' | 'overhead' | 'low';
-export type MoveKind = 'normal' | 'special' | 'super' | 'parry' | 'counter';
+export type MoveKind = 'normal' | 'special' | 'super';
 export type Stance = 'stand' | 'crouch' | 'air';
 
 export interface HitSegment {
@@ -84,7 +85,6 @@ export interface CharDef {
   normals: Record<Stance, Record<AttackButton, string>>;
   specials: SpecialCommand[];
   supers: SpecialCommand[];
-  counterMove?: string;
   moves: Record<string, MoveDef>;
 }
 
@@ -176,7 +176,6 @@ export type SimEvent =
   /** 範圍型超必殺的每一段打出 */
   | { type: 'beat'; who: 0 | 1; char: SuperId; index: number; x: number; dir: 1 | -1 }
   | { type: 'launch'; who: 0 | 1; kind: ProjectileKind; x: number; y: number; dir: 1 | -1 }
-  | { type: 'parry'; defender: 0 | 1; x: number; y: number }
   | { type: 'moveStart'; who: 0 | 1; move: string; kind: MoveKind }
   | { type: 'jump'; who: 0 | 1 }
   | { type: 'land'; who: 0 | 1 }

@@ -81,7 +81,7 @@ describe('必殺技素材與判定時間', () => {
       // 其餘五人依 Breakwater_Supers：起效步取自 supers.mjs，全長取自 timing.json
       const area = mv.area && AREA[mv.area], last = mv.area && read<Record<string, { frames: { at: number; ticks: number }[] }>>('provide_data/Breakwater_Supers/timing.json')[mv.area].frames.at(-1)!;
       const ticks = mv.projectile === 'nova' ? [16, 3, 25] : area && last ? [area.start, mv.active, last.at + last.ticks - area.start - mv.active] : q.phaseTicks;
-      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { chi: '赤雷氣功波', nova: '赤雷・天轟波' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
+      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { chi: '赤雷氣功波', nova: '赤雷・天轟波', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
       const sum = (ph: string): number => a.frames.filter((f) => f.phase === ph).reduce((n, f) => n + f.ticks, 0);
       expect(['s', 'a', 'r'].map(sum), mv.id).toEqual(ticks);
       // 多段招式每一段都要換一張圖；RIN 的迴天舞依素材包時間表，後兩段同為旋踢

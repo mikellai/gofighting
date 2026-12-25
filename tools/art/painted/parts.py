@@ -53,6 +53,7 @@ def tint(rgb, w, dark, mid, light, lo=0., hi=1.):
 # 高過腰帶的大腿範圍（換色時算褲子）
 THIGH = dict(rex={'crouch': [(158, 142), (268, 142), (268, 309), (158, 309)], 'kick-load': [(130, 128), (213, 85), (213, 250), (130, 250)], 'kick-extend': [(134, 124), (376, 60), (376, 200), (134, 200)], 'kick-return': [(120, 138), (217, 128), (217, 270), (120, 270)], 'airborne': [(112, 137), (204, 110), (204, 250), (112, 250)], 'fall': [(172, 126), (367, 100), (367, 318), (172, 318)]},
              rin={'kick-load': [(186, 128), (264, 90), (264, 250), (186, 250)], 'kick-extend': [(214, 118), (405, 80), (405, 200), (214, 200)], 'kick-return': [(186, 132), (270, 120), (270, 270), (186, 270)], 'airborne': [(152, 146), (249, 126), (249, 250), (152, 250)]})
+HUE = {}       # (角色, 圖名) → 色相修正；補間格的布料比關鍵姿勢偏紫，不修正會被當成頭髮
 HEAD = {}      # (角色, 圖名) → 頭髮中心；拳頭高過頭頂的圖需要指定
 def split(h, w, cut, sig=3.):
     """相近布料依色相分區，取鄰域平均避免雜點"""
@@ -79,7 +80,7 @@ def alt4(char, name, im):
 def alt(char, name, im):
     """P2 配色；膚色、綁帶與夕陽輪廓光維持原色"""
     if char in BELT: return alt4(char, name, im)
-    a = np.asarray(im, float) / 255; rgb = a[..., :3].copy(); h, s, v = hsv(rgb); H, W = v.shape; yy, xx = np.mgrid[:H, :W]; op = a[..., 3] > .5; q = THIGH[char].get(name); pants = np.zeros((H, W))
+    a = np.asarray(im, float) / 255; rgb = a[..., :3].copy(); h, s, v = hsv(rgb); h = np.where((h > 240) & (h < 335), h - HUE.get((char, name), 0), h); H, W = v.shape; yy, xx = np.mgrid[:H, :W]; op = a[..., 3] > .5; q = THIGH[char].get(name); pants = np.zeros((H, W))
     if q: m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon(q, fill=255); pants = gaussian_filter(np.asarray(m, float) / 255, .6)
     soft = lambda m: gaussian_filter(m.astype(float), .6)
     if char == 'rex':

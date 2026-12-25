@@ -139,40 +139,23 @@ describe('防禦與反擊', () => {
       expect([t.hits().length, t.blocks()]).toEqual(low ? [1, 0] : [0, 1]);
     }
   });
-  it('必殺削血 10% 且不致死，普通技無削血', () => {
+  it('必殺削血且不致死，普通技無削血', () => {
     const t = new Sim().gap(60); t.b.hp = 5;
     for (const d of [2, 3, 6]) t.tick(k(d, 1, d === 6 ? 'LP' : undefined), Btn.R);
     t.run(40, 0, Btn.R); expect(t.blocks()).toBe(1); expect(t.b.hp).toBe(1);
     const u = new Sim().gap(50); u.tick(Btn.HP, Btn.R); u.run(20, 0, Btn.R); expect(u.blocks()).toBe(1); expect(u.b.hp).toBe(1000);
   });
-  const parry = (atk: (t: Sim) => void, delay: number): Sim => {
-    const t = new Sim('rex', 'rin').gap(50);
-    t.b.hist = [2, 2, 1, 1, 4].map((dir) => ({ dir, pressed: 0 }));
-    t.tick(0, Btn.LP); expect(t.b.move).toBe('rin_special2'); t.run(delay); atk(t); t.run(16); return t;
-  };
-  it('回風架格反站姿拳腳且僅反擊一次', () => {
-    const t = parry((x) => x.tick(Btn.LP), 1);
-    expect(t.ev.filter((e) => e.type === 'parry')).toHaveLength(1);
-    expect(t.b.hp).toBe(1000); expect(t.a.hp).toBe(890); expect(t.hits()).toHaveLength(1);
-    t.run(80); expect(t.a.hp).toBe(890);
-  });
-  it('回風架擋不住低段', () => { const t = parry((x) => x.tick(k(2) | Btn.LK), 1); expect(t.b.hp).toBe(960); expect(t.a.hp).toBe(1000); });
-  it('回風架擋不住超必殺', () => {
-    const t = parry((x) => { x.a.meter = 300; x.a.hist = [2, 3, 6, 2, 3, 6].map((dir) => ({ dir, pressed: 0 })); x.tick(Btn.HP); }, 0);
-    t.run(40); expect(t.b.hp).toBe(660);
-  });
-  it('回風架收招會被打', () => { const t = parry((x) => x.tick(Btn.LP), 14); expect(t.b.hp).toBe(965); });
 });
 
 describe('連段', () => {
-  it('REX 40px LP→HP→破浪拳：3 連擊 187', () => {
+  it('REX 40px LP→HP→蒼雷穿波：3 連擊 175', () => {
     const t = new Sim().gap(40); t.tick(Btn.LP); t.run(5); t.tick(Btn.HP);
     while (t.hits().length < 2) t.tick();
     t.seq([2, 3, 6], 'LP'); t.run(14);
-    expect(t.hits().map((h) => h.damage)).toEqual([35, 72, 80]);
-    expect(t.b.comboHits).toBe(3); expect(1000 - t.b.hp).toBe(187); expect(t.a.maxCombo).toBe(3);
+    expect(t.hits().map((h) => h.damage)).toEqual([35, 72, 68]);
+    expect(t.b.comboHits).toBe(3); expect(1000 - t.b.hp).toBe(175); expect(t.a.maxCombo).toBe(3);
     t.run(40); expect(t.b.comboHits).toBe(0);
-    expect(t.ev.find((e) => e.type === 'comboEnd')).toMatchObject({ hits: 3, damage: 187 });
+    expect(t.ev.find((e) => e.type === 'comboEnd')).toMatchObject({ hits: 3, damage: 175 });
   });
   it('揮空與被擋不能取消', () => {
     const t = new Sim().gap(140); t.tick(Btn.LP); t.run(4); t.tick(Btn.HP); t.run(3); expect(t.a.move).toBe('5LP');

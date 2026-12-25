@@ -16,12 +16,12 @@ export const TUNING: Record<Difficulty, Tuning> = {
 };
 
 /** 各角色的打法：close 近身壓制、range 維持踢擊距離；其餘為各情境使用的必殺（near 為貼身時偶爾使用）。 */
-interface Plan { style: 'close' | 'range'; rush: string; mix: string; antiAir: string; near?: string; parry?: string; /** 中遠距離使用的飛行物 */ zone?: string }
+interface Plan { style: 'close' | 'range'; rush: string; mix: string; antiAir: string; near?: string; /** 貼身時選用 near 的比例，省略為 0.16 */ nearRate?: number; /** 中遠距離使用的飛行物；rushZone 為對手正在逼近時的出手率，follow 為發射後跟在後面前進 */ zone?: string; rushZone?: number; follow?: boolean; /** 牽制的最短間隔，省略為 70 步 */ gap?: number; /** 中近距離選用主力必殺（而非 mix）的比例 */ rushRate?: number }
 export const PLANS: Record<CharId, Plan> = {
-  rex: { style: 'close', rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2' },
-  rin: { style: 'range', rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', parry: 'rin_special2' },
+  rex: { style: 'close', rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2', zone: 'rex_special1', rushZone: 0.6, gap: 40, rushRate: 0.35 },
+  rin: { style: 'range', rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', zone: 'rin_special2', follow: true, gap: 130 },
   kenji: { style: 'close', rush: 'kenji_special1', mix: 'kenji_special3', antiAir: 'kenji_special2', zone: 'kenji_special1' },
-  victor: { style: 'close', rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', near: 'victor_special2' },
+  victor: { style: 'close', rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', near: 'victor_special2', nearRate: 0.03 },
   luna: { style: 'range', rush: 'luna_special1', mix: 'luna_special1', antiAir: 'luna_special3', near: 'luna_special2' },
   diego: { style: 'close', rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2' },
 };
@@ -62,13 +62,15 @@ export class CpuPlayer {
   private shotJudged = false;
   /** 距離下次可以牽制的步數，避免連續發射 */
   private zoneWait = 0;
+  /** 剛放出飛行物，收招後可以跟著前進 */
+  private covered = false;
 
   constructor(private readonly who: 0 | 1, difficulty: Difficulty, seed: number) {
     this.rng = new Rng(seed);
     this.t = TUNING[difficulty];
   }
 
-  reset(): void { this.seen.length = 0; this.queue = []; this.hold = 5; this.wait = 0; this.blockFor = 0; this.guardedMove = ''; this.shotJudged = false; this.zoneWait = 0; }
+  reset(): void { this.seen.length = 0; this.queue = []; this.hold = 5; this.wait = 0; this.blockFor = 0; this.guardedMove = ''; this.shotJudged = false; this.zoneWait = 0; this.covered = false; }
 
   next(s: MatchState): InputMask {
     const me = s.f[this.who], foe = s.f[1 - this.who];
@@ -132,9 +134,6 @@ export class CpuPlayer {
           this.blockFor = m.area ? m.freeze!.ticks + m.startup + m.active : totalTicks(m) + (beam ? m.freeze!.ticks + Math.ceil(dist / shotSkill('nova').speed) : 0);
           if (beam) this.shotJudged = true;
           this.hold = m.guard === 'low' ? 1 : m.guard === 'overhead' ? 4 : this.rng.chance(0.5) ? 1 : 4;
-          if (PLANS[me.char].parry && m.kind === 'normal' && m.stance !== 'air' && m.guard !== 'low' && this.rng.chance(this.t.punish * 0.35)) {
-            this.command(PLANS[me.char].parry!, me); return;
-          }
         }
       }
       // 看到收招破綻：反擊
@@ -169,15 +168,17 @@ export class CpuPlayer {
 
   /** 中遠距離牽制：依對手動作決定要不要出手；限制與玩家相同，仍走一般指令輸入。 */
   private zone(s: MatchState, me: FighterState, o: Seen, dist: number): boolean {
-    const move = PLANS[me.char].zone;
+    const { zone: move, rushZone = 0.2, follow, gap = 70 } = PLANS[me.char];
+    // 放出慢速水輪後，收招立刻前衝：對手還在應付水輪時就貼上去
+    if (follow && this.covered) { this.covered = false; if (dist > 84 && o.y >= 0) { this.dash(6); this.wait = 0; return true; } }
     // 對手在空中時會直接越過，不浪費
     if (!move || dist <= 108 || o.y < 0 || o.state === 'prejump' || o.state === 'airhit') return false;
     const far = dist > 175, still = o.state === 'idle' || o.state === 'crouch' || o.state === 'walkB' || o.state === 'attack' || o.state === 'land';
     if (this.hasSuper(s, me) && this.rng.chance(this.t.punish * (o.state === 'attack' || o.state === 'land' ? 0.5 : far ? 0.25 : 0.15))) { this.command(CHARS[me.char].supers[0].move, me); return true; }
     if (this.zoneWait > 0 || !canFire(s, this.who, moveOf(me.char, move))) return false;
     // 遠距離放心發射；中距離要看對手是否停著、後退或出招，正在衝過來就先不放
-    if (!this.rng.chance(this.t.attack * (far ? 0.85 : still ? ZONE_MID : 0.2))) return false;
-    this.command(move, me); this.zoneWait = 70 + Math.floor(this.rng.next() * 70);
+    if (!this.rng.chance(this.t.attack * (far ? 0.85 : still ? ZONE_MID : rushZone))) return false;
+    this.command(move, me); this.covered = true; this.zoneWait = gap + Math.floor(this.rng.next() * gap);
     return true;
   }
 
@@ -187,13 +188,14 @@ export class CpuPlayer {
     if (dist > 170) { if (r.chance(0.3)) this.dash(6); else this.hold = 6; return; }
     if (dist > 82) {
       if (!SUPER_USE[me.char] && this.hasSuper(s, me) && dist < 125 && r.chance(this.t.punish * 0.3)) this.command(CHARS[me.char].supers[0].move, me);
-      else if (dist < 108 && r.chance(atk * 0.45)) this.command(r.chance(0.65) ? this.rush(s, me) : PLANS[me.char].mix, me);
+      else if (dist < 108 && r.chance(atk * 0.45)) this.command(r.chance(PLANS[me.char].rushRate ?? 0.65) ? this.rush(s, me) : PLANS[me.char].mix, me);
       else if (r.chance(0.14)) this.jumpIn();
       else this.hold = r.chance(0.82) ? 6 : r.chance(0.5) ? 5 : 4;
       return;
     }
     if (!r.chance(atk)) { this.hold = r.pick([4, 1, 6, 5]); return; }
-    if (PLANS[me.char].near && r.chance(0.16)) { this.command(PLANS[me.char].near!, me); return; }
+    const { near, nearRate = 0.16 } = PLANS[me.char];
+    if (near && r.chance(nearRate)) { this.command(near, me); return; }
     if (dist < 54) this.queue = [{ dir: 5, btn: r.pick(['LP', 'LP', 'HP'] as const) }];
     else {
       const x = r.next();
@@ -219,7 +221,7 @@ export class CpuPlayer {
       const x = r.next();
       if (x < 0.25) this.dash(4);
       else if (x < 0.25 + atk * 0.6) this.queue = [{ dir: 5, btn: 'LP' }];
-      else if (x < 0.9 && s.timer % 3 === 0) { if (p.parry) this.command(p.parry, me); else this.queue = [{ dir: 2, btn: 'LK' }]; }
+      else if (x < 0.9 && s.timer % 3 === 0) this.queue = [{ dir: 2, btn: 'LK' }];
       else this.hold = 4;
       return;
     }
@@ -233,7 +235,8 @@ export class CpuPlayer {
   }
 
   private punish(s: MatchState, me: FighterState, dist: number): void {
-    if (this.hasSuper(s, me) && this.rng.chance(me.char === 'victor' ? 0.2 : 0.6)) { this.command(CHARS[me.char].supers[0].move, me); return; }
+    // 崩城起手 22 步，抓收招破綻多半來不及，留給迎擊跳躍與連段
+    if (me.char !== 'victor' && this.hasSuper(s, me) && this.rng.chance(0.6)) { this.command(CHARS[me.char].supers[0].move, me); return; }
     if (dist < 60) { this.wantCombo = this.rng.chance(this.t.combo); this.queue = [{ dir: 5, btn: dist < 48 ? 'LP' : 'HP' }]; }
     else this.command(this.rush(s, me), me);
   }
