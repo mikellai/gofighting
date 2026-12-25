@@ -95,7 +95,7 @@ class InputManager {
   private keyDown(e: KeyboardEvent): void {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     this.keyboardSeen = true;
-    if (this.capture) { e.preventDefault(); if (!e.repeat) { const c = this.capture; this.capture = null; c(e.code); } return; }
+    if (this.capture) { e.preventDefault(); if (!e.repeat && e.code && e.code !== 'Unidentified') { const c = this.capture; this.capture = null; c(e.code); } return; }
     let used = false;
     for (const p of [0, 1] as const) {
       const map = settings.value.keys[p];

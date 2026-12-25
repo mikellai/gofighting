@@ -2,7 +2,7 @@ import { BaseScene } from './base';
 import { setBackdrop } from '../render/backdrop';
 import { audio } from '../services/audio';
 import { cycle, DIFFS, DIFF_LABEL } from '../services/session';
-import { ACTIONS, keyConflict, settings, type Action, type DeviceChoice, type Settings } from '../services/settings';
+import { ACTIONS, assignKey, keyConflict, settings, type Action, type DeviceChoice, type Settings } from '../services/settings';
 import { fullscreenSupported, layout, toggleFullscreen, type Zone } from '../services/layout';
 import { input, type NavEvent } from '../input/manager';
 import type { UiText } from '../render/ui';
@@ -11,11 +11,13 @@ interface Row { label: string; value: () => string; change?: (d: number) => void
 const DEV: readonly DeviceChoice[] = ['auto', 'keyboard', 'pad1', 'pad2'];
 const DEV_LABEL: Record<DeviceChoice, string> = { auto: '自動', keyboard: '鍵盤', pad1: '手把 1', pad2: '手把 2' };
 export const ACT_LABEL: Record<Action, string> = { up: '上', left: '左', down: '下', right: '右', LP: '輕拳 LP', HP: '重拳 HP', LK: '輕腳 LK', HK: '重腳 HK' };
-export const keyLabel = (c: string): string => ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空白鍵' } as Record<string, string>)[c] ?? c.replace(/^Key|^Digit/, '').replace(/^Numpad/, '數字鍵盤 ');
+export const keyLabel = (c: string): string => ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空白鍵', ShiftLeft: '左 Shift', ShiftRight: '右 Shift', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' } as Record<string, string>)[c] ?? c.replace(/^Key|^Digit/, '').replace(/^Numpad/, '數字鍵盤 ');
 
 export class OptionsScene extends BaseScene {
   private page: 'main' | 0 | 1 = 'main'; private sel = 0;
   private rows: Row[] = []; private els: UiText[] = []; private rowZones: Zone[] = []; private msg!: UiText; private hl!: UiText;
+  /** 等待按鍵時墊在最下層的整頁熱區：點空白處取消 */
+  private readonly blank: Zone = { x: 0, y: 0, w: 480, h: 270, tap: () => this.cancel() };
   private waiting = false; private pg = 0; private mainSel = 0; private mainPg = 0;
   constructor() { super('Options'); }
   protected build(): void {
@@ -40,7 +42,7 @@ export class OptionsScene extends BaseScene {
     r.push(dev(0), dev(1));
     r.push({ label: 'P1 按鍵設定', value: () => '▶', act: () => this.open(0) }, { label: 'P2 按鍵設定', value: () => '▶', act: () => this.open(1) });
     if (fullscreenSupported()) r.push({ label: '全螢幕', value: () => (document.fullscreenElement ? '開' : '關'), act: () => { void toggleFullscreen().then(() => this.paint()); } });
-    r.push({ label: '恢復預設', value: () => '', act: () => { settings.reset(); this.msg.set('已恢復預設設定'); } }, { label: '返回標題', value: () => '', act: () => this.leave() });
+    r.push({ label: '恢復預設', value: () => '', act: () => { settings.reset(); this.note('已恢復預設設定'); } }, { label: '返回標題', value: () => '', act: () => this.leave() });
     return r;
   }
   private keyRows(p: 0 | 1): Row[] {
@@ -62,11 +64,11 @@ export class OptionsScene extends BaseScene {
     this.rows.forEach((r, i) => {
       const y = 44 + i * h, ty = y + Math.max(0, Math.floor((h - 16) / 2));
       this.els.push(this.ui.text(96, ty, r.label, { size: 9.5, min: 9 }), this.ui.text(384, ty, '', { size: 9.5, align: 'right', min: 9 }));
-      const tap = (d: number) => (): void => { if (this.waiting) return; this.sel = i; this.use(d); };
+      const tap = (d: number) => (): void => { if (this.waiting) { const same = this.sel === i; this.cancel(); if (same) return; } this.sel = i; this.use(d); };
       const hover = (): void => { if (this.sel !== i && !this.waiting) { this.sel = i; this.paint(); } };
       this.rowZones.push(this.zone({ x: 80, y: y - 1, w: 200, h, hover, tap: tap(-1) }), this.zone({ x: 280, y: y - 1, w: 122, h, hover, tap: tap(1) }));
     });
-    this.msg.set(this.page === 'main' ? '左右調整，確認鍵進入' : `設定 P${this.page + 1} 按鍵：選取後按下新按鍵`);
+    this.note(this.page === 'main' ? '左右調整，確認鍵進入' : `設定 P${this.page + 1} 按鍵：選取動作後按新按鍵，已使用的按鍵會互換`);
     this.paint();
   }
   private rowH(): number { return Math.min(layout.isTouch ? 54 : 20, Math.floor(200 / this.rows.length)); }
@@ -76,23 +78,28 @@ export class OptionsScene extends BaseScene {
     this.hl.pos(80, 43 + this.sel * h).size(320, h);
   }
   private use(d: number): void { const r = this.rows[this.sel]; if (r.act) { audio.play('ok'); r.act(); } else { r.change?.(d); audio.play('move'); } this.paint(); }
+  /** 等待新按鍵。按到已使用的鍵時兩個動作互換；點擊畫面、手把或觸控盤都能取消，不會卡在等待中 */
   private rebind(p: 0 | 1, a: Action): void {
-    this.waiting = true; this.msg.set('按下新的按鍵，Esc 取消');
+    this.waiting = true; layout.zones.unshift(this.blank); this.msg.set(layout.isTouch && !input.keyboardSeen ? '請按實體鍵盤的新按鍵；點一下畫面取消' : '按下新的按鍵；Esc 或點一下畫面取消').color('#ffc070');
     input.captureKey((code) => {
-      this.waiting = false; input.flush();
-      if (code === 'Escape') this.msg.set('已取消');
+      if (code === 'Escape') { this.cancel(); return; }
+      this.endWait();
+      const c = keyConflict(settings.value, p, a, code);
+      if (c === 'reserved') { this.note(`${keyLabel(code)} 為系統保留鍵，請改用其他按鍵`); audio.play('deny'); }
       else {
-        const c = keyConflict(settings.value, p, a, code);
-        if (c === 'reserved') { this.msg.set(`${keyLabel(code)} 為系統保留鍵`); audio.play('deny'); }
-        else if (c) { this.msg.set(`${keyLabel(code)} 已是 P${c.player + 1} 的「${ACT_LABEL[c.action]}」，未變更`); audio.play('deny'); }
-        else { const keys: Settings['keys'] = [{ ...settings.value.keys[0] }, { ...settings.value.keys[1] }]; keys[p][a] = code; this.set({ keys }); this.msg.set(`已設定為 ${keyLabel(code)}`); audio.play('ok'); }
+        this.set({ keys: assignKey(settings.value.keys, p, a, code) }); audio.play('ok');
+        this.note(c ? `已設定為 ${keyLabel(code)}，並與 P${c.player + 1} 的「${ACT_LABEL[c.action]}」互換` : `已設定為 ${keyLabel(code)}`);
       }
       this.paint();
     });
   }
+  private note(t: string): void { this.msg.set(t).color('#b8c2e0'); }
+  private endWait(): void { this.waiting = false; this.dropZones([this.blank]); input.captureKey(null); input.flush(); }
+  private cancel(): void { this.endWait(); this.note('已取消'); this.paint(); }
   private leave(): void { if (this.page === 'main') this.go('Title'); else { this.page = 'main'; this.sel = this.mainSel; this.pg = this.mainPg; this.show(); } }
   protected nav(e: NavEvent): void {
-    if (this.waiting) return;
+    // 等待按鍵時鍵盤已被攔截，會到這裡的只有手把與觸控盤
+    if (this.waiting) { this.cancel(); return; }
     const n = this.rows.length;
     if (e.a === 'up' || e.a === 'down') { this.sel = (this.sel + (e.a === 'up' ? n - 1 : 1)) % n; audio.play('move'); this.paint(); }
     else if ((e.a === 'left' || e.a === 'right') && this.rows[this.sel].change) this.use(e.a === 'left' ? -1 : 1);

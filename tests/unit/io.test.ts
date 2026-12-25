@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { defaults, keyConflict, parseSettings } from '../../src/services/settings';
+import { assignKey, defaults, keyConflict, parseSettings } from '../../src/services/settings';
 import { Latch, padMask, padOwner } from '../../src/input/manager';
 import { touchBits, TouchTracker } from '../../src/input/touch';
 import { fitCanvas, renderScale } from '../../src/services/layout';
@@ -61,6 +61,15 @@ describe('裝置', () => {
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 const merged = (c: string): FighterManifest => mergeSpecials(read(`public/assets/fighters/${c}.json`), read(`public/assets/specials/${c}.json`));
+
+describe('改鍵互換', () => {
+  it('空閒按鍵直接設定；已使用的按鍵互換，含跨玩家，且能通過存檔驗證', () => {
+    const d = defaults(), a = assignKey(d.keys, 0, 'LP', 'KeyU'); expect([a[0].LP, a[0].HP]).toEqual(['KeyU', 'KeyG']); expect(d.keys[0].LP).toBe('KeyF');
+    const b = assignKey(d.keys, 0, 'LP', 'KeyG'); expect([b[0].LP, b[0].HP]).toEqual(['KeyG', 'KeyF']);
+    const c = assignKey(d.keys, 0, 'LP', 'KeyK'); expect([c[0].LP, c[1].LP]).toEqual(['KeyK', 'KeyF']); expect(assignKey(d.keys, 0, 'LP', 'KeyF')).toEqual(d.keys);
+    for (const keys of [a, b, c]) expect(parseSettings(JSON.stringify({ ...d, keys })).keys).toEqual(keys);
+  });
+});
 
 describe('必殺技素材與判定時間', () => {
   type Pack = { moves: Record<string, { name: string; command: string | null; phaseTicks: number[] | null }>; fx: { ticks: Record<string, number[]> }; animations: Record<string, { ticks: number }[]> };

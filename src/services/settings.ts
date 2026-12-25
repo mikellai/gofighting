@@ -68,6 +68,14 @@ export function keyConflict(s: Settings, player: 0 | 1, action: Action, code: st
   return null;
 }
 
+/** 設定單一按鍵；若該鍵已被使用，原本的動作改用被換下的鍵，確保 16 個按鍵不重複也不缺漏。 */
+export function assignKey(keys: Settings['keys'], player: 0 | 1, action: Action, code: string): Settings['keys'] {
+  const out: Settings['keys'] = [{ ...keys[0] }, { ...keys[1] }], old = out[player][action];
+  for (const p of [0, 1] as const) for (const a of ACTIONS) if (out[p][a] === code) out[p][a] = old;
+  out[player][action] = code;
+  return out;
+}
+
 class SettingsStore {
   value: Settings;
   private readonly subs = new Set<(s: Settings) => void>();

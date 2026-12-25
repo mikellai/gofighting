@@ -112,10 +112,11 @@ test('招式指令表：六位角色的四招都列出，可切換雙方並逐�
   }
 });
 
-test('設定：改鍵保存、衝突拒絕、壞資料回復', async ({ page: p }) => {
+test('設定：改鍵保存、已使用的鍵互換、壞資料回復', async ({ page: p }) => {
   await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const capturing = (): Promise<unknown> => p.waitForFunction(() => __bw.input.capturing);
   for (let i = 0; i < 8; i++) await press(p, 'ArrowDown');
-  await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'KeyK'); await expect(p.getByText(/K 已是 P2/)).toBeVisible();
+  await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'KeyK'); await expect(p.getByText('已設定為 K，並與 P2 的「輕拳 LP」互換')).toBeVisible(); expect(await p.evaluate(() => __bw.settings.value.keys.map((k: any) => k.LP))).toEqual(['KeyK', 'KeyF']);
+  await press(p, 'Enter'); await capturing(); await press(p, 'Enter'); await expect(p.getByText(/Enter 為系統保留鍵/)).toBeVisible(); await press(p, 'Enter'); await capturing(); await press(p, 'Escape'); await expect(p.getByText('已取消')).toBeVisible();
   await press(p, 'Enter'); await capturing(); await press(p, 'KeyZ'); await expect(p.getByText('已設定為 Z')).toBeVisible();
   await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyZ');
   await p.evaluate(() => localStorage.setItem('gofighting.settings', '{broken')); await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title'));
@@ -123,6 +124,15 @@ test('設定：改鍵保存、衝突拒絕、壞資料回復', async ({ page: p 
   // 改名前的設定會沿用
   await p.evaluate(() => { const v = JSON.parse(JSON.stringify(__bw.settings.value)); v.keys[0].LP = 'KeyZ'; localStorage.clear(); localStorage.setItem('breakwater.settings', JSON.stringify(v)); }); await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title'));
   expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyZ');
+});
+
+test('設定：滑鼠改鍵後在對戰中生效，等待時可點畫面取消或改選', async ({ page: p }) => {
+  await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const cap = (): Promise<boolean> => p.evaluate(() => __bw.input.capturing);
+  const click = async (t: string): Promise<void> => { const r = (await p.getByText(t, { exact: true }).first().boundingBox())!; await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
+  await click('P1 按鍵設定'); await click('輕拳 LP'); expect(await cap()).toBe(true); await click('輕拳 LP'); expect(await cap()).toBe(false); await click('輕拳 LP'); await p.mouse.click(20, 500); expect(await cap()).toBe(false);
+  await click('輕拳 LP'); await click('重拳 HP'); expect(await cap()).toBe(true); await press(p, 'KeyF'); expect(await p.evaluate(() => { const k = __bw.settings.value.keys[0]; return [k.LP, k.HP]; })).toEqual(['KeyG', 'KeyF']);
+  await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'rex', p2: 'rin', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await waitScene(p, 'Battle'); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state?.phase === 'fight');
+  await p.keyboard.press('KeyF', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === '5HP');
 });
 
 test('重開十場沒有累積物件、監聽或殘留特效', async ({ page: p }) => {
