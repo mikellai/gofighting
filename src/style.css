@@ -3,8 +3,12 @@
 html, body { margin: 0; height: 100%; background: #0a0f1c; overflow: hidden; overscroll-behavior: none; }
 body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif; color: #fff0ca; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0a0f1c;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; }
-#frame { position: relative; overflow: hidden; flex: none; --u: 1px; background: #0c0b24; }
+  --u: 1px; --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  padding: var(--st) var(--sr) var(--sb) var(--sl); touch-action: none; }
+/* 手機直拿：舞台順時針轉 90 度，安全區跟著換邊（畫面左側＝手機上緣） */
+.turned #stage { inset: 0 auto auto 100%; width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg); transform-origin: 0 0;
+  --sl: env(safe-area-inset-top, 0px); --st: env(safe-area-inset-right, 0px); --sr: env(safe-area-inset-bottom, 0px); --sb: env(safe-area-inset-left, 0px); }
+#frame { position: relative; overflow: hidden; flex: none; background: #0c0b24; }
 
 /* ── 圖層（由下而上）：背景 → 立繪 → 戰鬥畫布 → HUD／介面。畫布解析度由 Render Scale 決定，其餘為螢幕原生解析度 ── */
 #bg, #art, #game, #ui { position: absolute; inset: 0; pointer-events: none; }
@@ -112,21 +116,24 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 #touch i { font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #cfd6ee; }
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
 .pad-dir, .pad-atk, .pad-pause { position: absolute; pointer-events: auto; touch-action: none; }
-.pad-dir { left: calc(env(safe-area-inset-left) + 6px); bottom: calc(env(safe-area-inset-bottom) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 2px; }
+.pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 2px; }
 .pad-dir i { background: #1b2440; border: 1px solid #39355a; border-radius: 6px; font-size: 18px; }
 .pad-dir b { background: #131a30; border-radius: 6px; }
-.pad-atk { right: calc(env(safe-area-inset-right) + 6px); bottom: calc(env(safe-area-inset-bottom) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 8px; }
+.pad-atk { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 8px; }
 .pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: #1b2440; border: 2px solid #39355a; }
 .pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { border-color: #ff8748; }
 .pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { border-color: #42dfcf; }
 #touch i.on { background: #ff8748; color: #101628; }
-.pad-pause { left: calc(env(safe-area-inset-left) + 54px); top: calc(env(safe-area-inset-top) + 10px); width: 46px; height: 46px; border-radius: 8px; border: 1px solid #39355a; background: #1b2440; color: #fff0ca; font-size: 16px; }
+.pad-pause { left: calc(var(--sl) + 54px); top: calc(var(--st) + 10px); width: 46px; height: 46px; border-radius: 8px; border: 1px solid #39355a; background: #1b2440; color: #fff0ca; font-size: 16px; }
 .portrait #stage { flex-direction: column; justify-content: flex-start; }
 .portrait #frame { margin-top: 5vh; }
-.portrait .pad-dir, .portrait .pad-atk { bottom: calc(env(safe-area-inset-bottom) + 40px); width: 160px; height: 160px; }
-.portrait .pad-pause { left: calc(50% - 23px); top: auto; bottom: calc(env(safe-area-inset-bottom) + 210px); }
+.portrait .pad-dir, .portrait .pad-atk { bottom: calc(var(--sb) + 40px); width: 160px; height: 160px; }
+.portrait .pad-pause { left: calc(50% - 23px); top: auto; bottom: calc(var(--sb) + 210px); }
 #rotate { font-size: 13px; color: #9aa6c8; margin: 14px 0; }
-@media (max-height: 380px) and (orientation: landscape) { .pad-dir, .pad-atk { bottom: calc(env(safe-area-inset-bottom) + 12px); } }
+/* 橫向：半透明疊在滿版畫面上，讓出底部的 POWER 量表；暫停鍵放在兩條量表之間 */
+body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }
+body:not(.portrait) .pad-dir b { background: rgba(19, 26, 48, .5); }
+body:not(.portrait) .pad-pause { left: calc(50% - 22px); top: auto; bottom: calc(var(--sb) + 4px); width: 44px; height: 44px; opacity: .78; }
 
 /* 超必殺招名：書法感粗明體，底下一道斜切的紅色筆刷 */
 .supername { display: grid; place-content: center; text-align: center; pointer-events: none; opacity: 0; will-change: opacity; }

@@ -115,7 +115,7 @@ export class BattleScene extends BaseScene {
     if (this.vs) this.ui.drop(this.vs.all); this.vs = null; if (this.zoneVs) this.dropZones([this.zoneVs]); this.zoneVs = null;
     if (!session.hintShown) {
       session.hintShown = true;
-      this.hint = this.ui.text(240, 233, layout.isTouch ? '按 Ⅱ 暫停，暫停選單可查看招式表' : 'Esc 暫停，暫停選單可查看招式表', { size: 9.5, align: 'center', min: 12, bg: '#101628' });
+      this.hint = this.ui.text(240, layout.isTouch ? 214 : 233, layout.isTouch ? '按 Ⅱ 暫停，暫停選單可查看招式表' : 'Esc 暫停，暫停選單可查看招式表', { size: 9.5, align: 'center', min: 12, bg: '#101628' });
     }
   }
 

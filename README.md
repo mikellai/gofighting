@@ -118,6 +118,12 @@ npm run preview:subpath
 
 最後一個指令把 `dist` 掛在 `http://127.0.0.1:4180/gofighting/`，模擬 GitHub Pages 的專案子路徑。
 
+## 手機
+
+- 遊戲固定以橫向滿版顯示，觸控鍵半透明疊在畫面兩側。直拿時整個畫面會轉成橫向，把手機向左橫過來即可。
+- 支援網頁全螢幕的瀏覽器（例如 Android 的 Chrome）會在第一次觸控時進入全螢幕並鎖定橫向；離開後可從 OPTIONS →「全螢幕」再次開啟。
+- iPhone 的 Safari 不開放網頁全螢幕。要隱藏網址列，請用「分享 → 加入主畫面」，再從主畫面開啟。
+
 ## 部署到 GitHub Pages
 
 公開網址由 `gh-pages` 分支提供，內容是 `npm run build` 產生的 `dist`（另加一個空的 `.nojekyll`）。推送 `main` 不會自動更新網站，需重新建置並更新 `gh-pages`。

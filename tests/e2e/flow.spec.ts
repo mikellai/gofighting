@@ -149,23 +149,38 @@ for (const [w, h] of [[1366, 768], [1920, 1080], [844, 390], [390, 844]] as cons
   const mobile = w < 1000;
   const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, baseURL: 'http://127.0.0.1:5173' }); const p = await c.newPage();
   await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await p.waitForTimeout(200);
-  const r = (await p.locator('#frame').boundingBox())!; expect(r.width / r.height).toBeCloseTo(16 / 9, 1); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(w + 1);
+  // 手機直拿時整個舞台順時針轉 90 度，畫面仍是橫向且佔滿可用空間
+  const turned = mobile && h > w; expect(await p.evaluate(() => __bw.layout.turned)).toBe(turned);
+  const r = (await p.locator('#frame').boundingBox())!, [L, T] = turned ? [r.height, r.width] : [r.width, r.height]; expect(L / T).toBeCloseTo(16 / 9, 1); expect(r.x).toBeGreaterThanOrEqual(-1); expect(r.x + r.width).toBeLessThanOrEqual(w + 1);
+  if (mobile) expect(T).toBeGreaterThan(Math.min(w, h) - 2);
   if (mobile) {
-    const u = r.width / 480; await p.touchscreen.tap(r.x + 70 * u, r.y + 165 * u); await p.waitForTimeout(300); await waitScene(p, 'Select');
-    for (let i = 0; i < 2; i++) { await p.touchscreen.tap(r.x + 188 * u, r.y + 65 * u); await p.waitForTimeout(150); }
+    const u = L / 480, tap = (x: number, y: number): Promise<void> => turned ? p.touchscreen.tap(r.x + r.width - y * u, r.y + x * u) : p.touchscreen.tap(r.x + x * u, r.y + y * u); await tap(70, 165); await p.waitForTimeout(300); await waitScene(p, 'Select');
+    for (let i = 0; i < 2; i++) { await tap(188, 65); await p.waitForTimeout(150); }
     await waitScene(p, 'Battle'); await p.waitForTimeout(150);
-    const f = (await p.locator('#frame').boundingBox())!, d = (await p.locator('.pad-dir').boundingBox())!, a = (await p.locator('.pad-atk').boundingBox())!;
+    const d = (await p.locator('.pad-dir').boundingBox())!, a = (await p.locator('.pad-atk').boundingBox())!;
     expect(d.width / 3).toBeGreaterThanOrEqual(44); expect(a.width / 2).toBeGreaterThanOrEqual(44);
-    if (w > h) { expect(d.x + d.width).toBeLessThanOrEqual(f.x); expect(a.x).toBeGreaterThanOrEqual(f.x + f.width); } else expect(d.y).toBeGreaterThanOrEqual(f.y + f.height);
+    // 控制器疊在畫面兩側，不擋住底部的 POWER 量表
+    const meter = await p.evaluate(() => { const pad = document.querySelector('.pad-dir')!, q = __bw.layout.local(document.getElementById('frame'), 0, 0), k = pad.getBoundingClientRect(), z = __bw.layout.turned ? __bw.layout.toLogical(k.left, k.top) : __bw.layout.toLogical(k.left, k.bottom); return [q.w > q.h, z.y]; }); expect(meter[0]).toBe(true); expect(meter[1]).toBeLessThan(253);
     // 同時按方向與攻擊，再 pointercancel
     const fire = (sel: string, type: string, id: number, x: number, y: number): Promise<void> => p.locator(sel).dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true });
-    await fire('.pad-dir', 'pointerdown', 11, d.x + d.width - 8, d.y + d.height / 2); await fire('.pad-atk', 'pointerdown', 12, a.x + 20, a.y + 20);
+    await fire('.pad-dir', 'pointerdown', 11, ...(turned ? [d.x + d.width / 2, d.y + d.height - 8] as const : [d.x + d.width - 8, d.y + d.height / 2] as const)); await fire('.pad-atk', 'pointerdown', 12, turned ? a.x + a.width - 20 : a.x + 20, a.y + 20);
     expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(8 | 16); await fire('.pad-dir', 'pointercancel', 11, 0, 0); expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(16);
     await fire('.pad-atk', 'pointerup', 12, 0, 0); expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(0);
   } else { expect(r.width).toBeGreaterThan(w - 2); expect(await p.evaluate(() => __bw.game.scale.width)).toBeGreaterThanOrEqual(Math.min(1920, r.width)); }
   // 主視覺以原圖尺寸載入，未經縮小
   if (!mobile) expect(await p.evaluate(() => { const i = document.querySelector<HTMLImageElement>('#bg img')!; return [i.naturalWidth, i.naturalHeight, getComputedStyle(i).imageRendering]; })).toEqual([1672, 941, 'auto']);
   await p.screenshot({ path: `docs/screenshots/view-${w}x${h}.png` }); await c.close();
+});
+
+test('手機：第一次觸控自動全螢幕並要求橫向，離開後不再強制；平板維持直向', async ({ browser }) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), p = await c.newPage();
+  await p.addInitScript(() => { const w = window as any; w.__fs = 0; w.__lock = []; const f = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function (o) { w.__fs++; return f.call(this, o); }; (ScreenOrientation.prototype as any).lock = (o: string) => { w.__lock.push(o); return Promise.resolve(); }; });
+  await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await p.evaluate(() => (window as any).__fs)).toBe(0);
+  await p.touchscreen.tap(20, 20); await expect.poll(() => p.evaluate(() => [(window as any).__fs, (window as any).__lock, !!document.fullscreenElement])).toEqual([1, ['landscape'], true]);
+  await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(200); await p.touchscreen.tap(20, 20); await p.waitForTimeout(200); expect(await p.evaluate(() => (window as any).__fs)).toBe(1);
+  // 手機實際轉橫後，取消舞台的轉向
+  await p.setViewportSize({ width: 844, height: 390 }); await expect.poll(() => p.evaluate(() => __bw.layout.turned)).toBe(false); await c.close();
+  const t = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), q = await t.newPage(); await q.goto('/'); await q.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await q.evaluate(() => __bw.layout.turned)).toBe(false); await t.close();
 });
 
 test('主選單：滑鼠點選、手把操作、視窗縮放與全螢幕', async ({ page: p }) => {

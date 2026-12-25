@@ -1,4 +1,5 @@
 import { Btn } from '../core/types';
+import { layout } from '../services/layout';
 import { input } from './manager';
 
 export type PadKind = 'dir' | 'atk';
@@ -46,8 +47,8 @@ export function installTouch(): void {
   for (const kind of ['dir', 'atk'] as const) {
     const el = root.querySelector<HTMLElement>(`.pad-${kind}`)!;
     const upd = (e: PointerEvent): void => {
-      const r = el.getBoundingClientRect();
-      t.set(e.pointerId, touchBits(kind, e.clientX - r.left, e.clientY - r.top, r.width, r.height), e.timeStamp);
+      const q = layout.local(el, e.clientX, e.clientY);
+      t.set(e.pointerId, touchBits(kind, q.x, q.y, q.w, q.h), e.timeStamp);
     };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* 合成事件沒有可捕捉的指標 */ } upd(e); });
     el.addEventListener('pointermove', (e) => { if (t.has(e.pointerId)) upd(e); });

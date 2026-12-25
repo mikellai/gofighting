@@ -38,6 +38,7 @@ python3 tools/art/build.py
 | `fx/chi.png` | 1536×1024，3×2 格，每格 512×512，透明 | KENJI 赤雷氣功波：0～2 飛行、3 集氣、4～5 命中爆炸 | 正式（原檔取自 `provide_data/Kenji_Chi_Wave/chi.png`，未重新壓縮） |
 | `fx/nova.png` | 1536×1024，透明 | KENJI 超必殺「赤雷・天轟波」主體；流動效果由 `src/render/vfxtex.ts` 的著色器產生，蓄力核心與火焰粒子也由此圖裁出 | 正式（原檔取自 `provide_data/Kenji_Super/nova.png`） |
 | `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
+| `icon/{48,180,192,512}.png` | 方形 | 網頁與手機主畫面圖示，由 `tools/art/hd/icon.py` 從主選單原圖裁出 | 正式 |
 | `title/logo.svg` | 向量 | 首頁字標 GO FIGHTING，由 `tools/art/hd/logo.py` 產生 | 正式 |
 | `ui/gofighting.woff` | 向量 | 原創介面字型（大寫英數）：選單與 HUD | 暫代 |
 | `audio/*.wav` | 單聲道 | 17 個音效＋`bgm.wav` | 暫代（程式合成） |

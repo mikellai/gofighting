@@ -22,6 +22,8 @@ class Layout {
   rs = 4;
   onScale: ((rs: number) => void) | null = null;
   touchSeen = false;
+  /** 手機直拿時，整個舞台順時針轉 90 度成為橫向 */
+  turned = false;
 
   install(): void {
     if (this.installed) return;
@@ -37,15 +39,24 @@ class Layout {
     window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !this.touchSeen) { this.touchSeen = true; this.update(); } }, true);
     this.frame.addEventListener('pointerdown', (e) => { const z = this.hit(e); if (z) { e.preventDefault(); z.tap(); } });
     this.frame.addEventListener('pointermove', (e) => { const z = this.hit(e); this.frame.style.cursor = z ? 'pointer' : ''; if (e.pointerType === 'mouse') z?.hover?.(); });
+    // 觸控的使用者手勢在放開時才成立；每次開啟網頁只自動嘗試一次，使用者離開全螢幕後不再強制
+    window.addEventListener('touchend', () => { if (this.isPhone && !document.fullscreenElement) void enterFullscreen(); }, { once: true, capture: true });
     this.update();
   }
 
   get isTouch(): boolean { return this.touchSeen || window.matchMedia('(pointer: coarse)').matches; }
 
+  get isPhone(): boolean { return this.isTouch && Math.min(window.innerWidth, window.innerHeight) < 600; }
+
+  /** 螢幕座標換成元素內的座標；舞台轉向時一併換回橫向 */
+  local(el: Element, cx: number, cy: number): { x: number; y: number; w: number; h: number } {
+    const r = el.getBoundingClientRect();
+    return this.turned ? { x: cy - r.top, y: r.right - cx, w: r.height, h: r.width } : { x: cx - r.left, y: cy - r.top, w: r.width, h: r.height };
+  }
   /** 每次都以目前的實際矩形換算，縮放與全螢幕後座標仍正確。 */
   toLogical(clientX: number, clientY: number): { x: number; y: number } {
-    const r = this.frame.getBoundingClientRect();
-    return { x: ((clientX - r.left) / r.width) * VIEW_W, y: ((clientY - r.top) / r.height) * VIEW_H };
+    const q = this.local(this.frame, clientX, clientY);
+    return { x: (q.x / q.w) * VIEW_W, y: (q.y / q.h) * VIEW_H };
   }
   private hit(e: PointerEvent): Zone | undefined {
     const p = this.toLogical(e.clientX, e.clientY);
@@ -72,24 +83,25 @@ class Layout {
   }
 
   /** 目前每個邏輯像素對應的 CSS px */
-  get scale(): number { return this.frame.getBoundingClientRect().width / VIEW_W; }
+  get scale(): number { return this.local(this.frame, 0, 0).w / VIEW_W; }
 
   setBattle(on: boolean): void { this.battle = on; this.update(); }
 
   update(): void {
     if (!this.installed) return;
+    this.turned = this.isPhone && window.innerHeight > window.innerWidth;
+    document.body.classList.toggle('turned', this.turned);
     const cs = getComputedStyle(this.stage);
     const W = this.stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const H = this.stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const touch = this.isTouch;
     const portrait = H > W;
-    // 直向時選單也顯示控制器，熱區維持 44px 以上
+    // 平板直向時選單也顯示控制器；橫向時控制器半透明疊在滿版畫面上
     const controls = touch && (this.battle || portrait);
-    const side = controls && !portrait ? 152 : 0;
-    const fit = fitCanvas(W - side * 2, portrait && controls ? H - 210 : H);
+    const fit = fitCanvas(W, portrait && controls ? H - 210 : H);
     this.frame.style.width = `${fit.w}px`;
     this.frame.style.height = `${fit.h}px`;
-    this.frame.style.setProperty('--u', `${fit.scale}px`);
+    this.stage.style.setProperty('--u', `${fit.scale}px`);
     const rs = renderScale(fit.scale, window.devicePixelRatio || 1, touch ? 3 : 4);
     if (rs !== this.rs) { this.rs = rs; this.onScale?.(rs); }
     document.body.classList.toggle('portrait', portrait);
@@ -102,7 +114,18 @@ export const layout = new Layout();
 
 const doc = (): Document & { webkitFullscreenEnabled?: boolean } => document;
 export const fullscreenSupported = (): boolean => !!(doc().fullscreenEnabled && document.documentElement.requestFullscreen);
+/** 進入全螢幕，觸控裝置並鎖定橫向。iPhone 的 Safari 兩者都不支援，改由 Layout.turned 轉向。 */
+async function enterFullscreen(): Promise<void> {
+  if (!fullscreenSupported()) return;
+  try {
+    // 對整份文件要求全螢幕；若只對 #stage，瀏覽器會取消它的轉向
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (layout.isTouch) await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape');
+  } catch { /* 使用者或瀏覽器拒絕 */ }
+  layout.update();
+}
 export async function toggleFullscreen(): Promise<void> {
-  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.getElementById('stage')!.requestFullscreen(); } catch { /* 使用者或瀏覽器拒絕 */ }
+  if (!document.fullscreenElement) return enterFullscreen();
+  try { await document.exitFullscreen(); } catch { /* 已離開 */ }
   layout.update();
 }
