@@ -24,6 +24,8 @@ class Layout {
   touchSeen = false;
   /** 手機直拿時，整個舞台順時針轉 90 度成為橫向 */
   turned = false;
+  /** 使用者在 OPTIONS 選擇的全螢幕；未選擇時手機自動進入 */
+  wantFull: boolean | null = null;
 
   install(): void {
     if (this.installed) return;
@@ -43,8 +45,11 @@ class Layout {
     const stop = (e: Event): void => { if (e.cancelable) e.preventDefault(); };
     for (const n of ['touchstart', 'touchmove', 'touchend', 'dblclick']) this.stage.addEventListener(n, stop, { passive: false });
     for (const n of ['gesturestart', 'gesturechange']) document.addEventListener(n, stop, { passive: false });
-    // 觸控的使用者手勢在放開時才成立；每次開啟網頁只自動嘗試一次，使用者離開全螢幕後不再強制
-    window.addEventListener('touchend', () => { if (this.isPhone && !document.fullscreenElement) void enterFullscreen(); }, { once: true, capture: true });
+    // 觸控的使用者手勢在放開時才成立。系統的返回手勢、切換 App 都會關掉全螢幕，下一次觸控就恢復；只有在 OPTIONS 關閉才不再進入
+    window.addEventListener('touchend', () => { if ((this.wantFull ?? this.isPhone) && !document.fullscreenElement) void enterFullscreen(); }, true);
+    // 手機轉向時，尺寸可能在事件之後才更新，因此再補算；舞台大小一有變化也重算
+    new ResizeObserver(up).observe(this.stage);
+    for (const n of ['orientationchange', 'pageshow', 'fullscreenchange']) window.addEventListener(n, () => { for (const ms of [120, 400, 1000]) window.setTimeout(up, ms); });
     this.update();
   }
 
@@ -129,7 +134,8 @@ async function enterFullscreen(): Promise<void> {
   layout.update();
 }
 export async function toggleFullscreen(): Promise<void> {
-  if (!document.fullscreenElement) return enterFullscreen();
+  layout.wantFull = !document.fullscreenElement;
+  if (layout.wantFull) return enterFullscreen();
   try { await document.exitFullscreen(); } catch { /* 已離開 */ }
   layout.update();
 }

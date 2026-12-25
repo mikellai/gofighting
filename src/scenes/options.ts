@@ -27,6 +27,8 @@ export class OptionsScene extends BaseScene {
     this.hl = this.ui.box(80, 43, 320, 20, { cls: 'pick' }); this.els = []; this.rowZones = [];
     this.msg = this.ui.text(240, 250, '', { size: 8.5, align: 'center', color: '#b8c2e0' });
     this.page = 'main'; this.sel = this.pg = 0; this.waiting = false; this.show();
+    // 全螢幕可能在點擊之後才真正切換，狀態文字跟著更新
+    const fs = (): void => this.paint(); document.addEventListener('fullscreenchange', fs); this.events.once('shutdown', () => document.removeEventListener('fullscreenchange', fs));
   }
   private set(p: Partial<Settings>): void { settings.update(p); }
   private mainRows(): Row[] {
