@@ -108,7 +108,7 @@ export const REX: CharDef = {
     s2: {
       name: '升潮擊', command: '623+HP', startup: 6, active: 8, recovery: 24, guard: 'mid',
       box: [2, -146, 42, 90], limb: [4, -140, 30, 50], hits: [{ ...seg(1, 8, 125, 12, true), tip: [38, -132] }],
-      motion: { from: 5, to: 14, dx: 18 }, lift: { from: 7, to: 32, height: 50 }, note: '對空，落空可被反擊',
+      motion: { from: 5, to: 14, dx: 36 }, lift: { from: 7, to: 32, height: 50 }, invuln: 8, note: '出招無敵，對空，落空可被反擊',
     },
     s3: {
       name: '掃岸踢', command: '214+LK', startup: 11, active: 5, recovery: 18, guard: 'low',
@@ -132,7 +132,7 @@ export const RIN: CharDef = {
     s3: {
       name: '月弧踢', command: '623+HK', startup: 8, active: 7, recovery: 21, guard: 'mid',
       box: [2, -148, 48, 100], limb: [6, -130, 32, 60], hits: [{ ...seg(1, 7, 115, 12, true), tip: [42, -130] }],
-      motion: { from: 6, to: 15, dx: 20 }, note: '高踢對空，擊倒',
+      motion: { from: 6, to: 15, dx: 36 }, invuln: 10, note: '出招無敵，高踢對空，擊倒',
     },
     super: area('rin', 'Azure Dragon Cyclone', 'HK', 21, 49, '滿能量，水龍環身四段，後退可避', [8, -74, 46, 40], { from: 7, to: 36, height: 58 }),
   }),
@@ -150,7 +150,7 @@ export const KENJI: CharDef = {
     s2: {
       name: '破空肘', command: '623+HP', startup: 7, active: 6, recovery: 21, guard: 'mid',
       box: [2, -146, 38, 82], limb: [4, -136, 26, 44], hits: [{ ...seg(1, 6, 115, 12, true), tip: [33, -118] }],
-      motion: { from: 5, to: 13, dx: 26 }, note: '近身上肘，對空擊倒',
+      motion: { from: 5, to: 13, dx: 42 }, invuln: 9, note: '出招無敵，上肘對空，擊倒',
     },
     s3: {
       name: '斷岩足', command: '214+HK', startup: 13, active: 5, recovery: 20, guard: 'low',
@@ -176,7 +176,7 @@ export const VICTOR: CharDef = {
     s2: {
       name: '重錘落', command: '214+HP', startup: 15, active: 6, recovery: 23, guard: 'overhead',
       box: [12, -100, 50, 74], limb: [12, -88, 38, 52], hits: [{ ...seg(1, 6, 125, 12, true), tip: [60, -44] }],
-      motion: { from: 12, to: 20, dx: 18 }, note: '中段，須站防，擊倒',
+      motion: { from: 12, to: 20, dx: 36 }, note: '中段，須站防，擊倒',
     },
     s3: {
       name: '鐵靴衝', command: '236+HK', startup: 10, active: 5, recovery: 21, guard: 'mid',
@@ -199,12 +199,12 @@ export const LUNA: CharDef = {
     s2: {
       name: '星落踵', command: '214+HK', startup: 12, active: 5, recovery: 18, guard: 'overhead',
       box: [4, -144, 42, 104], limb: [6, -130, 28, 66], hits: [{ ...seg(1, 5, 105, 10), tip: [40, -130] }],
-      motion: { from: 9, to: 17, dx: 26 }, note: '中段，須站防',
+      motion: { from: 9, to: 17, dx: 40 }, note: '中段，須站防',
     },
     s3: {
       name: '疾風膝', command: '623+LK', startup: 6, active: 6, recovery: 20, guard: 'mid',
       box: [2, -112, 42, 66], limb: [4, -100, 30, 44], hits: [{ ...seg(1, 6, 105, 12, true), tip: [42, -82] }],
-      motion: { from: 5, to: 13, dx: 26 }, lift: { from: 6, to: 28, height: 46 }, note: '對空飛膝，擊倒',
+      motion: { from: 5, to: 13, dx: 42 }, lift: { from: 6, to: 28, height: 46 }, invuln: 8, note: '出招無敵，對空飛膝，擊倒',
     },
     super: area('luna', 'Eclipse Crescent', 'HK', 27, 46, '滿能量，中高低三道月弧', [8, -96, 52, 44], { from: 8, to: 35, height: 56 }),
   }),
@@ -222,7 +222,7 @@ export const DIEGO: CharDef = {
     s2: {
       name: '騰龍膝', command: '623+HK', startup: 8, active: 5, recovery: 20, guard: 'mid',
       box: [4, -124, 46, 72], limb: [4, -112, 34, 50], hits: [{ ...seg(1, 5, 115, 12, true), tip: [48, -97] }],
-      motion: { from: 6, to: 13, dx: 26 }, note: '上頂膝，擊倒',
+      motion: { from: 6, to: 13, dx: 40 }, invuln: 10, note: '出招無敵，上頂膝對空，擊倒',
     },
     s3: {
       name: '裂風脛', command: '214+LK', startup: 9, active: 5, recovery: 17, guard: 'mid',

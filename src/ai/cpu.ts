@@ -149,6 +149,9 @@ export class CpuPlayer {
     this.wait = this.t.interval + Math.floor(this.rng.next() * this.t.interval);
     this.wantCombo = this.rng.chance(this.t.combo);
 
+    // 被打飛的對手不能追打：不出任何招式，先靠近準備起身壓制
+    if (o.state === 'airhit') { this.hold = dist > 60 ? 6 : 5; return; }
+
     const use = SUPER_USE[me.char];
     if (use && this.hasSuper(s, me)) { const p = use(o, dist); if (p > 0 && this.rng.chance(this.t.punish * p)) { this.command(CHARS[me.char].supers[0].move, me); return; } }
 

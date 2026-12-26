@@ -31,6 +31,17 @@ describe('AI 難度', () => {
   it('六位角色的打法都指向自己的招式', () => {
     for (const c of CHAR_IDS) for (const m of [PLANS[c].rush, PLANS[c].mix, PLANS[c].antiAir, PLANS[c].zone]) if (m) expect(CHARS[c].specials.map((x) => x.move)).toContain(m);
   });
+  it.each(CHAR_IDS)('%s 看到對手被打飛時不出招，只靠近', (c) => {
+    for (let seed = 1; seed <= 20; seed++) for (const d of [50, 100, 170]) {
+      const s = createMatch({ p1: c, p2: 'rin', training: true, infiniteMeter: true }), cpu = new CpuPlayer(0, 'hard', seed);
+      s.f[0].x = 384 - d / 2; s.f[1].x = 384 + d / 2; s.f[0].meter = 300;
+      for (let i = 0; i < 60; i++) {
+        // 固定在被打飛的半空，只看電腦的決定
+        Object.assign(s.f[1], { state: 'airhit', y: -40, vy: 0, vx: 0 });
+        step(s, cpu.next(s), 0); expect(s.f[0].move, `距離 ${d} 種子 ${seed}`).toBeNull();
+      }
+    }
+  });
   it('六位角色互打：都能分出勝負、會用全部必殺，且沒有一面倒', () => {
     const win = Object.fromEntries(CHAR_IDS.map((c) => [c, 0])), used = new Set<string>(); let per = 0;
     for (const a of CHAR_IDS) { per = 0; for (const b of CHAR_IDS) if (a !== b) for (let g = 0; g < 12; g++) {

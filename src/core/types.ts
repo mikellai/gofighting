@@ -68,6 +68,8 @@ export interface MoveDef {
   motion?: { from: number; to: number; dx: number };
   /** 於 from～to 步以拋物線離地 */
   lift?: { from: number; to: number; height: number };
+  /** 出招無敵：第 1～invuln 步沒有受擊框，拳腳、飛行物與範圍招都打不到 */
+  invuln?: number;
   note: string;
 }
 

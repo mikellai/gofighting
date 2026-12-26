@@ -77,10 +77,11 @@ describe('赤雷氣功波', () => {
   });
   it('AI 會在中遠距離發射，且從不在自己的波還在場上時重複發射', () => {
     const at: number[] = [];
-    for (let g = 1; g <= 6; g++) {
+    for (let g = 1; g <= 40; g++) {
       const t = new Sim('rex', 'kenji'), c = [new CpuPlayer(0, 'normal', g), new CpuPlayer(1, 'normal', g + 99)] as const;
       for (let i = 0; i < 6000 && t.s.phase !== 'matchEnd'; i++) { const ok = canFire(t.s, 1, moveOf('kenji', CHI)); for (const e of t.tick(c[0].next(t.s), c[1].next(t.s))) if (e.type === 'moveStart' && e.move === CHI) { expect(ok).toBe(true); at.push(Math.abs(t.a.x - t.b.x)); } }
     }
-    console.log('AI 發射距離', at.map(Math.round).join(' ')); expect(at.filter((d) => d > 108).length).toBeGreaterThan(6);
+    const far = at.filter((d) => d > 108).length / at.length;
+    console.log(`AI 發射 ${at.length} 次，中遠距離 ${(far * 100).toFixed(1)}%`); expect(at.length).toBeGreaterThan(200); expect(far).toBeGreaterThan(0.13);
   });
 });

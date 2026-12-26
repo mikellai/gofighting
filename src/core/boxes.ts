@@ -25,6 +25,7 @@ export function hurtRects(f: FighterState): readonly Rect[] {
   if (invulnerable(f)) return [];
   if (f.state === 'attack' && f.move) {
     const m = moveOf(f.char, f.move);
+    if (m.invuln && f.moveT <= m.invuln) return [];
     const base = m.stance === 'air' ? HURT_AIR : m.stance === 'crouch' ? HURT_CROUCH
       : m.kind === 'normal' ? HURT_STAND : HURT_LEAN;
     // 伸出的肢體在有效期與收招前半可被打到
