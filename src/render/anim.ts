@@ -1,5 +1,6 @@
 import { moveOf } from '../data/moves';
 import { JUMP_VY } from '../data/constants';
+import type { GrapplePose } from '../core/grapple.mjs';
 import type { FighterState } from '../core/types';
 import type { AnimDef, FighterManifest } from '../services/assets';
 
@@ -26,6 +27,9 @@ export function attackFrame(a: AnimDef, startup: number, active: number, recover
 /** 已在蹲姿的動作；由這些動作回到蹲姿時不再播放「正在蹲下」 */
 export const isLow = (anim: string): boolean => /^(2|crouch$|crouchGuard|hitCrouch)/.test(anim);
 
+/** 自製素材沒有摔技姿勢時的替代動作 */
+const THROW_ALT: Partial<Record<GrapplePose, string>> = { 'throw-0': 'guard', 'throw-1': 'crouch', 'throw-2': 'crouch', 'throw-3': 'guard', 'throw-4': '5HP', 'throw-5': 'crouch', recoil: 'hitHigh', fall: 'airhit', 'mid-07': 'airhit', 'mid-08': 'airhit', down: 'down', crouch: 'crouch', 'mid-04': 'crouch', 'mid-05': 'crouch' };
+
 /** 由核心狀態決定動畫與影格，純查表，不影響模擬。 */
 export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopped = false): { anim: string; index: number } {
   const A = m.anims;
@@ -39,6 +43,7 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
     if (!a) return at(alt, f.t);
     return { anim: n, index: Math.min(a.frames.length - 1, Math.floor((f.t / Math.max(1, f.t + f.stun)) * a.frames.length)) };
   };
+  if (f.throwPose) { const n = f.throwPose.startsWith('throw-') ? f.throwPose : `throw-${f.throwPose}`; return A[n] ? { anim: n, index: 0 } : at(THROW_ALT[f.throwPose] ?? 'guard', 99); }
   switch (f.state) {
     case 'attack': {
       const mv = moveOf(f.char, f.move!);

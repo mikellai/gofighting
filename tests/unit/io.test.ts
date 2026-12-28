@@ -114,6 +114,16 @@ describe('素材清單', () => {
     delete m.anims.guardHit; f.state = 'blockstun'; f.crouching = false; expect(poseOf(f, m, 0).anim).toBe('guard');
     expect(['2LK', 'crouch', 'crouchGuardHit', 'hitCrouch'].every(isLow)).toBe(true); expect(['idle', 'crouchIn', '5LP', 'land'].some(isLow)).toBe(false);
   });
+  for (const c of CHAR_IDS) it(`${c} 專屬摔技：六張圖依 frames.json 的錨點與倍率，維持原圖解析度`, () => {
+    type Rec = { width: number; height: number; pivotX: number; pivotY: number; scale: number; nativeFacing: string };
+    const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - 1;
+    for (let i = 0; i < 6; i++) {
+      const q = src[`throw-${i}`], f = m.anims[`throw-${i}`].frames[0].f; expect(q.nativeFacing).toBe('right');
+      expect(m.rects[f].slice(2)).toEqual([q.width, q.height, page]); expect(m.pivots[f]).toEqual([q.pivotX, q.pivotY]);
+      // 素材包以 0.33 畫既有動作，遊戲為 1/2.86；倍率同比換算後兩者等高
+      expect(1 / m.pageScale![page]).toBeCloseTo((q.scale / 0.33) * (1 / m.pageScale![page - 1]), 3); expect(m.pageScale![page]).toBeGreaterThan(m.pageScale![page - 1]);
+    }
+  });
   for (const c of CHAR_IDS) it(`${c} 動畫齊全且每招三階段皆有影格`, () => {
     const m = merged(c);
     for (const p of Object.values(m.textures).flat()) expect(existsSync(`public/assets/${p.includes('/') ? p : `fighters/${p}`}`), p).toBe(true);

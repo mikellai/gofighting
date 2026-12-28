@@ -1,4 +1,5 @@
 import type { Shot } from './chi.mjs';
+import type { Grapple, GrapplePose } from './grapple.mjs';
 import type { SuperCast, SuperId } from './supers.mjs';
 
 /** 核心共用型別。此目錄不得依賴 Phaser、DOM 或真實時間。 */
@@ -93,12 +94,16 @@ export interface CharDef {
 export type FighterStateName =
   | 'idle' | 'walkF' | 'walkB' | 'crouch' | 'prejump' | 'air' | 'land'
   | 'dash' | 'backdash' | 'attack' | 'blockstun' | 'hitstun'
-  | 'airhit' | 'down' | 'wakeup' | 'ko' | 'win';
+  | 'airhit' | 'down' | 'wakeup' | 'ko' | 'win'
+  /** 摔技：伸手或抓空、抓住後的攻方、被抓住的守方 */
+  | 'grab' | 'throw' | 'thrown';
 
 export interface HistEntry { dir: number; pressed: number }
 
 export interface Buffered {
   super?: string; special?: string; button: AttackButton; ttl: number; crouch: boolean;
+  /** 輕拳＋輕腳同按；可行動時優先於單鍵 */
+  grab?: 'front' | 'back';
 }
 
 export interface FighterState {
@@ -134,6 +139,14 @@ export interface FighterState {
   hist: HistEntry[];
   buffer: Buffered | null;
   tapDir: number; tapAge: number;
+  /** 距離上次按下輕拳、輕腳的步數，用來判斷同按 */
+  chord: [lp: number, lk: number];
+  /** 本步剛完成輕拳＋輕腳，供拆摔判定 */
+  techPress: boolean;
+  /** 起身後不能被抓的剩餘步數 */
+  throwGuard: number;
+  /** 由摔技配對指定的姿勢；有值時位置與動作都由配對管理 */
+  throwPose: GrapplePose | null;
   guarding: boolean;
   /** 自己正在承受的連段 */
   comboHits: number; comboDamage: number;
@@ -166,6 +179,8 @@ export interface MatchState {
   f: [FighterState, FighterState];
   shots: Projectile[];
   casts: Cast[];
+  /** 雙方各自發動中的摔技 */
+  grips: [Grapple | null, Grapple | null];
   /** 超必殺停頓剩餘步數 */
   freeze: number;
 }
@@ -179,6 +194,13 @@ export type SimEvent =
   | { type: 'beat'; who: 0 | 1; char: SuperId; index: number; x: number; dir: 1 | -1 }
   | { type: 'launch'; who: 0 | 1; kind: ProjectileKind; x: number; y: number; dir: 1 | -1 }
   | { type: 'moveStart'; who: 0 | 1; move: string; kind: MoveKind }
+  | { type: 'throwStart'; who: 0 | 1; back: boolean }
+  | { type: 'throwMiss'; who: 0 | 1 }
+  | { type: 'grab'; who: 0 | 1; x: number }
+  /** who 為拆摔的一方 */
+  | { type: 'tech'; who: 0 | 1; x: number }
+  /** 摔落地面，傷害已結算 */
+  | { type: 'slam'; attacker: 0 | 1; x: number; damage: number; back: boolean; ko: boolean }
   | { type: 'jump'; who: 0 | 1 }
   | { type: 'land'; who: 0 | 1 }
   | { type: 'dash'; who: 0 | 1 }

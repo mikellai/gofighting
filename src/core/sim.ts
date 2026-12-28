@@ -3,6 +3,7 @@ import { CANCELS, CHARS, moveOf, totalTicks } from '../data/moves';
 import { buttonBit, matchMotion, pushHistory, toDir } from '../input/command';
 import type { ShotEvent } from './chi.mjs';
 import { beginCast, dropInterrupted, runCasts, threatens, type CastHit } from './casts';
+import { dropThrows, runThrows, startThrow } from './throws';
 import { advanceShots, canFire, fire } from './projectiles';
 import { activeSegment, hitBox, hurtBoxes, invulnerable, isAirborne, pushBox } from './boxes';
 import { intersection, overlaps } from './geometry';
@@ -21,6 +22,7 @@ export function createFighter(char: CharId, x: number, facing: 1 | -1, meter = 0
     knock: 0, knockTicks: 0, jumpDir: 0, airActed: false,
     move: null, moveT: 0, attackId: 0, emitted: false, segHit: 0, cancelTicks: 0, juggleBy: 0,
     prevMask: 0, hist: [], buffer: null, tapDir: 5, tapAge: 99, guarding: false,
+    chord: [99, 99], techPress: false, throwGuard: 0, throwPose: null,
     comboHits: 0, comboDamage: 0, lastDamage: 0, maxCombo: 0,
   };
 }
@@ -31,7 +33,7 @@ export function createMatch(cfg: MatchConfig): MatchState {
     cfg, tick: 0, phase: cfg.training ? 'fight' : 'intro', phaseT: 0, round: 1, wins: [0, 0],
     timer: C.ROUND_TICKS, hitstop: 0, nextAttackId: 1, result: null, resultBy: null, winner: null,
     f: [createFighter(cfg.p1, C.START_X[0], 1, meter), createFighter(cfg.p2, C.START_X[1], -1, meter)],
-    shots: [], casts: [], freeze: 0,
+    shots: [], casts: [], freeze: 0, grips: [null, null],
   };
 }
 
@@ -40,7 +42,7 @@ export function resetRound(s: MatchState): void {
   const meter = s.cfg.training ? C.MAX_METER : 0;
   const max = [s.f[0].maxCombo, s.f[1].maxCombo];
   s.f = [createFighter(s.cfg.p1, C.START_X[0], 1, meter), createFighter(s.cfg.p2, C.START_X[1], -1, meter)];
-  s.shots = []; s.casts = []; s.freeze = 0;
+  s.shots = []; s.casts = []; s.freeze = 0; s.grips = [null, null];
   s.f[0].maxCombo = max[0]; s.f[1].maxCombo = max[1];
   s.phase = s.cfg.training ? 'fight' : 'intro';
   s.phaseT = 0; s.timer = C.ROUND_TICKS; s.hitstop = 0; s.result = null; s.resultBy = null;
@@ -55,12 +57,24 @@ export function clearInput(f: FighterState): void {
   f.hist.length = 0; f.buffer = null; f.tapDir = 5; f.tapAge = 99;
 }
 
+/** 輕拳與輕腳都在 CHORD_TICKS 步內按下時回傳 true；只認按下瞬間，按住不會連發。 */
+function trackChord(f: FighterState, pressed: InputMask): boolean {
+  const c = f.chord;
+  c[0] = pressed & Btn.LP ? 0 : Math.min(99, c[0] + 1);
+  c[1] = pressed & Btn.LK ? 0 : Math.min(99, c[1] + 1);
+  if (c[0] > C.CHORD_TICKS || c[1] > C.CHORD_TICKS) return false;
+  c[0] = c[1] = 99;
+  return true;
+}
+
 /** 記錄輸入、偵測指令並放入預輸入緩衝。打擊停頓中也會執行。 */
 function readInput(f: FighterState, mask: InputMask): void {
   const dir = toDir(mask, f.facing);
   const pressed = mask & ~f.prevMask & ATTACK_MASK;
   f.prevMask = mask;
   pushHistory(f.hist, { dir, pressed });
+  const both = trackChord(f, pressed);
+  if (both) f.techPress = true;
   if (!pressed) return;
   const def = CHARS[f.char];
   let best: { super?: string; special?: string; button: AttackButton } | null = null;
@@ -76,7 +90,7 @@ function readInput(f: FighterState, mask: InputMask): void {
   if (!best) return;
   const old = f.buffer;
   if (old && rank(old) > rank(best) && old.ttl > 0) return;
-  f.buffer = { ...best, ttl: C.BUFFER_TICKS, crouch: dir <= 3 };
+  f.buffer = { ...best, ttl: C.BUFFER_TICKS, crouch: dir <= 3, grab: both && !rank(best) ? (dir % 3 === 1 ? 'back' : 'front') : undefined };
 }
 
 function startMove(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void {
@@ -124,6 +138,7 @@ function tryCancel(s: MatchState, who: 0 | 1, ev: SimEvent[]): boolean {
 function neutralAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]): void {
   const f = s.f[who];
   const def = CHARS[f.char];
+  if (f.buffer?.grab && startThrow(s, who, f.buffer.grab === 'back', ev)) return;
   const mv = pickMove(s, who, 'ground');
   if (mv) { startMove(s, who, mv, ev); return; }
   const dir = toDir(mask, f.facing);
@@ -157,6 +172,8 @@ function trackTap(f: FighterState): void {
   }
 }
 
+const LIGHT = new Set(['5LP', '5LK', '2LP', '2LK']);
+
 function endAttack(f: FighterState): void {
   f.move = null; f.moveT = 0; f.cancelTicks = 0; f.segHit = 0;
 }
@@ -166,6 +183,7 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
   const foe = s.f[1 - who];
   f.t++;
   if (f.buffer && --f.buffer.ttl < 0) f.buffer = null;
+  if (f.throwPose) return;
 
   switch (f.state) {
     case 'prejump':
@@ -187,6 +205,8 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
       break;
     case 'attack': {
       const m = moveOf(f.char, f.move!);
+      // 另一鍵晚 1～2 步到：剛起手的輕拳或輕腳直接轉為摔技，單按時不需要等待
+      if (control && f.buffer?.grab && LIGHT.has(m.id) && f.moveT <= C.CHORD_TICKS && startThrow(s, who, f.buffer.grab === 'back', ev)) break;
       if (control && tryCancel(s, who, ev)) break;
       if (f.cancelTicks > 0) f.cancelTicks--;
       f.moveT++;
@@ -208,7 +228,7 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
       if (f.t > C.DOWN_TICKS) setState(f, 'wakeup');
       break;
     case 'wakeup':
-      if (f.t > C.WAKEUP_TICKS) setState(f, 'idle');
+      if (f.t > C.WAKEUP_TICKS) { setState(f, 'idle'); f.throwGuard = C.WAKE_GUARD; }
       break;
     default: break;
   }
@@ -253,6 +273,7 @@ function updatePhysics(f: FighterState, who: 0 | 1, ev: SimEvent[]): void {
       return;
     }
   }
+  if (f.throwPose) { applyKnock(f); return; }
   if (f.y < 0 || f.vy < 0) {
     f.x += f.vx;
     f.y += f.vy;
@@ -390,7 +411,7 @@ function enterHit(f: FighterState, foe: FighterState, m: Pick<MoveDef, 'guard' |
   const crouch = f.state === 'crouch' || (f.crouching && (f.state === 'hitstun' || f.state === 'blockstun'))
     || (f.state === 'attack' && f.move !== null && moveOf(f.char, f.move).stance === 'crouch');
   endAttack(f);
-  f.buffer = null; f.guarding = false; f.hitLow = m.guard === 'low';
+  f.buffer = null; f.guarding = false; f.throwPose = null; f.hitLow = m.guard === 'low';
   const dead = f.hp <= 0;
   const dir = shotDir ?? awayFrom(f, foe);
   if (dead || knockdown || air) {
@@ -485,7 +506,7 @@ function endRound(s: MatchState, result: RoundResult, by: 'ko' | 'time', ev: Sim
   s.phase = 'roundEnd'; s.phaseT = 0; s.result = result; s.resultBy = by;
   if (result === 'p1') s.wins[0]++;
   if (result === 'p2') s.wins[1]++;
-  s.hitstop = C.KO_FREEZE; s.shots = []; s.casts = []; s.freeze = 0;
+  s.hitstop = C.KO_FREEZE; s.shots = []; s.casts = []; s.freeze = 0; dropThrows(s);
   ev.push({ type: 'roundEnd', result, by });
 }
 
@@ -556,6 +577,12 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
     if (contacts.length) applyContacts(s, contacts, ev);
     if (shotHits.length) applyShots(s, shotHits, ev);
     if (castHits.length) applyCasts(s, castHits, ev);
+    runThrows(s, ev, (who, base, x, back) => {
+      const damage = dealDamage(s, who, base, 0), d = s.f[1 - who];
+      gain(s.f[who], C.METER.hitNormal); gain(d, C.METER.hurt);
+      s.hitstop = Math.max(s.hitstop, C.THROW_HITSTOP);
+      ev.push({ type: 'slam', attacker: who, x, damage, back, ko: d.hp <= 0 });
+    });
     dropInterrupted(s);
     // 蓄力者在同一步被打斷時不進入停頓
     if (s.freeze > 0 && !s.f.some((f) => f.state === 'attack' && f.move && moveOf(f.char, f.move).freeze)) s.freeze = 0;

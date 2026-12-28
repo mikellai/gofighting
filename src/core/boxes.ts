@@ -11,11 +11,11 @@ export function isCrouched(f: FighterState): boolean {
 }
 
 export function invulnerable(f: FighterState): boolean {
-  return f.state === 'down' || f.state === 'wakeup' || f.state === 'ko' || f.state === 'win';
+  return f.state === 'down' || f.state === 'wakeup' || f.state === 'ko' || f.state === 'win' || f.state === 'throw' || f.state === 'thrown';
 }
 
 export function pushBox(f: FighterState): WorldRect | null {
-  if (f.state === 'down' || f.state === 'ko' || f.state === 'airhit') return null;
+  if (f.state === 'down' || f.state === 'ko' || f.state === 'airhit' || f.state === 'thrown') return null;
   const lifted = f.state === 'attack' && f.move !== null && moveOf(f.char, f.move).lift !== undefined;
   const r = isAirborne(f) && !lifted ? PUSH_AIR : isCrouched(f) ? PUSH_CROUCH : PUSH_STAND;
   return place(r, f.x, f.y, f.facing);

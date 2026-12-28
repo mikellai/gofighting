@@ -25,6 +25,8 @@ export interface FighterManifest {
 export type FxFrames = Record<string, { rect: [number, number, number, number]; pivot: [number, number] }[]>;
 /** 必殺、超必殺、勝利動畫與專屬特效；格式見 tools/art/painted/specials.py */
 export interface SpecialsManifest {
+  /** 專屬摔技 throw-0～5：影格編號接在 rects 之後 */
+  throws?: { scale: number; textures: Record<Pal, string>; rects: [number, number, number, number][]; pivots: [number, number][] };
   scale: number; textures: Record<Pal, string>;
   rects: [number, number, number, number][]; pivots: [number, number][];
   /** base：改用基本圖集同名動作的第一格 */
@@ -34,7 +36,7 @@ export interface SpecialsManifest {
 export interface FxCell { rect: [number, number, number, number]; pivot: [number, number]; scale: number; ticks: number }
 export interface FxManifest { scale: number; filter?: 'linear' | 'nearest'; frames: FxFrames }
 
-export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
+export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'parry', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
 export type SfxName = (typeof SFX)[number];
 const STAGE = ['sky', 'sea', 'glint0', 'glint1', 'glint2', 'dock'] as const;
 export const SHADOW_RES = 3;
@@ -130,7 +132,7 @@ export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [
   for (const [c, p] of need) {
     let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
     // 只缺必殺圖集時退回基本圖集，仍可對戰
-    if (m.pageScale && base && !tex.exists(fighterTex(c, p, n - 1))) { m = fighters[c] = base; n = pages(m, p).length; }
+    if (m.pageScale && base && Array.from({ length: n }, (_, i) => i).slice(pages(base, p).length).some((i) => !tex.exists(fighterTex(c, p, i)))) { m = fighters[c] = base; n = pages(m, p).length; }
     if (Array.from({ length: n }, (_, i) => i).some((i) => !tex.exists(fighterTex(c, p, i)))) { m = fighters[c] = fallbackManifest(c); if (tex.exists(fighterTex(c, p))) tex.remove(fighterTex(c, p)); }
     canvasTex(tex, fighterTex(c, p), 60, 142, (g) => drawMissing(g, p));
     m.rects.forEach(([x, y, w, h, pg], i) => { const t = tex.get(fighterTex(c, p, pg ?? 0)); if (!t.has(`f${i}`)) t.add(`f${i}`, 0, x, y, w, h); });

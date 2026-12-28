@@ -33,7 +33,8 @@ python3 tools/art/build.py
 | `stage/dock.webp` | 2676×461，透明背景 | 碼頭、欄杆、纜樁；兩側各延伸 502 px | 同上 |
 | `stage/gull.webp` | 4 倍解析度，四格 | 海鷗動畫 | 暫代 |
 | `fx/fx.webp`＋`fx.json` | 2048×2355，3 倍解析度 | 普通技命中與防禦火花、塵土；格反光圈已不使用；砲焰與原色弧光只供產生器取用，遊戲未直接使用 | 暫代 |
-| `specials/{角色}_{p1,p2}.webp`＋`.json` | 2.86 倍（原圖解析度，未縮放） | 六人的三招必殺、超必殺與勝利動畫，兩配色 | 正式（取自 `provide_data/Breakwater_Specials_PNG/`） |
+| `specials/{角色}_{p1,p2}.webp`＋`.json` | 2.86 倍（原圖解析度，未縮放） | 六人的三招必殺、超必殺、勝利動畫與摔技的 13 個起手、受身、倒地、起身姿勢，兩配色 | 正式（取自 `provide_data/Breakwater_Specials_PNG/`；摔技姿勢取自 `provide_data/1228/Breakwater_Throw/preview.html`） |
+| `specials/{角色}_throw_{p1,p2}.webp` | 每單位 3.1～3.8 像素（原圖解析度，未縮放） | 六人專屬摔技 `throw-0～5`，兩配色 | 正式（取自 `provide_data/1229/Breakwater_Signature_Throws/frames/`，錨點與倍率依 `frames.json`） |
 | `specials/{角色}_fx.webp` | 原圖解析度 | 專屬打擊特效 hit／superHit；揮擊弧光由 `fx.webp` 依角色重新上色 | 正式；弧光為暫代 |
 | `fx/chi.png` | 1536×1024，3×2 格，每格 512×512，透明 | KENJI 赤雷氣功波：0～2 飛行、3 集氣、4～5 命中爆炸 | 正式（原檔取自 `provide_data/Kenji_Chi_Wave/chi.png`，未重新壓縮） |
 | `fx/nova.png` | 1536×1024，透明 | KENJI 超必殺「赤雷・天轟波」主體；流動效果由 `src/render/vfxtex.ts` 的著色器產生，蓄力核心與火焰粒子也由此圖裁出 | 正式（原檔取自 `provide_data/Kenji_Super/nova.png`） |

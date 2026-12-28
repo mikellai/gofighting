@@ -7,12 +7,12 @@ import { Rng } from './rng';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
 
-interface Tuning { delay: number; interval: number; block: number; antiAir: number; punish: number; combo: number; attack: number }
+interface Tuning { delay: number; interval: number; block: number; antiAir: number; punish: number; combo: number; attack: number; /** 貼身時改用摔技的比例；對手一直防禦時加倍 */ grab: number; /** 被抓後拆摔的機率，與看到自己被抓到按鍵的反應步數 */ tech: number; react: number }
 // 相鄰難度對打時，高一級約贏四分之三；調整後請跑 tests/unit/ai.test.ts
 export const TUNING: Record<Difficulty, Tuning> = {
-  easy: { delay: 18, interval: 19, block: 0.5, antiAir: 0.3, punish: 0.45, combo: 0.38, attack: 0.49 },
-  normal: { delay: 15, interval: 16, block: 0.58, antiAir: 0.4, punish: 0.55, combo: 0.5, attack: 0.55 },
-  hard: { delay: 12, interval: 13, block: 0.69, antiAir: 0.56, punish: 0.69, combo: 0.69, attack: 0.62 },
+  easy: { delay: 18, interval: 19, block: 0.5, antiAir: 0.3, punish: 0.45, combo: 0.38, attack: 0.49, grab: 0.07, tech: 0.15, react: 5 },
+  normal: { delay: 15, interval: 16, block: 0.58, antiAir: 0.4, punish: 0.55, combo: 0.5, attack: 0.55, grab: 0.11, tech: 0.32, react: 4 },
+  hard: { delay: 12, interval: 13, block: 0.69, antiAir: 0.56, punish: 0.69, combo: 0.69, attack: 0.62, grab: 0.15, tech: 0.5, react: 3 },
 };
 
 /** 各角色的打法。勝率以這裡的比例平衡，調整後請跑 tests/unit/ai.test.ts */
@@ -25,16 +25,18 @@ interface Plan {
   near: number; poke: number;
   /** 拉開後想維持的距離範圍，以及一次攻防後拉開的機率 */
   space: readonly [min: number, max: number]; retreat: number;
+  /** 摔技比例的角色倍率，近身型較高 */
+  grab: number;
   /** 中遠距離使用的飛行物；zoneRate 為整體出手率，rushZone 為對手正在逼近時的出手率，follow 為發射後跟在後面前進，gap 為最短間隔 */
   zone?: string; zoneRate?: number; rushZone?: number; follow?: boolean; gap?: number;
 }
 export const PLANS: Record<CharId, Plan> = {
-  rex: { rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2', skills: [['rex_special3', 3], ['rex_special1', 1]], near: 0.25, poke: 0.35, space: [115, 180], retreat: 0.25, zone: 'rex_special1', zoneRate: 0.6, rushZone: 0.4, gap: 90 },
-  rin: { rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', skills: [['rin_special1', 3], ['rin_special2', 1]], near: 0.25, poke: 0.3, space: [110, 170], retreat: 0.25, zone: 'rin_special2', zoneRate: 0.5, follow: true, gap: 120 },
-  kenji: { rush: 'kenji_special1', mix: 'kenji_special3', antiAir: 'kenji_special2', skills: [['kenji_special3', 2], ['kenji_special1', 1]], near: 0.25, poke: 0.35, space: [120, 195], retreat: 0.25, zone: 'kenji_special1', zoneRate: 0.45, gap: 110 },
-  victor: { rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', skills: [['victor_special1', 3], ['victor_special3', 3], ['victor_special2', 1]], near: 0.2, poke: 0.6, space: [90, 135], retreat: 0.13 },
-  luna: { rush: 'luna_special1', mix: 'luna_special1', antiAir: 'luna_special3', skills: [['luna_special1', 3], ['luna_special2', 1]], near: 0.3, poke: 0.5, space: [100, 150], retreat: 0.45 },
-  diego: { rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2', skills: [['diego_special1', 2], ['diego_special3', 3]], near: 0.25, poke: 0.6, space: [90, 130], retreat: 0.05 },
+  rex: { rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2', skills: [['rex_special3', 3], ['rex_special1', 1]], near: 0.25, poke: 0.35, space: [115, 180], retreat: 0.25, grab: 1, zone: 'rex_special1', zoneRate: 0.6, rushZone: 0.4, gap: 90 },
+  rin: { rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', skills: [['rin_special1', 3], ['rin_special2', 1]], near: 0.25, poke: 0.3, space: [110, 170], retreat: 0.25, grab: 0.8, zone: 'rin_special2', zoneRate: 0.5, follow: true, gap: 120 },
+  kenji: { rush: 'kenji_special1', mix: 'kenji_special3', antiAir: 'kenji_special2', skills: [['kenji_special3', 2], ['kenji_special1', 1]], near: 0.25, poke: 0.35, space: [120, 195], retreat: 0.25, grab: 0.9, zone: 'kenji_special1', zoneRate: 0.45, gap: 110 },
+  victor: { rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', skills: [['victor_special1', 3], ['victor_special3', 3], ['victor_special2', 1]], near: 0.2, poke: 0.6, space: [90, 135], retreat: 0.13, grab: 1.7 },
+  luna: { rush: 'luna_special1', mix: 'luna_special1', antiAir: 'luna_special3', skills: [['luna_special1', 3], ['luna_special2', 1]], near: 0.3, poke: 0.5, space: [100, 150], retreat: 0.45, grab: 1 },
+  diego: { rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2', skills: [['diego_special1', 2], ['diego_special3', 3]], near: 0.25, poke: 0.6, space: [90, 130], retreat: 0.07, grab: 2.2 },
 };
 /** 剛用過的必殺再次被選中的比重折扣，避免一直重複同一招 */
 const REPEAT = 0.35;
@@ -43,9 +45,10 @@ const reachOf = (c: CharId, id: string): number => { const m = moveOf(c, id); re
 
 const ZONE_MID = 0.6;
 /** 對手的可觀測快照；只取畫面上看得到的資訊。 */
-interface Seen { x: number; y: number; vy: number; state: string; move: string | null; moveT: number; shot: { kind: ProjectileKind; x: number; dir: 1 | -1 } | null }
+interface Seen { x: number; y: number; vy: number; state: string; t: number; move: string | null; moveT: number; shot: { kind: ProjectileKind; x: number; dir: 1 | -1 } | null }
 /** 範圍型超必殺的使用時機：回傳出手機率（再乘上難度的反擊率）。d 為水平距離 */
 const open = (o: Seen): boolean => o.state === 'attack' || o.state === 'land';
+const throwable = (o: Seen): boolean => grounded(o) && !['hitstun', 'blockstun', 'down', 'wakeup', 'thrown', 'throw', 'ko'].includes(o.state);
 const grounded = (o: Seen): boolean => o.y >= 0 && o.state !== 'prejump' && o.state !== 'airhit';
 const SUPER_USE: Partial<Record<CharId, (o: Seen, d: number) => number>> = {
   // 水平壓制：對手在地面時從中遠距離貫穿
@@ -60,7 +63,11 @@ const SUPER_USE: Partial<Record<CharId, (o: Seen, d: number) => number>> = {
   victor: (o, d) => (d > 400 ? 0 : o.y < 0 && o.vy < 0.5 && o.state === 'air' ? 1 : o.state === 'attack' && d > 60 ? 0.25 : 0),
 };
 /** 相對面向的方向（九宮格）＋按鍵 */
-interface Key { dir: number; btn?: AttackButton }
+interface Key { dir: number; btn?: AttackButton; /** 輕拳＋輕腳同按 */ grab?: boolean }
+/** 出手時的距離上限：略小於抓取距離，留給對手後退的空間 */
+const GRAB_AT = 68;
+/** 觀察到對手防禦累積到這個值，視為龜防 */
+const TURTLE = 40;
 
 /** 電腦對手：只輸出虛擬按鍵，必殺也以真實方向序列輸入。 */
 export class CpuPlayer {
@@ -84,24 +91,37 @@ export class CpuPlayer {
   /** 剛結束一次攻防，下次決定時判斷要不要拉開 */
   private exchanged = false;
   private lastSkill = '';
+  /** 對手近距離防禦的累積程度 */
+  private turtle = 0;
+  /** 正在走近準備摔的剩餘步數 */
+  private stalk = 0;
 
   constructor(private readonly who: 0 | 1, difficulty: Difficulty, seed: number) {
     this.rng = new Rng(seed);
     this.t = TUNING[difficulty];
   }
 
-  reset(): void { this.seen.length = 0; this.queue = []; this.hold = 5; this.wait = 0; this.blockFor = 0; this.guardedMove = ''; this.shotJudged = false; this.zoneWait = 0; this.covered = false; this.spacing = 0; this.exchanged = true; this.lastSkill = ''; }
+  reset(): void { this.seen.length = 0; this.queue = []; this.hold = 5; this.wait = 0; this.blockFor = 0; this.guardedMove = ''; this.shotJudged = false; this.zoneWait = 0; this.covered = false; this.spacing = 0; this.exchanged = true; this.lastSkill = ''; this.turtle = 0; this.stalk = 0; }
 
   next(s: MatchState): InputMask {
     const me = s.f[this.who], foe = s.f[1 - this.who];
     if (s.phase !== 'fight') { this.reset(); return 0; }
     // 同時有兩顆時先看最近的
     const q = s.shots.filter((x) => x.owner !== this.who).sort((a, b) => Math.abs(a.x - me.x) - Math.abs(b.x - me.x))[0];
-    this.seen.push({ shot: q ? { kind: q.kind, x: q.x, dir: q.dir } : null, x: foe.x, y: foe.y, vy: foe.vy, state: foe.state, move: foe.move, moveT: foe.moveT });
+    this.seen.push({ shot: q ? { kind: q.kind, x: q.x, dir: q.dir } : null, x: foe.x, y: foe.y, vy: foe.vy, state: foe.state, t: foe.t, move: foe.move, moveT: foe.moveT });
     if (this.zoneWait > 0) this.zoneWait--;
     if (this.spacing > 0) this.spacing--;
     if (this.seen.length > this.t.delay + 1) this.seen.shift();
     const obs = this.seen[0];
+
+    const near = Math.abs(me.x - obs.x) < 130;
+    this.turtle = Math.max(0, Math.min(150, this.turtle + (obs.state === 'blockstun' ? 3 : near && (obs.state === 'walkB' || obs.state === 'crouch') ? 1 : obs.state === 'attack' ? -2 : -1)));
+    // 被抓住：經過反應時間後決定一次要不要拆
+    if (me.state === 'thrown') {
+      if (me.t === 0) this.queue = [];
+      if (me.t === this.t.react && this.rng.chance(this.t.tech)) this.queue = [{ dir: 5 }, { dir: 5, grab: true }];
+      return toMask(this.queue.shift() ?? { dir: 5 }, me.facing);
+    }
 
     this.followUp(s, me);
     if (this.queue.length === 0) this.think(s, me, foe, obs);
@@ -141,7 +161,7 @@ export class CpuPlayer {
 
   private think(s: MatchState, me: FighterState, foe: FighterState, o: Seen): void {
     const dist = Math.abs(me.x - o.x);
-    const busy = me.state === 'attack' || me.state === 'hitstun' || me.state === 'airhit' || me.state === 'down' || me.state === 'wakeup';
+    const busy = me.state === 'attack' || me.state === 'hitstun' || me.state === 'airhit' || me.state === 'down' || me.state === 'wakeup' || me.state === 'grab' || me.state === 'throw';
     if (this.faceShot(me, o, busy)) return;
     // 看到攻擊：每一招只判斷一次要不要防
     if (o.state === 'attack' && o.move) {
@@ -162,10 +182,22 @@ export class CpuPlayer {
         this.blockFor = 0; this.wait = this.t.interval;
         this.punish(s, me, dist); return;
       }
+    } else if (o.state === 'grab') {
+      // 看到對手抓空：每次只判斷一次要不要反擊
+      if (o.t > 6 && this.guardedMove !== 'grab' && dist < 95 && !busy) {
+        this.guardedMove = 'grab';
+        if (this.rng.chance(this.t.punish)) { this.wait = this.t.interval; this.punish(s, me, dist); return; }
+      }
     } else this.guardedMove = '';
 
     if (this.blockFor > 0) { this.blockFor--; this.exchanged = true; return; }
     if (busy) { this.exchanged = true; this.hold = this.rng.chance(0.5) ? 4 : 1; this.wait = 0; return; }
+    if (this.stalk > 0) {
+      this.stalk--;
+      if (!throwable(o) || dist > 150) this.stalk = 0;
+      else if (dist <= GRAB_AT - 4) { this.grab(me, foe); return; }
+      else { this.hold = 6; return; }
+    }
     if (--this.wait > 0) return;
     this.wait = this.t.interval + Math.floor(this.rng.next() * this.t.interval);
     this.wantCombo = this.rng.chance(this.t.combo);
@@ -192,8 +224,26 @@ export class CpuPlayer {
 
     const losing = me.hp < foe.hp - 200;
     if (this.zone(s, me, o, dist)) return;
+    if (this.tryGrab(me, foe, o, dist)) return;
     const atk = this.t.attack + (losing ? 0.12 : 0);
     if (this.spacing > 0) this.footsies(s, me, dist, atk); else this.press(s, me, dist, atk);
+  }
+
+  /** 貼身時混用摔技；對手一直防禦時提高比例，並主動走近去抓。 */
+  private tryGrab(me: FighterState, foe: FighterState, o: Seen, dist: number): boolean {
+    if (!throwable(o)) return false;
+    const guarding = this.turtle >= TURTLE, p = this.t.grab * PLANS[me.char].grab * (guarding ? 2.4 : 1);
+    if (dist <= GRAB_AT) { if (!this.rng.chance(p)) return false; this.grab(me, foe); return true; }
+    if (!guarding || dist > 130 || this.spacing > 0 || !this.rng.chance(p)) return false;
+    this.stalk = 40; this.hold = 6;
+    return true;
+  }
+  /** 自己背後是牆時多用背摔換邊，對手背後是牆時多用前摔壓在牆角 */
+  private grab(me: FighterState, foe: FighterState): void {
+    const wall = (f: FighterState): number => (f.facing > 0 ? f.x - STAGE_MARGIN : STAGE_W - STAGE_MARGIN - f.x);
+    const back = this.rng.chance(wall(me) < 90 ? 0.8 : wall(foe) < 90 ? 0.1 : 0.35);
+    this.stalk = 0; this.turtle *= 0.4; this.exchanged = true;
+    this.queue = [{ dir: back ? 4 : 5 }, { dir: back ? 4 : 5, grab: true }];
   }
 
   /** 中遠距離牽制：依對手動作決定要不要出手；限制與玩家相同，仍走一般指令輸入。 */
@@ -294,8 +344,8 @@ export class CpuPlayer {
   }
 }
 
-export function toMask(k: { dir: number; btn?: AttackButton }, facing: 1 | -1): InputMask {
+export function toMask(k: { dir: number; btn?: AttackButton; grab?: boolean }, facing: 1 | -1): InputMask {
   const h = ((k.dir - 1) % 3 - 1) * facing;
   const v = Math.floor((k.dir - 1) / 3) - 1;
-  return (h > 0 ? Btn.R : h < 0 ? Btn.L : 0) | (v > 0 ? Btn.U : v < 0 ? Btn.D : 0) | (k.btn ? Btn[k.btn] : 0);
+  return (h > 0 ? Btn.R : h < 0 ? Btn.L : 0) | (v > 0 ? Btn.U : v < 0 ? Btn.D : 0) | (k.btn ? Btn[k.btn] : 0) | (k.grab ? Btn.LP | Btn.LK : 0);
 }

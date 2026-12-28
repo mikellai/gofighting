@@ -115,7 +115,7 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 #touch { position: absolute; inset: 0; pointer-events: none; padding: inherit; }
 #touch i { font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #cfd6ee; }
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
-.pad-dir, .pad-atk, .pad-pause { position: absolute; pointer-events: auto; touch-action: none; }
+.pad-dir, .pad-atk, .pad-pause, .pad-throw { position: absolute; pointer-events: auto; touch-action: none; }
 .pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 2px; }
 .pad-dir i { background: #1b2440; border: 1px solid #39355a; border-radius: 6px; font-size: 18px; }
 .pad-dir b { background: #131a30; border-radius: 6px; }
@@ -123,11 +123,14 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 .pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: #1b2440; border: 2px solid #39355a; }
 .pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { border-color: #ff8748; }
 .pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { border-color: #42dfcf; }
-#touch i.on { background: #ff8748; color: #101628; }
+#touch .on { background: #ff8748; color: #101628; }
+.pad-throw { right: calc(var(--sr) + 154px); bottom: calc(var(--sb) + 26px); width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 2px solid #ffc64a; background: #1b2440; color: #fff0ca; font: 700 17px/1.1 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
+.pad-throw small { display: block; font-size: 9px; }
 .pad-pause { left: calc(var(--sl) + 54px); top: calc(var(--st) + 10px); width: 46px; height: 46px; border-radius: 8px; border: 1px solid #39355a; background: #1b2440; color: #fff0ca; font-size: 16px; }
 .portrait #stage { flex-direction: column; justify-content: flex-start; }
 .portrait #frame { margin-top: 5vh; }
 .portrait .pad-dir, .portrait .pad-atk { bottom: calc(var(--sb) + 40px); width: 160px; height: 160px; }
+.portrait .pad-throw { bottom: calc(var(--sb) + 40px); right: calc(var(--sr) + 176px); }
 .portrait .pad-pause { left: calc(50% - 23px); top: auto; bottom: calc(var(--sb) + 210px); }
 /* iPhone 橫拿：讓文件可以捲動，Safari 才會收起網址列；遊戲固定在視窗上，不跟著捲 */
 html.tall, html.tall body { height: auto; overflow: visible; }
@@ -142,6 +145,7 @@ html.tall body { height: 300vh; }
 #rotate { font-size: 13px; color: #9aa6c8; margin: 14px 0; }
 /* 橫向：半透明疊在滿版畫面上，讓出底部的 POWER 量表；暫停鍵放在兩條量表之間 */
 body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }
+body:not(.portrait) .pad-throw { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }
 body:not(.portrait) .pad-dir b { background: rgba(19, 26, 48, .5); }
 body:not(.portrait) .pad-pause { left: calc(50% - 22px); top: auto; bottom: calc(var(--sb) + 4px); width: 44px; height: 44px; opacity: .78; }
 

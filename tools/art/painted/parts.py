@@ -55,6 +55,11 @@ THIGH = dict(rex={'crouch': [(158, 142), (268, 142), (268, 309), (158, 309)], 'k
              rin={'kick-load': [(186, 128), (264, 90), (264, 250), (186, 250)], 'kick-extend': [(214, 118), (405, 80), (405, 200), (214, 200)], 'kick-return': [(186, 132), (270, 120), (270, 270), (186, 270)], 'airborne': [(152, 146), (249, 126), (249, 250), (152, 250)]})
 HUE = {}       # (角色, 圖名) → 色相修正；補間格的布料比關鍵姿勢偏紫，不修正會被當成頭髮
 HEAD = {}      # (角色, 圖名) → 頭髮中心；拳頭高過頭頂的圖需要指定
+# 專屬摔技圖（解析度與其他圖不同，直接指定衣物範圍）：REX 外套、RIN 上衣、KENJI 頭髮、VICTOR 背心
+CLOTH = {}
+HAIR_Y = {}    # RIN 頭髮下緣
+def region(key, size):
+    m = Image.new('L', size); ImageDraw.Draw(m).polygon(CLOTH[key], fill=255); return gaussian_filter(np.asarray(m, float) / 255, .6)
 def split(h, w, cut, sig=3.):
     """相近布料依色相分區，取鄰域平均避免雜點"""
     f = gaussian_filter((h < cut) * w, sig) / np.maximum(gaussian_filter(w, sig), 1e-4); return np.clip((f - .5) / .12 + .5, 0, 1)
@@ -65,13 +70,16 @@ def alt4(char, name, im):
     if name == 'down': hx, hy = xs.min() + 38, H * .5
     else: t = ys < ys.min() + 14; hx, hy = xs[t].mean(), ys.min() + (32 if char == 'kenji' else 38)
     hx, hy = HEAD.get((char, name), (hx, hy))
-    head = np.hypot(xx - hx, yy - hy) < (36 if char == 'kenji' else 50); red = near(h, 354, 13) * np.clip((s - .62) / .1, 0, 1)
+    head = np.hypot(xx - hx, yy - hy) < (36 if char == 'kenji' else 50); red = near(h, 354, 13) * np.clip((s - .62) / .1, 0, 1); cloth = region((char, name), (W, H)) if (char, name) in CLOTH else None
+    if char == 'kenji' and cloth is not None: head = cloth > .5
     if char == 'kenji':        # 深藍道服、藍色綁帶、紅腰帶
         m = ((s < .34) & (v > .34) & op & ~head) | ((s < .22) & (v > .2) & op & ~head & near(h, 300, 70).astype(bool)); L, n = label(m); size = np.bincount(L.ravel()); keep = (size > 60); keep[0] = False; w = soft(keep[L])
         belt = (v < .36) & op & ~head & (s < .45); L, n = label(belt); size = np.bincount(L.ravel()); keep = size > 260; keep[0] = False
         out = tint(rgb, w, (8, 12, 34), (38, 54, 108), (116, 146, 206), .34, .98); out = tint(out, soft(keep[L]), (34, 4, 8), (150, 26, 32), (232, 96, 78), .02, .42); out = tint(out, red, (6, 16, 40), (24, 96, 178), (142, 214, 255), .03, .55)
     elif char == 'victor':     # 沙漠迷彩改為藍灰都市迷彩
-        w = near(h, 72, 26, 10) * np.clip((s - .2) / .1, 0, 1) * np.clip((.62 - v) / .08, 0, 1); out = tint(rgb, w, (10, 14, 26), (72, 88, 116), (190, 204, 222), .02, .5)
+        w = near(h, 72, 26, 10) * np.clip((s - .2) / .1, 0, 1) * np.clip((.62 - v) / .08, 0, 1)
+        if cloth is not None: w = np.maximum(w, cloth * near(h, 66, 26, 10) * np.clip((s - .2) / .1, 0, 1) * np.clip((.62 - v) / .08, 0, 1))
+        out = tint(rgb, w, (10, 14, 26), (72, 88, 116), (190, 204, 222), .02, .5)
     elif char == 'luna':       # 緋紅外套與條紋
         w = near(h, 42, 13, 6) * np.clip((s - .72) / .08, 0, 1) * np.clip((v - .3) / .1, 0, 1) * (1 - soft(head & ((yy < ys.min() + 58) | (name in ('recoil', 'fall', 'down'))) & ((s < .86) | (yy < ys.min() + 40)))); out = tint(rgb, w, (40, 2, 16), (176, 22, 50), (246, 116, 104), .26, .88)
     else:                      # 藍色拳褲、臂繩與護踝
@@ -89,12 +97,17 @@ def alt(char, name, im):
         ids = [i for i in range(1, n + 1) if ((L == i) & near_ & (np.hypot(yy - ys[k], xx - xs[k]) < 60)).sum() > 25]; hm = soft(np.isin(L, ids) & near_)
         glove = near(h, 357, 14) * np.clip((s - .72) / .08, 0, 1) * (v > .25); dark = cool * np.clip((.42 - v) / .06, 0, 1) * (1 - hm); b = DATA['rex']['belt'].get(name); line = b[1] if b else {'stride': 168, 'pass': 178, 'kick-return': 150, 'landing': 158}.get(name, 150)
         ang = np.radians(b[2] if b else {'fall': 25}.get(name, 0)); cx, cy = (b[0], b[1]) if b else {'fall': (145, 130), 'down': (190, 40)}.get(name, (W / 2, line)); t = (yy - cy) * np.cos(ang) - (xx - cx) * np.sin(ang); up = (t < 0) if name != 'down' else xx < cx; hem = (t < 26) & (np.abs(xx - cx) > 26) & (name != 'down')
-        J = np.maximum(soft(up), soft(hem) * split(h, dark * (v > .1), 270, 4.)) * (1 - pants); out = tint(rgb, dark * J, (30, 8, 16), (112, 26, 38), (196, 84, 76), .02, .42); out = tint(out, dark * (1 - J), (18, 20, 12), (74, 78, 46), (142, 142, 92), .02, .42)
+        J = np.maximum(soft(up), soft(hem) * split(h, dark * (v > .1), 270, 4.)) * (1 - pants)
+        if (char, name) in CLOTH: J = region((char, name), (W, H))
+        out = tint(rgb, dark * J, (30, 8, 16), (112, 26, 38), (196, 84, 76), .02, .42); out = tint(out, dark * (1 - J), (18, 20, 12), (74, 78, 46), (142, 142, 92), .02, .42)
         out = tint(out, hm, (92, 48, 16), (222, 164, 62), (255, 240, 178), .25, .92); out = tint(out, glove, (8, 14, 48), (30, 66, 164), (150, 200, 255), .03, .55)
     else:
         hair = near(h, 292, 32, 8) * np.clip((s - .4) / .1, 0, 1); b = RIN['belt'].get(name); line = b[1] if b else {'landing': 150, 'kick-return': 142}.get(name, 158); reg = (yy < line - 8) if name not in ('down', 'fall', 'recoil') else (xx < 130 if name == 'down' else xx < 115 if name == 'fall' else yy < 125)
-        hm = hair * soft(reg) * (1 - pants * name.startswith('s') * (name != 'stride')); teal = near(h, 174, 22) * np.clip((s - .35) / .1, 0, 1); blue = near(h, 246, 28, 10) * np.clip((s - .3) / .1, 0, 1) * (1 - hm); wrap = near(h, 224, 12) * np.clip((s - .6) / .1, 0, 1)
+        hm = hair * soft(reg) * (1 - pants * (name.startswith('s') or name in ('mid-05', 'mid-08')) * (name != 'stride')); own = region((char, name), (W, H)) if (char, name) in CLOTH else None
+        if own is not None: hm = hair * (1 - own) * (yy < HAIR_Y[name])
+        teal = near(h, 174, 22) * np.clip((s - .35) / .1, 0, 1); blue = near(h, 246, 28, 10) * np.clip((s - .3) / .1, 0, 1) * (1 - hm); wrap = near(h, 224, 12) * np.clip((s - .6) / .1, 0, 1)
         top = soft((yy < line + 60) if name not in ('down',) else xx < 260); body = soft(yy < line if name not in ('down', 'fall') else xx < 292 if name == 'down' else (xx < 165) & (yy < 135)); navy = np.maximum(body, split(h, blue * (v > .12) * (1 - wrap), 253 if name in ('landing', 'fall', 'recoil', 'jump-start') else 249) * top) * (1 - pants) * (1 - wrap)
+        if own is not None: navy = own * (1 - wrap)
         out = tint(rgb, blue * (1 - navy), (18, 14, 18), (66, 56, 60), (132, 116, 112), .02, .35); out = tint(out, blue * navy, (44, 8, 20), (136, 30, 48), (214, 92, 88), .04, .4); out = tint(out, wrap * (1 - hm), (40, 14, 10), (142, 52, 28), (236, 142, 84), .05, .5)
         out = tint(out, teal, (84, 44, 8), (214, 150, 40), (255, 232, 140), .15, .75); out = tint(out, hm, (6, 34, 44), (22, 124, 130), (142, 240, 214), .05, .5)
     o = np.dstack([out, a[..., 3]]); return Image.fromarray((o * 255).clip(0, 255).round().astype(np.uint8), 'RGBA')

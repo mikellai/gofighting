@@ -1,4 +1,5 @@
 import { CHARS, CANCELS, moveOf, totalTicks } from '../data/moves';
+import { rules as THROW, throws } from '../core/grapple.mjs';
 import type { AttackButton, CharId, MoveDef } from '../core/types';
 
 const ARROW: Record<number, string> = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→' };
@@ -16,6 +17,9 @@ export function specialRows(id: CharId): MoveRow[] {
     return { name: m.name, input: `${s.motion.map((d) => ARROW[d]).join('')} + ${s.button}`, cmd: m.command, ticks: `${m.startup}／${m.active}／${m.recovery}`, damage: damage(m), note: m.note };
   });
 }
+/** 角色專屬摔技說明；招名與數值取自 core/grapple.mjs */
+export const throwName = (id: CharId): string => throws[id].name;
+export const throwHint = (id: CharId): string => `摔技 ${throwName(id)}：LP＋LK 前摔，後方＋LP＋LK 背摔換邊，傷害 ${THROW.damage}，可跳躍閃避。被抓後 ${THROW.tech} 步內 LP＋LK 拆摔`;
 /** 普通技：每列一個攻擊鍵，依序為站姿、蹲姿、空中的傷害與特性 */
 export function normalRows(id: CharId): { button: AttackButton; cells: string[] }[] {
   const n = CHARS[id].normals;

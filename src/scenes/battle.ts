@@ -27,11 +27,14 @@ import { setBackdrop } from '../render/backdrop';
 import { Portrait } from '../render/portrait';
 import type { UiText } from '../render/ui';
 import { keyLabel } from './options';
-import { comboHint, normalRows, specialRows } from './movelist';
+import { VFX } from '../render/vfxtex';
+import { comboHint, normalRows, specialRows, throwHint, throwName } from './movelist';
 
 const VS_TICKS = 110;
-const DUMMY_LABEL: Record<DummyMode, string> = { stand: '靜止', guard: '全防', afterHit: '首次受擊後防禦', jump: '跳躍閃避氣功波' };
-const DUMMY: readonly DummyMode[] = ['stand', 'guard', 'afterHit', 'jump'];
+/** 出招或出摔的一方畫在上層 */
+const ACTING: ReadonlySet<string> = new Set(['attack', 'grab', 'throw']);
+const DUMMY_LABEL: Record<DummyMode, string> = { stand: '靜止', guard: '全防', crouchGuard: '蹲防', afterHit: '首次受擊後防禦', jump: '跳躍閃避', tech: '自動拆摔', throw: '使用摔技' };
+const DUMMY: readonly DummyMode[] = ['stand', 'guard', 'crouchGuard', 'afterHit', 'jump', 'tech', 'throw'];
 const DIR_ARROW = ['', '↙', '↓', '↘', '←', '', '→', '↖', '↑', '↗'];
 /** 揮擊弧光（顏色依角色）：名稱、出現步（相對起手結束）、偏移。打擊特效另由命中事件產生。 */
 const SWING: Record<string, { fx: string; at: number; x: number; y: number }[]> = {
@@ -51,6 +54,8 @@ export class BattleScene extends BaseScene {
   private vs: { L: Portrait; R: Portrait; all: UiText[] } | null = null; private vsT = 0;
   private cpu: CpuPlayer | null = null; private dummy: TrainingDummy | null = null;
   private cam = 144; private shakeT = 0; private flashT = 0; private bannerT = 0;
+  /** 摔技提示：拆摔成功；訓練中另顯示抓空、可拆摔與傷害 */
+  private notice!: UiText; private noticeT = 0;
   private hint: UiText | null = null; private chips: UiText[] = []; private histEl: UiText | null = null; private dmgEl: UiText | null = null;
   private hist: string[] = []; private lastHist = ''; private histN = 0; private comboMax = 0; private lastDmg = 0; private lastCombo = [0, 0];
   paused = false; private menu: { items: { t: string; f: () => void }[]; sel: number; els: UiText[]; zones: Zone[]; hl: UiText } | null = null;
@@ -88,6 +93,7 @@ export class BattleScene extends BaseScene {
     this.hud = new Hud(this.ui, this.state, st.mode === 'cpu');
     this.flashR = this.add.rectangle(0, 0, VIEW_W, 270, 0xfff0ca, 0.26).setOrigin(0).setVisible(false);
     this.banner = this.ui.box(0, 62, VIEW_W, 60, { cls: 'banner', z: 3, html: '<b></b>' }).show(false);
+    this.notice = this.ui.text(240, 76, '', { size: 13, min: 13, align: 'center', z: 2 }).show(false); this.noticeT = 0;
     // 先填好文字並保持透明，發動當下不需重新排版；顏色依角色
     this.superNames = ([st.p1, st.p2] as const).map((c) => {
       const m = moveOf(c, CHARS[c].supers[0].move), b = this.ui.box(0, 58, VIEW_W, 62, { cls: 'supername', z: 3, html: '<i></i><b></b><small></small>' });
@@ -136,7 +142,7 @@ export class BattleScene extends BaseScene {
   private cycleDummy(): void { if (!this.dummy) return; this.dummy.mode = DUMMY[(DUMMY.indexOf(this.dummy.mode) + 1) % DUMMY.length]; this.dummy.reset(); session.dummy = this.dummy.mode; audio.play('move'); this.paintTraining(); }
   private toggleMeter(): void { session.infinite = !session.infinite; this.state.cfg.infiniteMeter = session.infinite; audio.play('move'); this.paintTraining(); }
   private resetTraining(): void {
-    resetRound(this.state); this.state.f[0].maxCombo = 0; this.dummy?.reset(); this.fx.clear(); this.chi.clear(); this.supers.clear(); this.shake.clear(); this.shakeT = this.flashT = 0;
+    resetRound(this.state); this.state.f[0].maxCombo = 0; this.dummy?.reset(); this.fx.clear(); this.chi.clear(); this.supers.clear(); this.shake.clear(); this.shakeT = this.flashT = this.noticeT = 0; this.notice.show(false);
     this.hist = []; this.lastHist = ''; this.histN = 0; this.histEl?.set(''); this.lastDmg = 0; this.lastCombo = [0, 0]; this.comboMax = 0;
     input.releaseAll(); releaseTouch(); audio.play('ok'); this.paintTraining();
   }
@@ -186,7 +192,7 @@ export class BattleScene extends BaseScene {
     const N = normalRows(id), key = (b: AttackButton): string => keyLabel(settings.value.keys[who][b]);
     col(24, 106, '普通技', N.map((r) => `${r.button}　${key(r.button)} 鍵`), '#ffd9a0');
     ['站姿', '蹲姿（按住下）', '空中'].forEach((h, i) => col([92, 204, 338][i], 106, h, N.map((r) => r.cells[i])));
-    put(24, 170, [comboHint(), '前衝／後撤：同方向連按兩下　　防禦：按住後方；低段須蹲防，中段須站防', '超必殺需要 POWER 三格全滿；指令相近時，滿能量會優先使出超必殺', '方向以面向右側標示，面向左側時左右相反'].join('\n'), NOTE);
+    put(24, 166, [throwHint(id), comboHint(), '前衝／後撤：同方向連按兩下　　防禦：按住後方；低段須蹲防，中段須站防', '超必殺需要 POWER 三格全滿；指令相近時，滿能量會優先使出超必殺', '方向以面向右側標示，面向左側時左右相反'].join('\n'), NOTE);
   }
   private openPanel(title: string, items: { t: string; f: () => void }[], x: number, y: number, w: number, h: number, top: number, gap: number): void {
     this.closePanel();
@@ -196,7 +202,7 @@ export class BattleScene extends BaseScene {
     const zones = [this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { /* 遮住下層按鈕 */ } }), ...items.map((it, i) => this.zone({ x: 160, y: top + i * gap - 3, w: 160, h: gap, hover: () => { if (this.menu && this.menu.sel !== i) { this.menu.sel = i; this.paintMenu(); } }, tap: () => it.f() }))];
     this.menu = { items, sel: 0, els, zones, hl };
     // 對戰文字暫時隱藏，避免與面板重疊
-    [this.histEl, this.dmgEl, this.hint, ...this.chips, ...this.dbgLabels].forEach((e) => e?.show(false));
+    [this.histEl, this.dmgEl, this.hint, this.notice, ...this.chips, ...this.dbgLabels].forEach((e) => e?.show(false));
     this.menuGeom = { top, gap }; this.paintMenu();
   }
   private menuGeom = { top: 0, gap: 0 };
@@ -208,7 +214,7 @@ export class BattleScene extends BaseScene {
   private closePanel(): void { const m = this.menu; if (!m) return; this.ui.drop(m.els); this.dropZones(m.zones); this.menu = null; }
   private resume(): void {
     this.closePanel(); this.paused = false; input.releaseAll(); releaseTouch(); this.stepper.reset();
-    [this.histEl, this.dmgEl, this.hint, ...this.chips].forEach((e) => e?.show(true));
+    [this.histEl, this.dmgEl, this.hint, ...this.chips].forEach((e) => e?.show(true)); this.notice.show(this.noticeT > 0);
   }
 
   protected nav(e: NavEvent): void {
@@ -245,6 +251,7 @@ export class BattleScene extends BaseScene {
     this.fx.tick(); this.supers.tick(s); this.waves.tick(s); this.chi.tick(s); this.shake.tick(); this.hud.tick(s);
     if (this.shakeT > 0) this.shakeT--; if (this.flashT > 0) this.flashT--;
     if (this.bannerT > 0) this.bannerT--;
+    if (this.noticeT > 0 && --this.noticeT === 0) this.notice.show(false);
     this.updateBanner();
     if (this.hint && s.phase === 'fight' && s.phaseT > 150) { this.ui.drop([this.hint]); this.hint = null; }
     if (s.phase === 'matchEnd' && ++this.done > 40) {
@@ -293,6 +300,21 @@ export class BattleScene extends BaseScene {
         if (e.char === 'victor') { audio.play('hitH'); audio.play('down', 0.9); } else if (e.char === 'rex') { audio.play('hitS', 0.8); audio.play('whiffH'); } else audio.play('whiffH', 0.9);
         if (e.index === 0 && !settings.value.reduceFlash) this.flashT = 2;
         break;
+      case 'throwStart': audio.play('whiffL'); break;
+      case 'throwMiss': if (this.dummy) this.say('抓空', '#a9b4d6', 24); break;
+      case 'grab': audio.play('land'); this.fx.spawn('hitL', s.f[1 - e.who].x - 8 * s.f[e.who].facing, GROUND_Y - 98); if (this.dummy) this.say('可拆摔　LP＋LK', '#ffd24a', 9); break;
+      case 'tech':
+        audio.play('parry'); this.say('拆摔！', '#8ff6ff', 40); this.shake.hit(1.6, 6);
+        this.fx.spawn('parry', e.x, GROUND_Y - 86); this.fx.spawn('dust', s.f[0].x, GROUND_Y + 1); this.fx.spawn('dust', s.f[1].x, GROUND_Y + 1);
+        break;
+      case 'slam': {
+        const d = (1 - e.attacker) as 0 | 1;
+        this.slamFx(e.x, s.f[e.attacker].char === 'victor' ? 1.35 : 1); audio.play('down'); audio.play(e.ko ? 'hitS' : 'hitH');
+        if (!settings.value.reduceFlash) { this.views[d].flash = 2; if (e.ko) this.flashT = 2; }
+        if (this.dummy && e.attacker === 0) { this.lastDmg = e.damage; this.lastCombo = [s.f[d].comboHits, s.f[d].comboDamage]; this.comboMax = Math.max(this.comboMax, s.f[d].comboHits); this.paintTraining(); }
+        if (this.dummy) this.say(`${throwName(s.f[e.attacker].char)}（${e.back ? '背摔' : '前摔'}）　−${e.damage}`, '#ffb070', 40);
+        break;
+      }
       case 'jump': audio.play('jump'); this.fx.spawn('dust', s.f[e.who].x, GROUND_Y + 1); break;
       case 'dash': audio.play('jump', 0.7); this.fx.spawn('dust', s.f[e.who].x, GROUND_Y + 1); break;
       case 'land': audio.play('land', 0.8); break;
@@ -302,6 +324,20 @@ export class BattleScene extends BaseScene {
       case 'roundEnd': if (e.by === 'ko') audio.play('ko'); else audio.play('bell'); this.hud.comboEnd(0); this.hud.comboEnd(1); break;
       default: break;
     }
+  }
+  private say(t: string, color: string, ticks: number): void { this.notice.set(t).color(color).show(true); this.noticeT = ticks; }
+  /** 摔落地面：貼地衝擊波、兩側塵土、彈起的碎屑與震動。與其他招式共用物件池，並依「閃光減弱」「畫面震動」減量 */
+  private slamFx(x: number, power = 1): void {
+    const P = this.chi.parts, y = GROUND_Y + 2;
+    this.fx.spawn('hitH', x, GROUND_Y - 12, false, 3);
+    for (const k of [-34, 0, 34]) this.fx.spawn('dust', x + k, GROUND_Y + 1, k < 0, 4);
+    P.emit({ tex: VFX.wave, x, y, life: 18, size: 40, to: 210 * power, ratio: 0.14, tint: 0xffdc97, alpha: 0.85 });
+    this.chi.gust(x, 14, 4.2);
+    for (let i = 0; i < this.chi.n(12); i++) {
+      const v = (i % 2 ? 1 : -1) * (0.8 + (i * 7 % 5) * 0.55);
+      P.emit({ tex: VFX.puff, x: x + v * 9, y: GROUND_Y - 2, vx: v, vy: -2.4 - (i * 3 % 4) * 0.6, ay: 0.26, life: 20 + (i * 5 % 8), size: 6, to: 3, ratio: 1, tint: i % 3 ? 0x8a7280 : 0xe0b890, alpha: 0.95, smoke: true });
+    }
+    this.shake.hit(5 * power, Math.round(13 * power));
   }
   private setBanner(k: string | null): void {
     if (k === this.bannerKey) return;
@@ -328,7 +364,7 @@ export class BattleScene extends BaseScene {
     const cam = this.cam, s = this.state;
     this.stageV.update(cam, this.clock);
     // 出招者畫在上層
-    const top = this.supers.caster ?? (s.f[1].state === 'attack' && s.f[0].state !== 'attack' ? 1 : 0);
+    const top = this.supers.caster ?? (ACTING.has(s.f[1].state) && !ACTING.has(s.f[0].state) ? 1 : 0);
     this.world.moveBelow(this.views[1 - top].sprite, this.views[top].sprite); this.world.moveBelow<Phaser.GameObjects.GameObject>(this.supers.mid, this.views[top].sprite);
     s.f.forEach((f, i) => this.views[i].update(f, cam, this.clock, s.hitstop > 0));
     const sprites = this.views.map((v) => v.sprite), dark = Math.max(this.chi.dark, this.supers.dark);

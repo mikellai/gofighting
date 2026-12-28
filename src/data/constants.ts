@@ -36,6 +36,11 @@ export const NEUTRAL_GAP = 6;
 export const BUFFER_TICKS = 5;
 export const DOUBLE_TAP = 12;
 export const CANCEL_WINDOW = 6;
+/** 輕拳與輕腳相差幾步內算同按；摔技其餘數值在 core/grapple.mjs */
+export const CHORD_TICKS = 2;
+/** 被擊倒後起身的防抓步數，與摔技起身相同 */
+export const WAKE_GUARD = 6;
+export const THROW_HITSTOP = 6;
 
 export const COMBO_STEP = 0.1;
 export const COMBO_MIN = 0.5;

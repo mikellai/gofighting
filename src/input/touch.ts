@@ -2,11 +2,14 @@ import { Btn } from '../core/types';
 import { layout } from '../services/layout';
 import { input } from './manager';
 
-export type PadKind = 'dir' | 'atk';
+export type PadKind = 'dir' | 'atk' | 'throw';
+/** 摔技鍵等同輕拳＋輕腳同按；拉著後方向再按即為背摔 */
+export const THROW_BITS = Btn.LP | Btn.LK;
 
 /** 依觸點相對中心的位置換算按鍵。dir：八方向；atk：2×2 四鍵。 */
 export function touchBits(kind: PadKind, x: number, y: number, w: number, h: number): number {
   const dx = x / w - 0.5, dy = y / h - 0.5;
+  if (kind === 'throw') return THROW_BITS;
   if (kind === 'atk') return dy < 0 ? (dx < 0 ? Btn.LP : Btn.HP) : dx < 0 ? Btn.LK : Btn.HK;
   if (Math.hypot(dx, dy) < 0.11) return 0;
   const s = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
@@ -36,15 +39,16 @@ export function installTouch(): void {
   let prev = 0;
   const navFrom = (m: number): void => {
     const d = m & ~prev; prev = m;
+    if ((d & THROW_BITS) === THROW_BITS) return;
     for (const [b, a] of [[Btn.U, 'up'], [Btn.D, 'down'], [Btn.L, 'left'], [Btn.R, 'right'], [Btn.LP, 'ok'], [Btn.HP, 'back']] as const) if (d & b) input.pushNav({ a, src: -1 });
   };
   const cells = [...root.querySelectorAll<HTMLElement>('[data-bit]')];
   const paint = (m: number): void => cells.forEach((c) => {
     const b = Number(c.dataset.bit);
     const dirs = b & 15;
-    c.classList.toggle('on', dirs ? (m & 15) === dirs : (m & b) !== 0);
+    c.classList.toggle('on', dirs ? (m & 15) === dirs : (m & b) === b);
   });
-  for (const kind of ['dir', 'atk'] as const) {
+  for (const kind of ['dir', 'atk', 'throw'] as const) {
     const el = root.querySelector<HTMLElement>(`.pad-${kind}`)!;
     const upd = (e: PointerEvent): void => {
       const q = layout.local(el, e.clientX, e.clientY);

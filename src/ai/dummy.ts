@@ -3,18 +3,32 @@ import { shotSkill } from '../core/projectiles';
 import { moveOf } from '../data/moves';
 import { toMask } from './cpu';
 
-export type DummyMode = 'stand' | 'guard' | 'afterHit' | 'jump';
+export type DummyMode = 'stand' | 'guard' | 'crouchGuard' | 'afterHit' | 'jump' | 'tech' | 'throw';
 
 /** 訓練假人：同樣只輸出虛擬按鍵。 */
 export class TrainingDummy {
   private armed = 0;
+  /** 距離下次主動出摔的步數 */
+  private rest = 60;
   constructor(public mode: DummyMode) {}
-  reset(): void { this.armed = 0; }
+  reset(): void { this.armed = 0; this.rest = 60; }
   next(s: MatchState, who: 0 | 1): InputMask {
     const me = s.f[who], foe = s.f[1 - who];
     if (me.state === 'hitstun' || me.state === 'airhit' || me.state === 'down') this.armed = 90;
     else if (this.armed > 0 && foe.state !== 'attack') this.armed--;
+    if (this.mode === 'crouchGuard') return toMask({ dir: 1 }, me.facing);
+    // 被抓後第 3 步拆摔
+    if (this.mode === 'tech') return me.state === 'thrown' && me.t === 2 ? toMask({ dir: 5, grab: true }, me.facing) : 0;
+    if (this.mode === 'throw') {
+      const free = (f: typeof me): boolean => f.y === 0 && ['idle', 'walkF', 'walkB', 'crouch'].includes(f.state);
+      if (this.rest > 0) { if (free(me) && free(foe)) this.rest--; return 0; }
+      if (!free(me) || !free(foe)) return 0;
+      if (Math.abs(me.x - foe.x) > 64) return toMask({ dir: 6 }, me.facing);
+      this.rest = 90;
+      return toMask({ dir: 5, grab: true }, me.facing);
+    }
     if (this.mode === 'jump') {
+      if (foe.state === 'grab' && me.y === 0 && Math.abs(me.x - foe.x) < 110) return toMask({ dir: 8 }, me.facing);
       // 讓氣功波在跳到最高點附近時從腳下通過：起跳 4 步加上升約 20 步
       const q = s.shots.find((x) => x.owner !== who && (me.x - x.x) * x.dir > 0), m = foe.state === 'attack' && foe.move && !foe.emitted ? moveOf(foe.char, foe.move) : null;
       let eta = q ? Math.abs(me.x - q.x) / shotSkill(q.kind).speed : Infinity;
