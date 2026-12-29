@@ -26,18 +26,19 @@ async function winRound(p: Page): Promise<void> {
   await p.waitForFunction((w) => { const s = __bw.game.scene.getScene('Battle').state; return s.wins[0] > w; }, wins);
 }
 
-test('標題 → 選角→ CPU 對戰 → 結算 → 再戰', async ({ page: p }) => {
+test('標題 → 選角 → CPU 對戰 → 過關 → 下一關', async ({ page: p }) => {
   await expect(p).toHaveTitle('GoFighting'); expect(await p.getByAltText('GO FIGHTING').evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true); expect(await p.evaluate(() => document.fonts.check('20px GoFighting'))).toBe(true);
   await p.screenshot({ path: 'docs/screenshots/01-title.png' });
   await press(p, 'Enter'); await waitScene(p, 'Select');
   await press(p, 'KeyD'); await expect(p.getByText('流派　剛柔空手')).toBeVisible(); expect(await p.locator('.cell img').count()).toBe(12);
-  await press(p, 'KeyA', 'KeyF', 'Enter'); await p.screenshot({ path: 'docs/screenshots/02-select.png' });
+  await press(p, 'KeyA', 'KeyF'); await p.screenshot({ path: 'docs/screenshots/02-select.png' });
   await press(p, 'Enter'); await waitScene(p, 'Battle');
   await winRound(p); await winRound(p); await waitScene(p, 'Results'); await p.waitForTimeout(400);
   await p.screenshot({ path: 'docs/screenshots/04-results.png' });
   expect(await p.evaluate(() => __bw.session.summary)).toMatchObject({ winner: 0, wins: [2, 0] });
   await press(p, 'Enter'); await waitScene(p, 'Battle');
-  expect(await battle(p, '[s.wins, s.f.map(f => [f.hp, f.meter, f.maxCombo]), b.fxCount, s.cfg.p1, s.cfg.p2]')).toEqual([[0, 0], [[1000, 0, 0], [1000, 0, 0]], 0, 'rex', 'rin']);
+  expect(await battle(p, '[s.wins, s.f.map(f => [f.hp, f.meter, f.maxCombo]), b.fxCount, s.cfg.p1]')).toEqual([[0, 0], [[1000, 0, 0], [expect.any(Number), 0, 0]], 0, 'rex']);
+  expect(await p.evaluate(() => [__bw.session.ladder.stage, __bw.session.setup.p2 === __bw.session.ladder.order[1]])).toEqual([1, true]);
 });
 
 // 每人都要能選、能打；VS 立繪、HUD 名稱頭像與圖集須對應實際選擇
@@ -220,7 +221,7 @@ test('iPhone 橫拿：網址列佔住畫面時提示上滑並暫停，收起後�
 test('主選單：滑鼠點選、手把操作、視窗縮放與全螢幕', async ({ page: p }) => {
   const on = (): Promise<string | null> => p.locator('.title .item.on').textContent();
   const ratio = async (): Promise<void> => { const v = p.viewportSize()!, r = (await p.locator('#frame').boundingBox())!; expect(r.width / r.height).toBeCloseTo(16 / 9, 1); expect(Math.min(Math.abs(r.width - v.width), Math.abs(r.height - v.height))).toBeLessThan(2); };
-  await expect(p.locator('.title .item')).toHaveText(['VS CPU', 'VERSUS', 'TRAINING', 'OPTIONS']); await expect(p.locator('.title .desc')).toHaveText('單人挑戰電腦對手，先贏兩局獲勝');
+  await expect(p.locator('.title .item')).toHaveText(['VS CPU', 'VERSUS', 'TRAINING', 'OPTIONS']); await expect(p.locator('.title .desc')).toHaveText('對手隨機登場，連戰十一關；落敗可選擇繼續挑戰');
   for (const [w, h] of [[700, 900], [1600, 700], [1280, 720]]) { await p.setViewportSize({ width: w, height: h }); await expect(ratio).toPass({ timeout: 5000 }); const b = (await p.locator('.title .item').nth(2).boundingBox())!; await p.mouse.move(b.x + b.width / 3, b.y + b.height / 2); await expect.poll(on).toBe('TRAINING'); await p.mouse.move(b.x + 10, b.y - b.height / 2); await expect.poll(on).toBe('VERSUS'); }
   // 選單不得碰到角色：RIN 身體左緣約在原圖 x=662，臉在 x=765
   for (const b of await p.locator('.title .item span').all()) { const r = (await b.boundingBox())!, f = (await p.locator('#frame').boundingBox())!; expect((r.x + r.width - f.x) / f.width).toBeLessThan(640 / 1672); }

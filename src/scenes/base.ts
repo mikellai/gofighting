@@ -50,6 +50,7 @@ export abstract class BaseScene extends Phaser.Scene {
   protected go(key: string, data?: object): void {
     if (this.leaving) return;
     this.leaving = true; input.flush();
-    this.scene.start(key, data);
+    // 不給資料時 Phaser 會沿用該場景上次的資料，因此固定傳入
+    this.scene.start(key, data ?? {});
   }
 }

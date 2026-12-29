@@ -7,7 +7,7 @@ import type { NavEvent } from '../input/manager';
 import type { UiText } from '../render/ui';
 
 const ITEMS: { label: string; desc: string; go: Mode | 'options' }[] = [
-  { label: 'VS CPU', desc: '單人挑戰電腦對手，先贏兩局獲勝', go: 'cpu' },
+  { label: 'VS CPU', desc: '對手隨機登場，連戰十一關；落敗可選擇繼續挑戰', go: 'cpu' },
   { label: 'VERSUS', desc: '兩名玩家在同一台裝置對戰', go: 'versus' },
   { label: 'TRAINING', desc: '不限時間，練習指令與連段', go: 'training' },
   { label: 'OPTIONS', desc: '改鍵、難度、畫面與音量', go: 'options' },

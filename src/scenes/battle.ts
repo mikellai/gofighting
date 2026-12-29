@@ -13,7 +13,7 @@ import { Hud } from '../render/hud';
 import { drawDebug } from '../render/debug';
 import { audio } from '../services/audio';
 import { layout, type Zone } from '../services/layout';
-import { session } from '../services/session';
+import { ladder, session } from '../services/session';
 import { settings } from '../services/settings';
 import { input, type NavEvent } from '../input/manager';
 import { releaseTouch } from '../input/touch';
@@ -116,6 +116,7 @@ export class BattleScene extends BaseScene {
     const L = new Portrait(this.ui, 0, 28, 262, 196, true, { layer: 'ui', cls: 'vs-l', z: 6 }).set(a), R = new Portrait(this.ui, 218, 28, 262, 196, false, { layer: 'ui', cls: 'vs-r', z: 6 }).set(b);
     const name = (x: number, id: CharId, right: boolean): UiText => this.ui.text(x, 235, CHARS[id].name, { size: 30, display: true, z: 7, align: right ? 'right' : 'left', color: right ? '#a5fae8' : '#ffc890' });
     this.vs = { L, R, all: [bg, L.box, R.box, name(26, c.p1, false), name(454, c.p2, true), this.ui.text(240, 100, 'VS', { size: 84, display: true, align: 'center', z: 7 }).cls('hero', true)] };
+    const run = ladder(); if (run) this.vs.all.push(this.ui.text(240, 5, `STAGE ${run.stage + 1} / ${run.order.length}`, { size: 17, display: true, align: 'center', z: 7 }));
     this.vsT = VS_TICKS;
     this.zoneVs = this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { this.vsT = Math.min(this.vsT, 1); } });
   }
