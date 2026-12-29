@@ -8,6 +8,7 @@ import { attackFrame, frameAt, isLow, poseOf } from '../../src/render/anim';
 import { moves as AREA } from '../../src/core/supers.mjs';
 import { mergeSpecials } from '../../src/services/specials';
 import { CHARS, CHAR_IDS } from '../../src/data/moves';
+import { isTide } from '../../src/data/tide';
 import { Btn } from '../../src/core/types';
 import { createMatch } from '../../src/core/sim';
 import type { FighterManifest, SpecialsManifest } from '../../src/services/assets';
@@ -60,6 +61,8 @@ describe('裝置', () => {
 });
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
+/** 以舊素材格式製作的六人；兵器角色見 tide.test.ts */
+const PAINTED = CHAR_IDS.filter((c) => !isTide(c));
 const merged = (c: string): FighterManifest => mergeSpecials(read(`public/assets/fighters/${c}.json`), read(`public/assets/specials/${c}.json`));
 
 describe('改鍵互換', () => {
@@ -73,7 +76,7 @@ describe('改鍵互換', () => {
 
 describe('必殺技素材與判定時間', () => {
   type Pack = { moves: Record<string, { name: string; command: string | null; phaseTicks: number[] | null }>; fx: { ticks: Record<string, number[]> }; animations: Record<string, { ticks: number }[]> };
-  for (const c of CHAR_IDS) it(`${c} 名稱、指令與三階段步數符合素材包，動畫步數等於出招時間`, () => {
+  for (const c of PAINTED) it(`${c} 名稱、指令與三階段步數符合素材包，動畫步數等於出招時間`, () => {
     const pack = read<Pack>(`provide_data/Breakwater_Specials_PNG/${c}/specials.json`), m = merged(c), sp = read<SpecialsManifest>(`public/assets/specials/${c}.json`);
     for (const k of ['special1', 'special2', 'special3', 'super']) {
       const mv = CHARS[c].moves[`${c}_${k}`], q = pack.moves[k], a = m.anims[mv.id];
@@ -81,7 +84,7 @@ describe('必殺技素材與判定時間', () => {
       // 其餘五人依 Breakwater_Supers：起效步取自 supers.mjs，全長取自 timing.json
       const area = mv.area && AREA[mv.area], last = mv.area && read<Record<string, { frames: { at: number; ticks: number }[] }>>('provide_data/Breakwater_Supers/timing.json')[mv.area].frames.at(-1)!;
       const ticks = mv.projectile === 'nova' ? [16, 3, 25] : area && last ? [area.start, mv.active, last.at + last.ticks - area.start - mv.active] : q.phaseTicks;
-      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { chi: '赤雷氣功波', nova: '赤雷・天轟波', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
+      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { chi: '赤雷氣功波', nova: '赤雷・天轟波', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪', fan: '', quake: '' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
       const sum = (ph: string): number => a.frames.filter((f) => f.phase === ph).reduce((n, f) => n + f.ticks, 0);
       expect(['s', 'a', 'r'].map(sum), mv.id).toEqual(ticks);
       // 多段招式每一段都要換一張圖；RIN 的迴天舞依素材包時間表，後兩段同為旋踢
@@ -114,7 +117,7 @@ describe('素材清單', () => {
     delete m.anims.guardHit; f.state = 'blockstun'; f.crouching = false; expect(poseOf(f, m, 0).anim).toBe('guard');
     expect(['2LK', 'crouch', 'crouchGuardHit', 'hitCrouch'].every(isLow)).toBe(true); expect(['idle', 'crouchIn', '5LP', 'land'].some(isLow)).toBe(false);
   });
-  for (const c of CHAR_IDS) it(`${c} 專屬摔技：六張圖依 frames.json 的錨點與倍率，維持原圖解析度`, () => {
+  for (const c of PAINTED) it(`${c} 專屬摔技：六張圖依 frames.json 的錨點與倍率，維持原圖解析度`, () => {
     type Rec = { width: number; height: number; pivotX: number; pivotY: number; scale: number; nativeFacing: string };
     const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - 1;
     for (let i = 0; i < 6; i++) {
@@ -124,7 +127,7 @@ describe('素材清單', () => {
       expect(1 / m.pageScale![page]).toBeCloseTo((q.scale / 0.33) * (1 / m.pageScale![page - 1]), 3); expect(m.pageScale![page]).toBeGreaterThan(m.pageScale![page - 1]);
     }
   });
-  for (const c of CHAR_IDS) it(`${c} 動畫齊全且每招三階段皆有影格`, () => {
+  for (const c of PAINTED) it(`${c} 動畫齊全且每招三階段皆有影格`, () => {
     const m = merged(c);
     for (const p of Object.values(m.textures).flat()) expect(existsSync(`public/assets/${p.includes('/') ? p : `fighters/${p}`}`), p).toBe(true);
     expect(m.pivots).toHaveLength(m.rects.length); for (const a of Object.values(m.anims)) for (const f of a.frames) expect(m.rects[f.f]).toBeDefined();

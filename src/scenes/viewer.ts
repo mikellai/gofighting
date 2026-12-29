@@ -15,14 +15,15 @@ export class ViewerScene extends BaseScene {
   private v!: FighterView; private c: CharId = 'rex'; private pal: Pal = 'p1'; private ai = 0; private fi = 0; private t = 0; private play = true; private face: 1 | -1 = 1; private boxes = true;
   private g!: Phaser.GameObjects.Graphics; private info!: UiText;
   constructor() { super('Viewer'); }
-  private readonly need = CHAR_IDS.flatMap((c) => (['p1', 'p2'] as const).map((p) => [c, p] as const));
+  /** 一次只載入一位角色的圖集，換角時重新進入場景 */
+  private get need() { return (['p1', 'p2'] as const).map((p) => [this.c, p] as const); }
   preload(): void { queueFighters(this, this.need); }
   protected build(): void {
     finalizeFighters(this, this.need); setBackdrop('off');
     this.add.rectangle(0, 0, 480, 270, 0x4a4668).setOrigin(0); this.add.rectangle(0, 228, 480, 42, 0x2c2846).setOrigin(0);
-    this.rebuild(); this.g = this.add.graphics(); this.info = this.ui.text(8, 6, '', { size: 9 });
+    this.v = undefined!; this.rebuild(); this.g = this.add.graphics(); this.info = this.ui.text(8, 6, '', { size: 9 });
     const btn = (x: number, t: string, f: () => void): void => { this.ui.text(x, 248, t, { size: 9, bg: '#101628' }); this.zone({ x, y: 244, w: 56, h: 24, tap: f }); };
-    btn(8, '角色', () => { this.c = CHAR_IDS[(CHAR_IDS.indexOf(this.c) + 1) % CHAR_IDS.length]; this.ai = this.fi = this.t = 0; this.rebuild(); }); btn(66, '方向', () => { this.face = this.face === 1 ? -1 : 1; }); btn(124, '配色', () => { this.pal = this.pal === 'p1' ? 'p2' : 'p1'; this.rebuild(); });
+    btn(8, '角色', () => { this.c = CHAR_IDS[(CHAR_IDS.indexOf(this.c) + 1) % CHAR_IDS.length]; this.ai = this.fi = this.t = 0; this.go('Viewer'); }); btn(66, '方向', () => { this.face = this.face === 1 ? -1 : 1; }); btn(124, '配色', () => { this.pal = this.pal === 'p1' ? 'p2' : 'p1'; this.rebuild(); });
     btn(182, '◀ 動作', () => this.anim(-1)); btn(240, '動作 ▶', () => this.anim(1)); btn(298, '◀ 逐格', () => this.stepF(-1)); btn(356, '逐格 ▶', () => this.stepF(1)); btn(414, '播放／框', () => { this.play = !this.play; if (this.play) this.boxes = !this.boxes; });
   }
   private rebuild(): void { this.v?.sprite.destroy(); this.v?.shadow.destroy(); this.v = new FighterView(this, this.c, this.pal); this.g?.setDepth(5); }

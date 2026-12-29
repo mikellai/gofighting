@@ -1,12 +1,14 @@
-import { CHARS, CANCELS, moveOf, totalTicks } from '../data/moves';
+import { cancelsOf, CHARS, moveOf, totalTicks } from '../data/moves';
 import { rules as THROW, throws } from '../core/grapple.mjs';
 import type { AttackButton, CharId, MoveDef } from '../core/types';
 
 const ARROW: Record<number, string> = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→' };
 export interface MoveRow { name: string; input: string; cmd: string; ticks: string; damage: string; note: string }
 const damage = (m: MoveDef): string => {
+  if (m.hold) return `${Math.round(m.hits[0].damage * m.hold.min)}～${Math.round(m.hits[0].damage * m.hold.full)}`;
+  if (m.parry || m.reflect) return '—';
   if (m.hits.length < 2) return String(m.hits[0]?.damage ?? 0);
-  return m.hits.every((h) => h.damage === m.hits[0].damage) ? `${m.hits[0].damage}×${m.hits.length}` : m.hits.map((h) => h.damage).join('+');
+  return m.hits.every((h) => h.damage === m.hits[0].damage) ? `${m.hits[0].damage}×${m.hits.length}` : m.hits.map((h) => h.damage).join('+').replace(/\b(\d+)\+\1\b/g, '$1×2');
 };
 
 /** 必殺與超必殺；由招式資料直接產生，與戰鬥判定保持一致。 */
@@ -27,4 +29,7 @@ export function normalRows(id: CharId): { button: AttackButton; cells: string[] 
     button, cells: ([n.stand, n.crouch, n.air]).map((x) => { const m = moveOf(id, x[button]); return `${damage(m)}　${totalTicks(m)} 步${m.note ? `　${m.note}` : ''}`; }),
   }));
 }
-export const comboHint = (): string => `連段：站姿 LP → ${CANCELS['5LP'].normals.map((x) => x.slice(1)).join('、')} → 必殺或超必殺（命中後才能接）`;
+export const comboHint = (id: CharId): string => {
+  const c = cancelsOf(id), next = c['5LP'].normals.map((x) => x.slice(1)).join('、');
+  return c['5LP'].specials ? `連段：站姿 LP → ${next}；站姿 LP、LK、HP → 必殺或超必殺（命中後才能接）` : `連段：站姿 LP → ${next} → 必殺或超必殺（命中後才能接）`;
+};

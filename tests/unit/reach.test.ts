@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { hurtBoxes } from '../../src/core/boxes';
-import { CHARS, CHAR_IDS, moveOf } from '../../src/data/moves';
+import { CHARS, CHAR_IDS, maxHp, moveOf } from '../../src/data/moves';
 import type { CharId } from '../../src/core/types';
 import { Sim } from './helpers';
 
 const charOf = (id: string): CharId => id.split('_')[0] as CharId;
 const buffer = (t: Sim, id: string): void => { t.a.buffer = { special: id, button: moveOf(t.a.char, id).command.slice(-2) as 'LP', ttl: 5, crouch: false }; };
-const ANTI_AIR = ['rex_special2', 'kenji_special2', 'rin_special3', 'luna_special3', 'diego_special2'];
-const SPECIALS = CHAR_IDS.flatMap((c) => CHARS[c].specials.map((s) => s.move));
+const ANTI_AIR = ['rex_special2', 'kenji_special2', 'rin_special3', 'luna_special3', 'diego_special2', 'nagi_special3', 'akane_special3', 'ganzo_special3', 'sumire_special3', 'hayate_special3', 'nera_special3'];
+const SPECIALS = CHAR_IDS.flatMap((c) => CHARS[c].specials.map((s) => s.move)).filter((id) => { const m = moveOf(charOf(id), id); return !m.parry && !m.reflect; });
 
 describe('必殺的攻擊距離', () => {
   it.each(SPECIALS)('%s 比重腳更遠，重拳在最遠處命中後也接得到', (id) => {
@@ -23,8 +23,8 @@ describe('必殺的攻擊距離', () => {
 });
 
 describe('對空技的出招無敵', () => {
-  it('只有五招對空技有無敵，且收招時沒有', () => {
-    expect(CHAR_IDS.flatMap((c) => Object.values(CHARS[c].moves).filter((m) => m.invuln).map((m) => m.id)).sort()).toEqual([...ANTI_AIR].sort());
+  it('只有對空技與 NERA 的反斬有無敵，且收招時沒有', () => {
+    expect(CHAR_IDS.flatMap((c) => Object.values(CHARS[c].moves).filter((m) => m.invuln && m.id !== 'nera_riposte').map((m) => m.id)).sort()).toEqual([...ANTI_AIR].sort());
     for (const id of ANTI_AIR) { const m = moveOf(charOf(id), id); expect(m.invuln).toBe(m.startup + 2); expect(m.invuln).toBeLessThan(m.startup + m.active); }
   });
   it.each(ANTI_AIR)('%s 無敵期間沒有受擊框，結束後恢復', (id) => {
@@ -35,6 +35,6 @@ describe('對空技的出招無敵', () => {
     const t = new Sim(charOf(id), 'rin').gap(60); t.b.state = 'air'; t.b.y = -50; t.b.vy = 1; t.b.vx = -1;
     t.b.buffer = { button: 'HK', ttl: 5, crouch: false }; t.run(6);
     buffer(t, id); t.run(40);
-    expect(t.a.hp).toBe(1000); expect(t.hits().map((h) => h.move)).toEqual([id]);
+    expect(t.a.hp).toBe(maxHp(t.a.char)); expect(t.hits().map((h) => h.move)).toEqual([id]);
   });
 });

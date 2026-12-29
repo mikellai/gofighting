@@ -1,17 +1,18 @@
-import type { InputMask, MatchState } from '../core/types';
+import type { AttackButton, InputMask, MatchState } from '../core/types';
 import { shotSkill } from '../core/projectiles';
-import { moveOf } from '../data/moves';
+import { CHARS, moveOf } from '../data/moves';
 import { toMask } from './cpu';
 
-export type DummyMode = 'stand' | 'guard' | 'crouchGuard' | 'afterHit' | 'jump' | 'tech' | 'throw';
+export type DummyMode = 'stand' | 'guard' | 'crouchGuard' | 'afterHit' | 'jump' | 'tech' | 'throw' | 'strike' | 'shoot';
 
 /** 訓練假人：同樣只輸出虛擬按鍵。 */
 export class TrainingDummy {
   private armed = 0;
   /** 距離下次主動出摔的步數 */
   private rest = 60;
+  private keys: { dir: number; btn?: AttackButton }[] = [];
   constructor(public mode: DummyMode) {}
-  reset(): void { this.armed = 0; this.rest = 60; }
+  reset(): void { this.armed = 0; this.rest = 60; this.keys = []; }
   next(s: MatchState, who: 0 | 1): InputMask {
     const me = s.f[who], foe = s.f[1 - who];
     if (me.state === 'hitstun' || me.state === 'airhit' || me.state === 'down') this.armed = 90;
@@ -26,6 +27,25 @@ export class TrainingDummy {
       if (Math.abs(me.x - foe.x) > 64) return toMask({ dir: 6 }, me.facing);
       this.rest = 90;
       return toMask({ dir: 5, grab: true }, me.facing);
+    }
+    if (this.mode === 'strike' || this.mode === 'shoot') {
+      const k = this.keys.shift(), ready = ['idle', 'walkF', 'walkB', 'crouch'].includes(me.state);
+      if (k) return toMask(k, me.facing);
+      if (this.rest > 0) { if (ready) this.rest--; return 0; }
+      if (!ready) return 0;
+      // 沒有飛行物的角色改出重擊
+      const shot = this.mode === 'shoot' ? CHARS[me.char].specials.find((c) => moveOf(me.char, c.move).projectile) : undefined;
+      if (shot) {
+        const d = Math.abs(me.x - foe.x);
+        if (d < 150 && me.x > 60 && me.x < 708) return toMask({ dir: 4 }, me.facing);
+        this.keys = shot.motion.map((dir, i, a) => ({ dir, btn: i === a.length - 1 ? shot.button : undefined }));
+      } else {
+        const b = moveOf(me.char, '5HP').box!;
+        if (Math.abs(me.x - foe.x) > b[0] + b[2] + 6) return toMask({ dir: 6 }, me.facing);
+        this.keys = [{ dir: 5, btn: 'HP' }];
+      }
+      this.rest = 70;
+      return 0;
     }
     if (this.mode === 'jump') {
       if (foe.state === 'grab' && me.y === 0 && Math.abs(me.x - foe.x) < 110) return toMask({ dir: 8 }, me.facing);

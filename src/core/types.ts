@@ -17,10 +17,10 @@ export const ATTACK_BUTTONS: readonly AttackButton[] = ['LP', 'HP', 'LK', 'HK'];
 export type Rect = readonly [number, number, number, number];
 export interface WorldRect { x: number; y: number; w: number; h: number }
 
-/** chi、nova 為 KENJI；thunder 為 REX 的蒼雷穿波，tide 為 RIN 的碧潮輪 */
-export type ProjectileKind = 'chi' | 'nova' | 'thunder' | 'tide';
-/** 場上的飛行物；move 為發射它的招式 */
-export interface Projectile extends Shot { kind: ProjectileKind; move: string }
+/** chi、nova 為 KENJI；thunder 為 REX 的蒼雷穿波，tide 為 RIN 的碧潮輪；fan 為 SUMIRE 的飛扇，quake 為 GANZO 的地面震波 */
+export type ProjectileKind = 'chi' | 'nova' | 'thunder' | 'tide' | 'fan' | 'quake';
+/** 場上的飛行物；move 為發射它的招式。被反射後 owner 換成反射者，且不能再被反射 */
+export interface Projectile extends Shot { kind: ProjectileKind; move: string; reflected?: boolean }
 
 /** 範圍型超必殺的一次施放。t 與出招步數同步，停頓時不前進 */
 export interface Cast extends SuperCast {
@@ -29,7 +29,9 @@ export interface Cast extends SuperCast {
   base: number;
 }
 
-export type CharId = 'rex' | 'kenji' | 'rin' | 'victor' | 'luna' | 'diego';
+/** 以兵器作戰的六位角色；動畫與特效格式見 services/tide.ts */
+export type TideId = 'nagi' | 'akane' | 'ganzo' | 'sumire' | 'hayate' | 'nera';
+export type CharId = 'rex' | 'kenji' | 'rin' | 'victor' | 'luna' | 'diego' | TideId;
 export type GuardClass = 'mid' | 'overhead' | 'low';
 export type MoveKind = 'normal' | 'special' | 'super';
 export type Stance = 'stand' | 'crouch' | 'air';
@@ -42,6 +44,8 @@ export interface HitSegment {
   box?: Rect;
   /** 拳腳前端的位置；接觸點取對手身上最靠近它的一點。省略時取交疊中心 */
   tip?: readonly [number, number];
+  /** 這一段的打擊停頓；省略時用招式的 hitstop */
+  stop?: number;
 }
 
 export interface MoveDef {
@@ -71,6 +75,18 @@ export interface MoveDef {
   lift?: { from: number; to: number; height: number };
   /** 出招無敵：第 1～invuln 步沒有受擊框，拳腳、飛行物與範圍招都打不到 */
   invuln?: number;
+  /** 蓄力：起手第 at 步時若仍按住按鍵就停住，最多 max 步。傷害由 min 倍線性增加到 full 倍；crush 為蓄滿時破防 */
+  hold?: { at: number; max: number; min: number; full: number; crush?: boolean };
+  /** 刀尖判定：雙方距離小於 from 時傷害乘上 weak */
+  sweet?: { from: number; weak: number };
+  /** 反擊加成：打中出招中的對手時的傷害倍率，並造成擊倒 */
+  counter?: number;
+  /** 命中站在地面的對手時，拉到面前這個距離；被防禦時無效 */
+  pull?: number;
+  /** 有效期內擋下一次正面的中段或上段攻擊，成功後改出 riposte */
+  parry?: { riposte: string };
+  /** 有效期內把前方這個距離內的一顆普通飛行物打回去 */
+  reflect?: number;
   note: string;
 }
 
@@ -79,6 +95,8 @@ export interface SpecialCommand {
   motion: readonly number[];
   button: AttackButton;
 }
+
+export interface CancelRule { normals: readonly string[]; specials: boolean }
 
 export interface CharDef {
   id: CharId;
@@ -89,6 +107,10 @@ export interface CharDef {
   specials: SpecialCommand[];
   supers: SpecialCommand[];
   moves: Record<string, MoveDef>;
+  /** 生命上限；省略為 1000 */
+  hp?: number;
+  /** 取消規則；省略時用共用的 CANCELS */
+  cancels?: Record<string, CancelRule>;
 }
 
 export type FighterStateName =
@@ -130,6 +152,10 @@ export interface FighterState {
   attackId: number;
   /** 本次出招是否已發射飛行物 */
   emitted: boolean;
+  /** 本次出招已蓄力的步數 */
+  charge: number;
+  /** 本次超必殺首次命中前，對手已承受的連擊數；-1 為尚未命中 */
+  chainBase: number;
   /** 已命中（或被擋）的段，位元遮罩 */
   segHit: number;
   cancelTicks: number;
@@ -188,8 +214,16 @@ export interface MatchState {
 export interface ShotTag { kind: ProjectileKind; dir: 1 | -1 }
 export interface AreaTag { char: SuperId; index: number; dir: 1 | -1 }
 export type SimEvent =
-  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; combo: number; ko: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
+  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; combo: number; ko: boolean; /** 打中出招中的對手，傷害加成 */ counter?: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
   | { type: 'block'; attacker: 0 | 1; x: number; y: number; heavy: boolean; chip: number; move: string; shot?: ShotTag; area?: AreaTag }
+  /** 蓄滿的重擊打穿防禦：不扣血，守方長時間硬直 */
+  | { type: 'crush'; attacker: 0 | 1; x: number; y: number }
+  /** who 為招架成功的一方 */
+  | { type: 'parry'; who: 0 | 1; x: number; y: number }
+  /** who 為反射飛行物的一方 */
+  | { type: 'reflect'; who: 0 | 1; x: number; y: number; kind: ProjectileKind }
+  /** 蓄力達到上限 */
+  | { type: 'charged'; who: 0 | 1 }
   /** 範圍型超必殺的每一段打出 */
   | { type: 'beat'; who: 0 | 1; char: SuperId; index: number; x: number; dir: 1 | -1 }
   | { type: 'launch'; who: 0 | 1; kind: ProjectileKind; x: number; y: number; dir: 1 | -1 }

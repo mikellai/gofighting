@@ -1,0 +1,1174 @@
+{
+  "id": "sumire",
+  "name": "菫",
+  "hp": 920,
+  "color": "#d49cff",
+  "weapon": "雙鐵扇",
+  "ticksPerSecond": 60,
+  "nativeFacing": "right",
+  "pages": [
+    {
+      "texture": "sumire-atlas0",
+      "file": "atlas0.webp",
+      "hash": "atlas0.json"
+    },
+    {
+      "texture": "sumire-atlas1",
+      "file": "atlas1.webp",
+      "hash": "atlas1.json"
+    }
+  ],
+  "frames": {
+    "idle": {
+      "file": "png/idle.png",
+      "w": 261,
+      "h": 417,
+      "x": 4,
+      "y": 4,
+      "page": 0,
+      "pivotX": 128,
+      "pivotY": 414,
+      "scale": 0.3411
+    },
+    "stride": {
+      "file": "png/stride.png",
+      "w": 294,
+      "h": 415,
+      "x": 271,
+      "y": 4,
+      "page": 0,
+      "pivotX": 154,
+      "pivotY": 412,
+      "scale": 0.3411
+    },
+    "pass": {
+      "file": "png/pass.png",
+      "w": 245,
+      "h": 418,
+      "x": 571,
+      "y": 4,
+      "page": 0,
+      "pivotX": 101,
+      "pivotY": 415,
+      "scale": 0.3411
+    },
+    "crouch": {
+      "file": "png/crouch.png",
+      "w": 321,
+      "h": 351,
+      "x": 822,
+      "y": 4,
+      "page": 0,
+      "pivotX": 113,
+      "pivotY": 348,
+      "scale": 0.3411
+    },
+    "apex": {
+      "file": "png/apex.png",
+      "w": 317,
+      "h": 320,
+      "x": 1149,
+      "y": 4,
+      "page": 0,
+      "pivotX": 159,
+      "pivotY": 317,
+      "scale": 0.3411
+    },
+    "land": {
+      "file": "png/land.png",
+      "w": 317,
+      "h": 342,
+      "x": 1472,
+      "y": 4,
+      "page": 0,
+      "pivotX": 113,
+      "pivotY": 339,
+      "scale": 0.3411
+    },
+    "guard": {
+      "file": "png/guard.png",
+      "w": 242,
+      "h": 407,
+      "x": 1795,
+      "y": 4,
+      "page": 0,
+      "pivotX": 121,
+      "pivotY": 404,
+      "scale": 0.3411
+    },
+    "hurt": {
+      "file": "png/hurt.png",
+      "w": 309,
+      "h": 412,
+      "x": 4,
+      "y": 428,
+      "page": 0,
+      "pivotX": 161,
+      "pivotY": 409,
+      "scale": 0.3411
+    },
+    "down": {
+      "file": "png/down.png",
+      "w": 411,
+      "h": 118,
+      "x": 319,
+      "y": 428,
+      "page": 0,
+      "pivotX": 206,
+      "pivotY": 115,
+      "scale": 0.3411
+    },
+    "windup": {
+      "file": "png/windup.png",
+      "w": 223,
+      "h": 391,
+      "x": 736,
+      "y": 428,
+      "page": 0,
+      "pivotX": 113,
+      "pivotY": 388,
+      "scale": 0.3411
+    },
+    "quick": {
+      "file": "png/quick.png",
+      "w": 377,
+      "h": 336,
+      "x": 965,
+      "y": 428,
+      "page": 0,
+      "pivotX": 128,
+      "pivotY": 333,
+      "scale": 0.35475
+    },
+    "retract": {
+      "file": "png/retract.png",
+      "w": 277,
+      "h": 354,
+      "x": 1348,
+      "y": 428,
+      "page": 0,
+      "pivotX": 156,
+      "pivotY": 351,
+      "scale": 0.3411
+    },
+    "raise": {
+      "file": "png/raise.png",
+      "w": 265,
+      "h": 396,
+      "x": 1631,
+      "y": 428,
+      "page": 0,
+      "pivotX": 151,
+      "pivotY": 393,
+      "scale": 0.3411
+    },
+    "smash": {
+      "file": "png/smash.png",
+      "w": 357,
+      "h": 324,
+      "x": 4,
+      "y": 846,
+      "page": 0,
+      "pivotX": 161,
+      "pivotY": 321,
+      "scale": 0.3411
+    },
+    "follow": {
+      "file": "png/follow.png",
+      "w": 392,
+      "h": 277,
+      "x": 367,
+      "y": 846,
+      "page": 0,
+      "pivotX": 146,
+      "pivotY": 274,
+      "scale": 0.3411
+    },
+    "reach": {
+      "file": "png/reach.png",
+      "w": 341,
+      "h": 372,
+      "x": 765,
+      "y": 846,
+      "page": 0,
+      "pivotX": 119,
+      "pivotY": 369,
+      "scale": 0.34793
+    },
+    "lift": {
+      "file": "png/lift.png",
+      "w": 331,
+      "h": 408,
+      "x": 1112,
+      "y": 846,
+      "page": 0,
+      "pivotX": 178,
+      "pivotY": 405,
+      "scale": 0.3411
+    },
+    "cast": {
+      "file": "png/cast.png",
+      "w": 374,
+      "h": 269,
+      "x": 1449,
+      "y": 846,
+      "page": 0,
+      "pivotX": 157,
+      "pivotY": 266,
+      "scale": 0.34793
+    },
+    "prep1": {
+      "file": "png/prep1.png",
+      "w": 270,
+      "h": 383,
+      "x": 4,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 142,
+      "pivotY": 380,
+      "scale": 0.3411
+    },
+    "act1": {
+      "file": "png/act1.png",
+      "w": 285,
+      "h": 352,
+      "x": 280,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 145,
+      "pivotY": 349,
+      "scale": 0.3411
+    },
+    "prep2": {
+      "file": "png/prep2.png",
+      "w": 265,
+      "h": 354,
+      "x": 571,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 138,
+      "pivotY": 351,
+      "scale": 0.3411
+    },
+    "act2": {
+      "file": "png/act2.png",
+      "w": 318,
+      "h": 358,
+      "x": 842,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 159,
+      "pivotY": 355,
+      "scale": 0.3411
+    },
+    "prep3": {
+      "file": "png/prep3.png",
+      "w": 310,
+      "h": 403,
+      "x": 1166,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 103,
+      "pivotY": 400,
+      "scale": 0.3411
+    },
+    "act3": {
+      "file": "png/act3.png",
+      "w": 388,
+      "h": 309,
+      "x": 1482,
+      "y": 1260,
+      "page": 0,
+      "pivotX": 175,
+      "pivotY": 306,
+      "scale": 0.3411
+    },
+    "focus": {
+      "file": "png/focus.png",
+      "w": 384,
+      "h": 361,
+      "x": 4,
+      "y": 1669,
+      "page": 0,
+      "pivotX": 187,
+      "pivotY": 358,
+      "scale": 0.3411
+    },
+    "climax": {
+      "file": "png/climax.png",
+      "w": 346,
+      "h": 436,
+      "x": 4,
+      "y": 4,
+      "page": 1,
+      "pivotX": 176,
+      "pivotY": 433,
+      "scale": 0.3411
+    },
+    "finish": {
+      "file": "png/finish.png",
+      "w": 261,
+      "h": 388,
+      "x": 356,
+      "y": 4,
+      "page": 1,
+      "pivotX": 121,
+      "pivotY": 385,
+      "scale": 0.3411
+    },
+    "breathe": {
+      "file": "png/breathe.png",
+      "w": 235,
+      "h": 387,
+      "x": 623,
+      "y": 4,
+      "page": 1,
+      "pivotX": 112,
+      "pivotY": 384,
+      "scale": 0.36157
+    },
+    "step": {
+      "file": "png/step.png",
+      "w": 242,
+      "h": 379,
+      "x": 864,
+      "y": 4,
+      "page": 1,
+      "pivotX": 128,
+      "pivotY": 376,
+      "scale": 0.36157
+    },
+    "dash": {
+      "file": "png/dash.png",
+      "w": 315,
+      "h": 346,
+      "x": 1112,
+      "y": 4,
+      "page": 1,
+      "pivotX": 23,
+      "pivotY": 343,
+      "scale": 0.3411
+    },
+    "ascend": {
+      "file": "png/ascend.png",
+      "w": 285,
+      "h": 390,
+      "x": 1433,
+      "y": 4,
+      "page": 1,
+      "pivotX": 143,
+      "pivotY": 387,
+      "scale": 0.3411
+    },
+    "descend": {
+      "file": "png/descend.png",
+      "w": 278,
+      "h": 368,
+      "x": 1724,
+      "y": 4,
+      "page": 1,
+      "pivotX": 139,
+      "pivotY": 365,
+      "scale": 0.3411
+    },
+    "tumble": {
+      "file": "png/tumble.png",
+      "w": 368,
+      "h": 278,
+      "x": 4,
+      "y": 446,
+      "page": 1,
+      "pivotX": 184,
+      "pivotY": 275,
+      "scale": 0.3411
+    },
+    "kneel": {
+      "file": "png/kneel.png",
+      "w": 267,
+      "h": 282,
+      "x": 378,
+      "y": 446,
+      "page": 1,
+      "pivotX": 125,
+      "pivotY": 279,
+      "scale": 0.3411
+    },
+    "twist": {
+      "file": "png/twist.png",
+      "w": 324,
+      "h": 362,
+      "x": 651,
+      "y": 446,
+      "page": 1,
+      "pivotX": 178,
+      "pivotY": 359,
+      "scale": 0.3411
+    },
+    "victory": {
+      "file": "png/victory.png",
+      "w": 262,
+      "h": 396,
+      "x": 981,
+      "y": 446,
+      "page": 1,
+      "pivotX": 153,
+      "pivotY": 393,
+      "scale": 0.3411
+    }
+  },
+  "clips": {
+    "idle": {
+      "name": "待機",
+      "loop": true,
+      "duration": 42,
+      "frames": [
+        {
+          "key": "idle",
+          "at": 0,
+          "ticks": 23
+        },
+        {
+          "key": "breathe",
+          "at": 23,
+          "ticks": 19
+        }
+      ],
+      "events": []
+    },
+    "walk": {
+      "name": "前進",
+      "loop": true,
+      "duration": 22,
+      "frames": [
+        {
+          "key": "idle",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "stride",
+          "at": 5,
+          "ticks": 6
+        },
+        {
+          "key": "pass",
+          "at": 11,
+          "ticks": 5
+        },
+        {
+          "key": "step",
+          "at": 16,
+          "ticks": 6
+        }
+      ],
+      "events": []
+    },
+    "back": {
+      "name": "後退",
+      "loop": true,
+      "duration": 22,
+      "frames": [
+        {
+          "key": "step",
+          "at": 0,
+          "ticks": 6
+        },
+        {
+          "key": "pass",
+          "at": 6,
+          "ticks": 5
+        },
+        {
+          "key": "stride",
+          "at": 11,
+          "ticks": 6
+        },
+        {
+          "key": "idle",
+          "at": 17,
+          "ticks": 5
+        }
+      ],
+      "events": []
+    },
+    "dash": {
+      "name": "疾步",
+      "loop": false,
+      "duration": 20,
+      "frames": [
+        {
+          "key": "crouch",
+          "at": 0,
+          "ticks": 3
+        },
+        {
+          "key": "dash",
+          "at": 3,
+          "ticks": 6
+        },
+        {
+          "key": "stride",
+          "at": 9,
+          "ticks": 4
+        },
+        {
+          "key": "pass",
+          "at": 13,
+          "ticks": 3
+        },
+        {
+          "key": "idle",
+          "at": 16,
+          "ticks": 4
+        }
+      ],
+      "events": []
+    },
+    "jump": {
+      "name": "跳躍",
+      "loop": false,
+      "duration": 47,
+      "frames": [
+        {
+          "key": "crouch",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "ascend",
+          "at": 5,
+          "ticks": 10
+        },
+        {
+          "key": "apex",
+          "at": 15,
+          "ticks": 12
+        },
+        {
+          "key": "descend",
+          "at": 27,
+          "ticks": 10
+        },
+        {
+          "key": "land",
+          "at": 37,
+          "ticks": 6
+        },
+        {
+          "key": "idle",
+          "at": 43,
+          "ticks": 4
+        }
+      ],
+      "events": [],
+      "air": [
+        5,
+        37,
+        96
+      ]
+    },
+    "crouch": {
+      "name": "蹲下",
+      "loop": false,
+      "duration": 20,
+      "frames": [
+        {
+          "key": "idle",
+          "at": 0,
+          "ticks": 2
+        },
+        {
+          "key": "crouch",
+          "at": 2,
+          "ticks": 18
+        }
+      ],
+      "events": []
+    },
+    "block": {
+      "name": "防禦",
+      "loop": false,
+      "duration": 23,
+      "frames": [
+        {
+          "key": "idle",
+          "at": 0,
+          "ticks": 2
+        },
+        {
+          "key": "guard",
+          "at": 2,
+          "ticks": 21
+        }
+      ],
+      "events": [
+        {
+          "at": 4,
+          "kind": "guard",
+          "ticks": 10
+        }
+      ]
+    },
+    "hit": {
+      "name": "受擊",
+      "loop": false,
+      "duration": 18,
+      "frames": [
+        {
+          "key": "hurt",
+          "at": 0,
+          "ticks": 8
+        },
+        {
+          "key": "land",
+          "at": 8,
+          "ticks": 5
+        },
+        {
+          "key": "idle",
+          "at": 13,
+          "ticks": 5
+        }
+      ],
+      "events": [
+        {
+          "at": 0,
+          "kind": "hit",
+          "ticks": 8
+        }
+      ]
+    },
+    "knockdown": {
+      "name": "擊倒",
+      "loop": false,
+      "duration": 44,
+      "frames": [
+        {
+          "key": "hurt",
+          "at": 0,
+          "ticks": 4
+        },
+        {
+          "key": "tumble",
+          "at": 4,
+          "ticks": 12
+        },
+        {
+          "key": "down",
+          "at": 16,
+          "ticks": 28
+        }
+      ],
+      "events": [
+        {
+          "at": 16,
+          "kind": "dust",
+          "ticks": 12
+        }
+      ],
+      "air": [
+        4,
+        16,
+        31
+      ]
+    },
+    "getup": {
+      "name": "起身",
+      "loop": false,
+      "duration": 23,
+      "frames": [
+        {
+          "key": "down",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "kneel",
+          "at": 5,
+          "ticks": 8
+        },
+        {
+          "key": "crouch",
+          "at": 13,
+          "ticks": 5
+        },
+        {
+          "key": "idle",
+          "at": 18,
+          "ticks": 5
+        }
+      ],
+      "events": []
+    },
+    "victory": {
+      "name": "勝利",
+      "loop": false,
+      "duration": 61,
+      "frames": [
+        {
+          "key": "idle",
+          "at": 0,
+          "ticks": 6
+        },
+        {
+          "key": "breathe",
+          "at": 6,
+          "ticks": 7
+        },
+        {
+          "key": "victory",
+          "at": 13,
+          "ticks": 48
+        }
+      ],
+      "events": []
+    },
+    "light": {
+      "name": "輕斬",
+      "loop": false,
+      "duration": 19,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "quick",
+          "at": 5,
+          "ticks": 3
+        },
+        {
+          "key": "retract",
+          "at": 8,
+          "ticks": 8
+        },
+        {
+          "key": "idle",
+          "at": 16,
+          "ticks": 3
+        }
+      ],
+      "events": [
+        {
+          "at": 5,
+          "ticks": 3,
+          "kind": "strike",
+          "damage": 48,
+          "reach": 70,
+          "level": "mid",
+          "hitId": "light-0"
+        }
+      ],
+      "command": "LP"
+    },
+    "heavy": {
+      "name": "重斬",
+      "loop": false,
+      "duration": 36,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 4
+        },
+        {
+          "key": "raise",
+          "at": 4,
+          "ticks": 7
+        },
+        {
+          "key": "smash",
+          "at": 11,
+          "ticks": 5
+        },
+        {
+          "key": "follow",
+          "at": 16,
+          "ticks": 12
+        },
+        {
+          "key": "retract",
+          "at": 28,
+          "ticks": 8
+        }
+      ],
+      "events": [
+        {
+          "at": 11,
+          "ticks": 4,
+          "kind": "strike",
+          "damage": 118,
+          "reach": 88,
+          "level": "mid",
+          "hitId": "heavy-0"
+        }
+      ],
+      "command": "HP"
+    },
+    "special1": {
+      "name": "藤風",
+      "loop": false,
+      "duration": 30,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 3
+        },
+        {
+          "key": "prep1",
+          "at": 3,
+          "ticks": 5
+        },
+        {
+          "key": "act1",
+          "at": 8,
+          "ticks": 5
+        },
+        {
+          "key": "retract",
+          "at": 13,
+          "ticks": 10
+        },
+        {
+          "key": "idle",
+          "at": 23,
+          "ticks": 7
+        }
+      ],
+      "events": [
+        {
+          "at": 8,
+          "ticks": 5,
+          "kind": "fan",
+          "damage": 76,
+          "reach": 370,
+          "level": "mid",
+          "hitId": "special1-0"
+        }
+      ],
+      "command": "236+LP",
+      "description": "擲出單程飛扇",
+      "projectile": {
+        "speed": 6,
+        "range": 370,
+        "once": true
+      }
+    },
+    "special2": {
+      "name": "返花",
+      "loop": false,
+      "duration": 36,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 3
+        },
+        {
+          "key": "prep2",
+          "at": 3,
+          "ticks": 8
+        },
+        {
+          "key": "act2",
+          "at": 11,
+          "ticks": 8
+        },
+        {
+          "key": "retract",
+          "at": 19,
+          "ticks": 10
+        },
+        {
+          "key": "idle",
+          "at": 29,
+          "ticks": 7
+        }
+      ],
+      "events": [
+        {
+          "at": 11,
+          "ticks": 8,
+          "kind": "reflect",
+          "damage": 0,
+          "reach": 54,
+          "level": "mid",
+          "hitId": "special2-0"
+        }
+      ],
+      "command": "214+LP",
+      "description": "短暫反射一次普通飛行物"
+    },
+    "special3": {
+      "name": "蝶返",
+      "loop": false,
+      "duration": 27,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 3
+        },
+        {
+          "key": "prep3",
+          "at": 3,
+          "ticks": 2
+        },
+        {
+          "key": "act3",
+          "at": 5,
+          "ticks": 5
+        },
+        {
+          "key": "land",
+          "at": 10,
+          "ticks": 10
+        },
+        {
+          "key": "idle",
+          "at": 20,
+          "ticks": 7
+        }
+      ],
+      "events": [
+        {
+          "at": 5,
+          "ticks": 5,
+          "kind": "antiAir",
+          "damage": 90,
+          "reach": 88,
+          "level": "high",
+          "hitId": "special3-0"
+        }
+      ],
+      "command": "623+HK",
+      "description": "後翻扇舞對空",
+      "air": [
+        4,
+        18,
+        42
+      ]
+    },
+    "super": {
+      "name": "千藤夜宴",
+      "loop": false,
+      "duration": 51,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 4
+        },
+        {
+          "key": "focus",
+          "at": 4,
+          "ticks": 10
+        },
+        {
+          "key": "climax",
+          "at": 14,
+          "ticks": 8
+        },
+        {
+          "key": "act1",
+          "at": 22,
+          "ticks": 5
+        },
+        {
+          "key": "finish",
+          "at": 27,
+          "ticks": 10
+        },
+        {
+          "key": "retract",
+          "at": 37,
+          "ticks": 9
+        },
+        {
+          "key": "idle",
+          "at": 46,
+          "ticks": 5
+        }
+      ],
+      "events": [
+        {
+          "at": 14,
+          "ticks": 3,
+          "kind": "ultimate",
+          "hitId": "super-0",
+          "damage": 54,
+          "reach": 148,
+          "level": "mid"
+        },
+        {
+          "at": 19,
+          "ticks": 3,
+          "kind": "ultimate",
+          "hitId": "super-1",
+          "damage": 54,
+          "reach": 148,
+          "level": "mid"
+        },
+        {
+          "at": 24,
+          "ticks": 3,
+          "kind": "ultimate",
+          "hitId": "super-2",
+          "damage": 72,
+          "reach": 148,
+          "level": "mid"
+        },
+        {
+          "at": 31,
+          "ticks": 3,
+          "kind": "ultimate",
+          "hitId": "super-3",
+          "damage": 128,
+          "reach": 148,
+          "level": "mid"
+        }
+      ],
+      "command": "236236+HP",
+      "description": "雙扇交錯斬擊，紫藤花雨在末段爆開",
+      "air": [
+        12,
+        23,
+        30
+      ]
+    },
+    "throw": {
+      "name": "舞袖返 · 前摔",
+      "loop": false,
+      "duration": 51,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "reach",
+          "at": 5,
+          "ticks": 8
+        },
+        {
+          "key": "lift",
+          "at": 13,
+          "ticks": 8
+        },
+        {
+          "key": "twist",
+          "at": 21,
+          "ticks": 8
+        },
+        {
+          "key": "cast",
+          "at": 29,
+          "ticks": 11
+        },
+        {
+          "key": "cast",
+          "at": 40,
+          "ticks": 5
+        },
+        {
+          "key": "retract",
+          "at": 45,
+          "ticks": 6
+        }
+      ],
+      "events": [
+        {
+          "kind": "grab",
+          "at": 5,
+          "ticks": 8,
+          "reach": 76
+        },
+        {
+          "kind": "slam",
+          "at": 40,
+          "ticks": 1,
+          "damage": 120,
+          "hitId": "slam"
+        }
+      ],
+      "command": "LP+LK",
+      "pair": {
+        "peak": 86,
+        "dist": 140,
+        "grip": 54,
+        "flight": 27,
+        "swap": false,
+        "style": "側步牽腕借力旋摔"
+      }
+    },
+    "backThrow": {
+      "name": "舞袖返 · 背摔",
+      "loop": false,
+      "duration": 51,
+      "frames": [
+        {
+          "key": "windup",
+          "at": 0,
+          "ticks": 5
+        },
+        {
+          "key": "reach",
+          "at": 5,
+          "ticks": 8
+        },
+        {
+          "key": "lift",
+          "at": 13,
+          "ticks": 8
+        },
+        {
+          "key": "twist",
+          "at": 21,
+          "ticks": 8
+        },
+        {
+          "key": "cast",
+          "at": 29,
+          "ticks": 11
+        },
+        {
+          "key": "cast",
+          "at": 40,
+          "ticks": 5
+        },
+        {
+          "key": "retract",
+          "at": 45,
+          "ticks": 6
+        }
+      ],
+      "events": [
+        {
+          "kind": "grab",
+          "at": 5,
+          "ticks": 8,
+          "reach": 76
+        },
+        {
+          "kind": "slam",
+          "at": 40,
+          "ticks": 1,
+          "damage": 120,
+          "hitId": "slam"
+        }
+      ],
+      "command": "4+LP+LK",
+      "pair": {
+        "peak": 86,
+        "dist": 140,
+        "grip": 54,
+        "flight": 27,
+        "swap": true,
+        "style": "側步牽腕借力旋摔"
+      }
+    }
+  }
+}

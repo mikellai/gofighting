@@ -2,6 +2,7 @@ import { superSkill } from '../core/casts';
 import { canFire, shotSkill } from '../core/projectiles';
 import { Btn, type AttackButton, type CharId, type FighterState, type InputMask, type MatchState, type ProjectileKind } from '../core/types';
 import { CHARS, moveOf, totalTicks } from '../data/moves';
+import { isTide } from '../data/tide';
 import { MAX_METER, STAGE_MARGIN, STAGE_W } from '../data/constants';
 import { Rng } from './rng';
 
@@ -28,20 +29,28 @@ interface Plan {
   /** 摔技比例的角色倍率，近身型較高 */
   grab: number;
   /** 中遠距離使用的飛行物；zoneRate 為整體出手率，rushZone 為對手正在逼近時的出手率，follow 為發射後跟在後面前進，gap 為最短間隔 */
+  /** 普通技比一般角色長多少；長兵器會在較遠處出手 */
+  arm?: number;
   zone?: string; zoneRate?: number; rushZone?: number; follow?: boolean; gap?: number;
 }
 export const PLANS: Record<CharId, Plan> = {
   rex: { rush: 'rex_special1', mix: 'rex_special3', antiAir: 'rex_special2', skills: [['rex_special3', 3], ['rex_special1', 1]], near: 0.25, poke: 0.35, space: [115, 180], retreat: 0.25, grab: 1, zone: 'rex_special1', zoneRate: 0.6, rushZone: 0.4, gap: 90 },
   rin: { rush: 'rin_special1', mix: 'rin_special1', antiAir: 'rin_special3', skills: [['rin_special1', 3], ['rin_special2', 1]], near: 0.25, poke: 0.3, space: [110, 170], retreat: 0.25, grab: 0.8, zone: 'rin_special2', zoneRate: 0.5, follow: true, gap: 120 },
   kenji: { rush: 'kenji_special1', mix: 'kenji_special3', antiAir: 'kenji_special2', skills: [['kenji_special3', 2], ['kenji_special1', 1]], near: 0.25, poke: 0.35, space: [120, 195], retreat: 0.25, grab: 0.9, zone: 'kenji_special1', zoneRate: 0.45, gap: 110 },
-  victor: { rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', skills: [['victor_special1', 3], ['victor_special3', 3], ['victor_special2', 1]], near: 0.2, poke: 0.6, space: [90, 135], retreat: 0.13, grab: 1.7 },
+  victor: { rush: 'victor_special1', mix: 'victor_special3', antiAir: 'victor_special3', skills: [['victor_special1', 3], ['victor_special3', 3], ['victor_special2', 1]], near: 0.2, poke: 0.6, space: [90, 135], retreat: 0.17, grab: 1.7 },
   luna: { rush: 'luna_special1', mix: 'luna_special1', antiAir: 'luna_special3', skills: [['luna_special1', 3], ['luna_special2', 1]], near: 0.3, poke: 0.5, space: [100, 150], retreat: 0.45, grab: 1 },
-  diego: { rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2', skills: [['diego_special1', 2], ['diego_special3', 3]], near: 0.25, poke: 0.6, space: [90, 130], retreat: 0.07, grab: 2.2 },
+  nagi: { rush: 'nagi_special1', mix: 'nagi_special1', antiAir: 'nagi_special3', skills: [['nagi_special1', 4], ['nagi_special2', 3]], near: 0.2, poke: 0.8, space: [95, 145], retreat: 0.18, grab: 0.9, arm: 10 },
+  akane: { rush: 'akane_special1', mix: 'akane_special2', antiAir: 'akane_special3', skills: [['akane_special1', 3], ['akane_special2', 3]], near: 0.2, poke: 0.7, space: [112, 162], retreat: 0.42, grab: 1.3, arm: 40 },
+  ganzo: { rush: 'ganzo_special1', mix: 'ganzo_special1', antiAir: 'ganzo_special3', skills: [['ganzo_special1', 4], ['ganzo_special2', 3]], near: 0.22, poke: 0.6, space: [125, 175], retreat: 0.4, grab: 1.5, arm: 12, zone: 'ganzo_special2', zoneRate: 0.9, gap: 115 },
+  sumire: { rush: 'sumire_special1', mix: 'sumire_special3', antiAir: 'sumire_special3', skills: [['sumire_special1', 2], ['sumire_special3', 1.6]], near: 0.3, poke: 0.45, space: [118, 180], retreat: 0.36, grab: 1, zone: 'sumire_special1', zoneRate: 0.65, gap: 95 },
+  hayate: { rush: 'hayate_special2', mix: 'hayate_special2', antiAir: 'hayate_special3', skills: [['hayate_special2', 1], ['hayate_special1', 3]], near: 0.2, poke: 0.35, space: [115, 165], retreat: 0.3, grab: 1, arm: 14, zone: 'hayate_special1', zoneRate: 0.4, rushZone: 0.25, gap: 95 },
+  nera: { rush: 'nera_special1', mix: 'nera_special1', antiAir: 'nera_special3', skills: [['nera_special1', 3], ['nera_special2', 0.6]], near: 0.3, poke: 0.6, space: [90, 135], retreat: 0.17, grab: 1.4 },
+  diego: { rush: 'diego_special1', mix: 'diego_special3', antiAir: 'diego_special2', skills: [['diego_special1', 2], ['diego_special3', 3]], near: 0.25, poke: 0.6, space: [90, 130], retreat: 0.11, grab: 2.2 },
 };
 /** 剛用過的必殺再次被選中的比重折扣，避免一直重複同一招 */
 const REPEAT = 0.35;
 /** 必殺從多遠出手還打得到：攻擊框前緣＋前移＋對手身體；飛行物不受限 */
-const reachOf = (c: CharId, id: string): number => { const m = moveOf(c, id); return m.box ? m.box[0] + m.box[2] + (m.motion?.dx ?? 0) + 8 : Infinity; };
+const reachOf = (c: CharId, id: string): number => { const m = moveOf(c, id); if (m.parry) return 105; return m.box ? m.box[0] + m.box[2] + (m.motion?.dx ?? 0) + 8 : Infinity; };
 
 const ZONE_MID = 0.6;
 /** 對手的可觀測快照；只取畫面上看得到的資訊。 */
@@ -62,6 +71,10 @@ const SUPER_USE: Partial<Record<CharId, (o: Seen, d: number) => number>> = {
   // 捕捉落地：起手 19 步，要在對手上升時就出手，岩柱才會剛好在落地時竄起
   victor: (o, d) => (d > 400 ? 0 : o.y < 0 && o.vy < 0.5 && o.state === 'air' ? 1 : o.state === 'attack' && d > 60 ? 0.25 : 0),
 };
+/** 兵器角色的超必殺都是身前的多段斬擊：打得到才用，對手出招或落地時優先 */
+const useSuper = (c: CharId): ((o: Seen, d: number) => number) | undefined => SUPER_USE[c] ?? (isTide(c) ? (o, d) => (d > reachOf(c, `${c}_super`) - 6 ? 0 : !grounded(o) ? 0.15 : open(o) ? 0.55 : 0.2) : undefined);
+/** 起手太慢，抓收招破綻多半來不及的超必殺 */
+const SLOW: ReadonlySet<CharId> = new Set(['victor', 'nagi', 'ganzo']);
 /** 相對面向的方向（九宮格）＋按鍵 */
 interface Key { dir: number; btn?: AttackButton; /** 輕拳＋輕腳同按 */ grab?: boolean }
 /** 出手時的距離上限：略小於抓取距離，留給對手後退的空間 */
@@ -131,8 +144,11 @@ export class CpuPlayer {
 
   /** 命中確認：依自己的取消窗接招。 */
   private followUp(s: MatchState, me: FighterState): void {
+    if (me.move === 'nera_special1' && me.cancelTicks > 0 && this.queue.length === 0 && this.rng.chance(this.t.combo * 0.6)) { this.queue = [{ dir: 5, btn: 'HK' }]; return; }
     if (!this.wantCombo || me.cancelTicks <= 0 || this.queue.length > 0) return;
-    if (me.move === '5LP') this.queue = [{ dir: 5, btn: 'HP' }];
+    // 兵器角色的重斬起手慢，輕斬命中後直接接必殺
+    if (me.move === '5LP' && isTide(me.char)) { this.wantCombo = false; const m = PLANS[me.char].rush; this.command(canFire(s, this.who, moveOf(me.char, m)) ? m : PLANS[me.char].mix, me, 1, 0); }
+    else if (me.move === '5LP') this.queue = [{ dir: 5, btn: 'HP' }];
     else if (me.move === '5HP') {
       this.wantCombo = false;
       // 崩城起手慢，趁打擊停頓以每步一個方向輸入才接得上
@@ -153,6 +169,13 @@ export class CpuPlayer {
     // 畫面是 delay 步之前的，依速度推算還有幾步到達
     const eta = ((me.x - o.shot.x) * o.shot.dir) / shotSkill(o.shot.kind).speed - this.t.delay;
     if (eta < -6 || eta > 24) return false;
+    // 鐵扇：算好時間把普通氣功波打回去
+    const back = CHARS[me.char].specials.find((c) => moveOf(me.char, c.move).reflect);
+    if (back && o.shot.kind !== 'nova') {
+      const lead = back.motion.length + moveOf(me.char, back.move).startup;
+      if (eta > lead + 5) return false;
+      if (eta >= lead - 2 && this.rng.chance(this.t.block)) { this.shotJudged = true; this.blockFor = 0; this.command(back.move, me, 1); return true; }
+    }
     this.shotJudged = true;
     if (eta > 14 && this.rng.chance(this.t.antiAir * 0.6)) { this.blockFor = 0; this.jumpIn(); return true; }
     if (this.rng.chance(this.t.block)) { this.blockFor = Math.max(0, Math.ceil(eta)) + 14; this.hold = this.rng.chance(0.5) ? 1 : 4; }
@@ -210,7 +233,9 @@ export class CpuPlayer {
     // 被打飛的對手不能追打：不出任何招式，先靠近準備起身壓制，或趁機拉開
     if (o.state === 'airhit') { if (this.spacing > 0) { this.keepAway(dist, plan); return; } this.hold = dist > 60 ? 6 : 5; return; }
 
-    const use = SUPER_USE[me.char];
+    // 鎖鏈剛把對手拉到面前：接輕斬
+    if (me.char === 'hayate' && this.lastSkill === 'hayate_special1' && foe.state === 'hitstun' && o.state === 'hitstun' && dist < 80) { this.lastSkill = ''; this.wantCombo = true; this.queue = [{ dir: 5, btn: 'LP' }]; this.wait = 0; return; }
+    const use = useSuper(me.char);
     if (use && this.hasSuper(s, me)) { const p = use(o, dist); if (p > 0 && this.rng.chance(this.t.punish * p)) { this.command(CHARS[me.char].supers[0].move, me); return; } }
 
     // 對空
@@ -252,7 +277,7 @@ export class CpuPlayer {
     // 放出慢速水輪後，收招立刻前衝：對手還在應付水輪時就貼上去
     if (follow && this.covered) { this.covered = false; if (dist > 84 && o.y >= 0) { this.dash(6); this.wait = 0; return true; } }
     // 對手在空中時會直接越過，不浪費
-    if (!move || dist <= 108 || o.y < 0 || o.state === 'prejump' || o.state === 'airhit') return false;
+    if (!move || dist <= 108 || o.y < 0 || o.state === 'prejump' || o.state === 'airhit' || dist > (moveOf(me.char, move).projectile === 'quake' ? 270 : reachOf(me.char, move))) return false;
     const far = dist > 175, still = o.state === 'idle' || o.state === 'crouch' || o.state === 'walkB' || o.state === 'attack' || o.state === 'land';
     if (this.hasSuper(s, me) && this.rng.chance(this.t.punish * (o.state === 'attack' || o.state === 'land' ? 0.5 : far ? 0.25 : 0.15))) { this.command(CHARS[me.char].supers[0].move, me); return true; }
     if (this.zoneWait > 0 || !canFire(s, this.who, moveOf(me.char, move))) return false;
@@ -264,6 +289,8 @@ export class CpuPlayer {
 
   /** 依比重選一招搆得到的必殺；沒有可用的就回傳 false。 */
   private skill(s: MatchState, me: FighterState, dist: number): boolean {
+    // 岩藏面對一直防禦的對手：蓄滿破防
+    if (this.turtle >= TURTLE && dist < 120) { const c = CHARS[me.char].specials.find((x) => moveOf(me.char, x.move).hold?.crush); if (c && this.rng.chance(0.6)) { this.command(c.move, me, 2, 1); this.turtle *= 0.3; return true; } }
     const list = PLANS[me.char].skills.filter(([m]) => dist <= reachOf(me.char, m) && canFire(s, this.who, moveOf(me.char, m)))
       .map(([m, w]) => [m, m === this.lastSkill ? w * REPEAT : w] as const);
     let x = this.rng.next() * list.reduce((n, [, w]) => n + w, 0);
@@ -281,7 +308,9 @@ export class CpuPlayer {
 
   /** 保持距離：搆得到時以必殺牽制，其餘時間走位。飛行物由 zone 負責。 */
   private footsies(s: MatchState, me: FighterState, dist: number, atk: number): void {
-    const plan = PLANS[me.char];
+    const plan = PLANS[me.char], arm = plan.arm ?? 0;
+    // 長兵器在對手搆不到的距離先出手
+    if (arm && dist > 70 && dist <= 88 + arm && this.rng.chance(atk * 0.4)) { this.queue = [{ dir: 5, btn: this.rng.pick(['HP', 'HK', 'LP'] as const) }]; return; }
     if (dist > 82 && this.rng.chance(atk * plan.poke) && this.skill(s, me, dist)) return;
     // 對手黏上來時先用快招逼退
     if (dist < 60 && this.rng.chance(atk * 0.4)) { this.queue = [{ dir: 5, btn: 'LP' }]; return; }
@@ -290,10 +319,10 @@ export class CpuPlayer {
 
   /** 主動進攻：靠近後混用必殺與普通技。 */
   private press(s: MatchState, me: FighterState, dist: number, atk: number): void {
-    const r = this.rng, plan = PLANS[me.char];
+    const r = this.rng, plan = PLANS[me.char], arm = plan.arm ?? 0;
     if (dist > 170) { if (r.chance(0.3)) this.dash(6); else this.hold = 6; return; }
-    if (dist > 82) {
-      if (!SUPER_USE[me.char] && this.hasSuper(s, me) && dist < 125 && r.chance(this.t.punish * 0.3)) { this.command(CHARS[me.char].supers[0].move, me); return; }
+    if (dist > 82 + arm) {
+      if (!useSuper(me.char) && this.hasSuper(s, me) && dist < 125 && r.chance(this.t.punish * 0.3)) { this.command(CHARS[me.char].supers[0].move, me); return; }
       if (dist < 135 && r.chance(atk * plan.poke) && this.skill(s, me, dist)) return;
       if (r.chance(0.12)) this.jumpIn();
       else this.hold = r.chance(0.7) ? 6 : r.pick([5, 4]);
@@ -301,8 +330,10 @@ export class CpuPlayer {
     }
     if (!r.chance(atk)) { this.hold = r.pick([4, 1, 6, 5]); return; }
     if (r.chance(plan.near) && this.skill(s, me, dist)) return;
-    if (dist < 54) { this.queue = [{ dir: 5, btn: r.pick(['LP', 'LP', 'HP'] as const) }]; return; }
+    if (dist < 54 + arm * 0.4) { this.queue = [{ dir: 5, btn: r.pick(isTide(me.char) ? (['LP', 'LP', 'LK'] as const) : (['LP', 'LP', 'HP'] as const)) }]; return; }
     const x = r.next();
+    // 重斬起手慢的角色，貼身多用輕斬起連段
+    if (isTide(me.char) && x < 0.5) { this.queue = [{ dir: 5, btn: x < 0.36 ? 'LP' : dist > 60 && moveOf(me.char, '5HP').startup < 17 ? 'HP' : 'HK' }]; return; }
     if (x < 0.3) this.queue = [{ dir: 5, btn: 'HP' }];
     else if (x < 0.5) this.queue = [{ dir: 5, btn: 'HK' }];
     else if (x < 0.75) this.queue = [{ dir: 2, btn: r.pick(['LK', 'HK'] as const) }];
@@ -311,8 +342,8 @@ export class CpuPlayer {
 
   private punish(s: MatchState, me: FighterState, dist: number): void {
     // 崩城起手 22 步，抓收招破綻多半來不及，留給迎擊跳躍與連段
-    if (me.char !== 'victor' && this.hasSuper(s, me) && this.rng.chance(0.6)) { this.command(CHARS[me.char].supers[0].move, me); return; }
-    if (dist < 60) { this.wantCombo = this.rng.chance(this.t.combo); this.queue = [{ dir: 5, btn: dist < 48 ? 'LP' : 'HP' }]; }
+    if (!SLOW.has(me.char) && this.hasSuper(s, me) && this.rng.chance(0.6)) { this.command(CHARS[me.char].supers[0].move, me); return; }
+    if (dist < 60) { this.wantCombo = this.rng.chance(this.t.combo); this.queue = [{ dir: 5, btn: dist < 48 || isTide(me.char) ? 'LP' : 'HP' }]; }
     else this.command(this.rush(s, me), me);
   }
 
@@ -330,7 +361,8 @@ export class CpuPlayer {
   }
 
   /** 將指令拆成逐步方向輸入，最後一步同時按攻擊。 */
-  private command(move: string, me: FighterState, each: 1 | 2 = 2): void {
+  /** charge：可蓄力的招式要蓄多少（0～1），省略時隨機；放開的時機與玩家一樣由按鍵決定 */
+  private command(move: string, me: FighterState, each: 1 | 2 = 2, charge?: number): void {
     const c = [...CHARS[me.char].supers, ...CHARS[me.char].specials].find((x) => x.move === move);
     if (!c) return;
     this.lastSkill = move;
@@ -340,6 +372,8 @@ export class CpuPlayer {
       if (each === 2 && i < c.motion.length - 1) q.push({ dir });
     });
     q[q.length - 1] = { dir: c.motion[c.motion.length - 1], btn: c.button };
+    const h = moveOf(me.char, move).hold;
+    if (h) { const k = charge ?? (this.rng.chance(0.6) ? 0 : this.rng.next()); if (k > 0) for (let i = 0; i < h.at + 2 + Math.ceil(k * h.max); i++) q.push(q[q.length - 1]); }
     this.queue = q;
   }
 }

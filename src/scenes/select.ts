@@ -9,10 +9,13 @@ import { layout } from '../services/layout';
 import { input, type NavEvent } from '../input/manager';
 import type { UiText } from '../render/ui';
 
-const CELL = 50, GX = 163, GY = 40, GAP = 2;
-const cellXY = (i: number): [number, number] => [GX + (i % 3) * (CELL + GAP), GY + Math.floor(i / 3) * (CELL + GAP)];
+const GAP = 2;
+/** 桌機六欄兩列，放在兩側立繪胸口的高度；手機三欄四列，格子較大方便點選 */
+const grid = (): { cols: number; cell: number; x: number; y: number } => (layout.isTouch && layout.isPhone ? { cols: 3, cell: 44, x: 172, y: 25 } : { cols: 6, cell: 42, x: 109, y: 119 });
 
 export class SelectScene extends BaseScene {
+  private g = grid();
+  private cellXY(i: number): [number, number] { const { cols, cell, x, y } = this.g; return [x + (i % cols) * (cell + GAP), y + Math.floor(i / cols) * (cell + GAP)]; }
   private cursors: [UiText, UiText] | null = null;
   private cur: [number, number] = [0, 2]; private ready: [boolean, boolean] = [false, false];
   private diffStep = false; private toastT = 0; private startT = 0;
@@ -22,7 +25,7 @@ export class SelectScene extends BaseScene {
   private get mode() { return session.setup.mode; }
 
   protected build(): void {
-    input.versus = this.mode === 'versus';
+    input.versus = this.mode === 'versus'; this.g = grid(); const CELL = this.g.cell;
     this.cur = [0, 2]; this.ready = [false, false]; this.diffStep = false; this.startT = 0; this.toastT = 0;
     this.bust = []; this.names = []; this.tags = []; this.styles = [];
     setBackdrop('menu');
@@ -35,19 +38,20 @@ export class SelectScene extends BaseScene {
       this.tags.push(this.ui.text(L ? 148 : 332, 234, '', { size: 13, display: true, align: L ? 'right' : 'left', color: L ? '#ff8748' : '#42dfcf' }));
       this.styles.push(this.ui.text(L ? 10 : 470, 252, '', { size: 8.5, align: L ? 'left' : 'right', color: '#cfd6ee' }));
     }
-    this.ui.text(240, 13, 'SELECT FIGHTER', { size: 17, display: true, align: 'center', color: '#ffffff' });
+    const four = this.g.cols === 3;
+    this.ui.text(240, four ? 4 : 13, 'SELECT FIGHTER', { size: four ? 14 : 17, display: true, align: 'center', color: '#ffffff' });
     CHAR_IDS.forEach((id, i) => {
-      const [x, y] = cellXY(i);
+      const [x, y] = this.cellXY(i);
       this.ui.box(x, y, CELL, CELL, { cls: 'cell', html: `<img src="${faceUrl(id)}" alt="${CHARS[id].name}" draggable="false">` });
       this.zone({ x, y, w: CELL + GAP, h: CELL + GAP, tap: () => this.tapCell(i), hover: () => { const w = this.active(); if (w !== null && !layout.isTouch && this.cur[w] !== i) this.move(w, i); } });
     });
     this.cursors = [this.ui.box(0, 0, CELL, CELL, { cls: 'cursor s0', html: '<b>P1</b>', z: 2 }), this.ui.box(0, 0, CELL, CELL, { cls: 'cursor s1', html: `<b>${this.who(1)}</b>`, z: 2 })];
-    this.diff = this.ui.text(240, 170, '', { size: 11, align: 'center', min: 12 });
-    this.toast = this.ui.text(240, 151, '', { size: 9.5, align: 'center', color: '#ffb070', min: 11, bg: '#101628' }).show(false);
-    this.help = this.ui.text(240, 194, '', { size: 8, align: 'center', color: '#b8c2e0', w: 150, wrap: true, min: 10 });
-    this.zone({ x: 163, y: 166, w: 50, h: 24, tap: () => { if (this.diffStep) this.setDiff(-1); } });
-    this.zone({ x: 267, y: 166, w: 50, h: 24, tap: () => { if (this.diffStep) this.setDiff(1); } });
-    this.zone({ x: 213, y: 166, w: 54, h: 24, tap: () => { if (this.diffStep) this.launch(); } });
+    this.diff = this.ui.text(240, 208, '', { size: 11, align: 'center', min: 12 });
+    this.toast = this.ui.text(240, 104, '', { size: 9.5, align: 'center', color: '#ffb070', min: 11, bg: '#101628' }).show(false);
+    this.help = this.ui.text(240, 225, '', { size: 8, align: 'center', color: '#b8c2e0', w: 150, wrap: true, min: 10 });
+    this.zone({ x: 163, y: 206, w: 50, h: 24, tap: () => { if (this.diffStep) this.setDiff(-1); } });
+    this.zone({ x: 267, y: 206, w: 50, h: 24, tap: () => { if (this.diffStep) this.setDiff(1); } });
+    this.zone({ x: 213, y: 206, w: 54, h: 24, tap: () => { if (this.diffStep) this.launch(); } });
     this.zone({ x: 200, y: 244, w: 80, h: 24, tap: () => this.back(this.ready[1] ? 1 : 0) });
     this.ui.text(240, 250, '◀ 返回', { size: 9, align: 'center', color: '#b8c2e0', min: 11 });
     session.setup.difficulty = settings.value.difficulty;
@@ -95,10 +99,10 @@ export class SelectScene extends BaseScene {
     }
     if (e.a === 'back' || e.a === 'pause') { this.back(this.mode === 'versus' && e.src >= 0 ? (e.src as 0 | 1) : this.ready[1] ? 1 : 0); return; }
     if (w === null || this.ready[w]) return;
-    const i = this.cur[w], c = i % 3, r = Math.floor(i / 3);
-    if (e.a === 'left') this.move(w, r * 3 + (c + 2) % 3);
-    else if (e.a === 'right') this.move(w, r * 3 + (c + 1) % 3);
-    else if (e.a === 'up' || e.a === 'down') this.move(w, (1 - r) * 3 + c);
+    const n = this.g.cols, rows = CHAR_IDS.length / n, i = this.cur[w], c = i % n, r = Math.floor(i / n);
+    if (e.a === 'left') this.move(w, r * n + (c + n - 1) % n);
+    else if (e.a === 'right') this.move(w, r * n + (c + 1) % n);
+    else if (e.a === 'up' || e.a === 'down') this.move(w, ((r + (e.a === 'up' ? rows - 1 : 1)) % rows) * n + c);
     else if (e.a === 'ok') this.confirm(w);
   }
   private refresh(): void {
@@ -122,7 +126,7 @@ export class SelectScene extends BaseScene {
   protected render(): void {
     const blink = Math.floor(this.clock / 10) % 2 === 1;
     for (const w of [0, 1] as const) {
-      const c = this.cursors![w], [x, y] = cellXY(this.cur[w]);
+      const c = this.cursors![w], [x, y] = this.cellXY(this.cur[w]);
       c.pos(x, y).show(!(w === 1 && this.mode !== 'versus' && !this.ready[0])).cls('dim', !this.ready[w] && !blink && !this.startT).cls('ok', this.ready[w]);
     }
   }

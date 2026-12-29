@@ -1,5 +1,5 @@
-import { CHARS } from '../data/moves';
-import { MAX_HP, MAX_METER, VIEW_W, WINS_NEEDED } from '../data/constants';
+import { CHARS, maxHp } from '../data/moves';
+import { MAX_METER, VIEW_W, WINS_NEEDED } from '../data/constants';
 import type { CharId, MatchState } from '../core/types';
 import { hudFaceUrl } from './backdrop';
 import type { UiLayer, UiText } from './ui';
@@ -10,7 +10,7 @@ interface Side { hp: Element; lost: Element; bar: Element; pips: Element[]; mete
 const W = 1672, H = 941, BAR = [170, 744] as const, SEG = [[152, 246], [250, 342], [346, 440]] as const;
 /** 頭像框外形與圖片位置；RIN 原圖朝左，座標已是翻轉後的左側座標 */
 const NEW_FACE = { pts: '30,14 182,14 148,122 10,122', x: 6, flip: false };
-const FACE: Record<CharId, { pts: string; x: number; flip: boolean }> = { kenji: NEW_FACE, victor: NEW_FACE, luna: NEW_FACE, diego: NEW_FACE, rex: { pts: '30,14 182,14 148,122 10,122', x: 12, flip: false }, rin: { pts: '12,14 161,14 154,122 40,122', x: 2, flip: true } };
+const FACE: Record<CharId, { pts: string; x: number; flip: boolean }> = { nagi: NEW_FACE, akane: NEW_FACE, ganzo: NEW_FACE, sumire: NEW_FACE, hayate: NEW_FACE, nera: NEW_FACE, kenji: NEW_FACE, victor: NEW_FACE, luna: NEW_FACE, diego: NEW_FACE, rex: { pts: '30,14 182,14 148,122 10,122', x: 12, flip: false }, rin: { pts: '12,14 161,14 154,122 40,122', x: 2, flip: true } };
 /** 血條填色：尾端為斜邊，外形由 clipPath 收邊 */
 const fill = (v: number): string => { const x = BAR[0] + (BAR[1] - BAR[0]) * v; return v <= 0 ? '' : `160,64 ${x + 6},64 ${x - 6},96 160,96`; };
 const cell = ([a, b]: readonly [number, number], v = 1): string => { const x = a + (b - a) * v; return v <= 0 ? '' : `${a + 10},892 ${x + 10},892 ${x},913 ${a},913`; };
@@ -18,10 +18,11 @@ const cell = ([a, b]: readonly [number, number], v = 1): string => { const x = a
 /** 高解析 HUD：SVG 向量繪製，與戰鬥畫布解析度無關；只在數值改變時更新。 */
 export class Hud {
   private readonly root: UiText; private readonly timer: Element; private readonly sides: Side[];
-  private readonly trail: [number, number] = [MAX_HP, MAX_HP];
+  private readonly trail: [number, number];
   private key = '';
 
   constructor(ui: UiLayer, s: MatchState, cpu: boolean) {
+    this.trail = [maxHp(s.f[0].char), maxHp(s.f[1].char)];
     const grad = (id: string, ...c: string[]): string => `<linearGradient id="${id}" x2="0" y2="1">${c.map((k, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${k}"/>`).join('')}</linearGradient>`;
     const defs = `<defs>${grad('h0', '#ffd257', '#ffa51e', '#ff7d0c', '#e85f04')}${grad('h1', '#a4fbff', '#3fe6ee', '#12c3d8', '#0a96b4')}${grad('hl', '#ffc08a', '#ff6a30', '#e03a1c')}${grad('hm', '#fff6c8', '#ffd24a', '#ff8a1e')}${grad('hf', '#fff0bd', '#e9b45c', '#a8652e')}${grad('hd', '#1b2148', '#0c1030')}`
       + `<clipPath id="hc"><polygon points="178,67 730,67 745,80 733,94 168,94"/></clipPath>${([0, 1] as const).map((i) => `<clipPath id="hp${i}"><polygon points="${FACE[s.f[i].char].pts}"/></clipPath>`).join('')}</defs>`;
@@ -73,7 +74,7 @@ export class Hud {
     this.timer.textContent = t; this.timer.classList.toggle('hurry', hurry);
     s.f.forEach((f, i) => {
       const e = this.sides[i];
-      e.hp.setAttribute('points', fill(f.hp / MAX_HP)); e.lost.setAttribute('points', fill(this.trail[i] / MAX_HP)); e.bar.classList.toggle('low', f.hp <= MAX_HP * 0.25);
+      const top = maxHp(f.char); e.hp.setAttribute('points', fill(f.hp / top)); e.lost.setAttribute('points', fill(this.trail[i] / top)); e.bar.classList.toggle('low', f.hp <= top * 0.25);
       e.pips.forEach((p, k) => p.classList.toggle('on', s.wins[i] > k));
       e.seg.forEach((g, k) => { const v = Math.max(0, Math.min(1, f.meter / 100 - k)); g.setAttribute('points', cell(SEG[k], v)); g.classList.toggle('part', v < 1); g.classList.toggle('max', f.meter >= MAX_METER); });
       e.meter.classList.toggle('max', f.meter >= MAX_METER);

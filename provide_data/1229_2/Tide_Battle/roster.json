@@ -1,0 +1,164 @@
+[
+  {
+    "id": "nagi",
+    "name": "凪",
+    "weapon": "太刀",
+    "role": "霧港居合師",
+    "style": "拔刀反擊",
+    "bio": "能在對手揮空時踏步拔刀。刀尖距離最有利，被貼身時很難安全蓄力。",
+    "color": "#80d8ce",
+    "file": "art/nagi.png",
+    "width": 523,
+    "height": 927,
+    "nativeFacing": "right",
+    "specials": [
+      "236+LP 霧切｜踏步快斬",
+      "214+HP 斂潮｜按住納刀，放開拔刀",
+      "623+HP 逆浪｜斜上挑斬"
+    ],
+    "super": "236236+HP 海天一線｜銀白刀光橫越霧港，延遲一拍收刀結算",
+    "throw": "引舟返｜以刀鞘帶偏重心，繞背摔落",
+    "hp": 1000,
+    "heavy": {
+      "reach": 105,
+      "startup": 13,
+      "recovery": 23
+    },
+    "motion": "nagi/motion.json"
+  },
+  {
+    "id": "akane",
+    "name": "茜",
+    "weapon": "薙刀",
+    "role": "赤帆護衛長",
+    "style": "長距離牽制",
+    "bio": "刀尖能打斷突進，對空範圍大。貼近刀柄時重斬威力降低。",
+    "color": "#ff8c6f",
+    "file": "art/akane.png",
+    "width": 455,
+    "height": 1002,
+    "nativeFacing": "right",
+    "specials": [
+      "236+LP 赤帆突｜直線長刺",
+      "214+LK 掃潮｜低位橫掃",
+      "623+HP 燕回｜向上畫弧攔截跳入"
+    ],
+    "super": "236236+HP 朱潮千輪｜三道朱紅弧光由下往上挑飛對手",
+    "throw": "翻帆投｜槍桿卡住對手後翻身送出",
+    "hp": 960,
+    "heavy": {
+      "reach": 147,
+      "startup": 18,
+      "recovery": 29
+    },
+    "motion": "akane/motion.json"
+  },
+  {
+    "id": "ganzo",
+    "name": "岩藏",
+    "weapon": "鍛造重鎚",
+    "role": "船塢鍛冶師",
+    "style": "蓄力破防",
+    "bio": "重鎚能製造長硬直，蓄力極限可破防。起手緩慢，跳過震波就有反擊機會。",
+    "color": "#ffa34f",
+    "file": "art/ganzo.png",
+    "width": 548,
+    "height": 920,
+    "nativeFacing": "right",
+    "specials": [
+      "236+HP 鳴砧｜蓄滿破防，破防不直接扣血",
+      "214+LP 爐火｜鎚擊地面送出短震波",
+      "623+HP 鐵塔｜上撈迎擊"
+    ],
+    "super": "236236+HP 熔港落星｜高舉重鎚，砸出扇形熔金裂紋",
+    "throw": "起錨摔｜以肩頂起對手，轉腰重摔",
+    "hp": 1100,
+    "heavy": {
+      "reach": 105,
+      "startup": 25,
+      "recovery": 35
+    },
+    "motion": "ganzo/motion.json"
+  },
+  {
+    "id": "sumire",
+    "name": "菫",
+    "weapon": "雙鐵扇",
+    "role": "藤花座舞者",
+    "style": "誘敵與反射",
+    "bio": "用假動作引出重拳，能反射普通氣功。反射抓錯時機會留下破綻，不能反射大絕。",
+    "color": "#d49cff",
+    "file": "art/sumire.png",
+    "width": 550,
+    "height": 961,
+    "nativeFacing": "right",
+    "specials": [
+      "236+LP 藤風｜擲出單程飛扇",
+      "214+LP 返花｜短暫反射一次普通飛行物",
+      "623+HK 蝶返｜後翻扇舞對空"
+    ],
+    "super": "236236+HP 千藤夜宴｜雙扇交錯斬擊，紫藤花雨在末段爆開",
+    "throw": "舞袖返｜側步牽腕借力旋摔",
+    "hp": 920,
+    "heavy": {
+      "reach": 88,
+      "startup": 11,
+      "recovery": 20
+    },
+    "motion": "sumire/motion.json"
+  },
+  {
+    "id": "hayate",
+    "name": "疾風",
+    "weapon": "鎖雙鐮",
+    "role": "暗礁斥候",
+    "style": "拉近與追擊",
+    "bio": "鎖鐮命中可把對方帶到近距離。被防住時不能拉人，收鏈期間易遭反打。",
+    "color": "#cbeb63",
+    "file": "art/hayate.png",
+    "width": 545,
+    "height": 893,
+    "nativeFacing": "right",
+    "specials": [
+      "236+LP 牽錨｜命中後拉近，禁止直接接保證投",
+      "214+LK 潛礁｜低身滑步斬",
+      "623+HP 風車｜旋鏈防空"
+    ],
+    "super": "236236+HP 碎潮風暴｜雙鐮交叉拉回，再以螺旋斬擊收尾",
+    "throw": "絞盤翻｜借鏈條回拉轉身拋出",
+    "hp": 930,
+    "heavy": {
+      "reach": 122,
+      "startup": 16,
+      "recovery": 28
+    },
+    "motion": "hayate/motion.json"
+  },
+  {
+    "id": "nera",
+    "name": "妮菈",
+    "weapon": "彎刀與圓盾",
+    "role": "藍灣艦長",
+    "style": "格擋反攻",
+    "bio": "盾牌可招架正面中上段單次攻擊。下段、摔技及多段追擊能打破防守。",
+    "color": "#80b8ff",
+    "file": "art/nera.png",
+    "width": 512,
+    "height": 887,
+    "nativeFacing": "right",
+    "specials": [
+      "236+LP 船首撞｜近身盾擊推開",
+      "214+HP 逆舵｜招架成功後彎刀反斬",
+      "623+HK 破浪靴｜踢擊攔截跳入"
+    ],
+    "super": "236236+HP 藍灣封鎖｜盾撞起手，彎刀劃出金藍色交叉刃光",
+    "throw": "轉舵摔｜盾緣頂肩後轉身換位",
+    "hp": 1040,
+    "heavy": {
+      "reach": 92,
+      "startup": 15,
+      "recovery": 24
+    },
+    "motion": "nera/motion.json"
+  }
+]

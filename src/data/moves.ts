@@ -2,7 +2,9 @@ import { skill as CHI } from '../core/chi.mjs';
 import { skill as NOVA } from '../core/nova.mjs';
 import { skills as WAVE, type WaveId } from '../core/waves.mjs';
 import { moves as AREA, type SuperId } from '../core/supers.mjs';
-import type { AttackButton, CharDef, CharId, GuardClass, HitSegment, MoveDef, Rect, Stance } from '../core/types';
+import { TIDE } from './tide';
+import { MAX_HP } from './constants';
+import type { AttackButton, CancelRule, CharDef, CharId, GuardClass, HitSegment, MoveDef, Rect, Stance } from '../core/types';
 
 const seg = (from: number, to: number, damage: number, push: number, knockdown = false): HitSegment =>
   ({ from, to, damage, push, knockdown });
@@ -233,18 +235,21 @@ export const DIEGO: CharDef = {
   }),
 };
 
-/** 順序即選角畫面的排列（三欄兩列） */
-export const CHARS: Record<CharId, CharDef> = { rex: REX, kenji: KENJI, rin: RIN, victor: VICTOR, luna: LUNA, diego: DIEGO };
+/** 順序即選角畫面的排列（桌機六欄兩列，手機三欄四列） */
+export const CHARS: Record<CharId, CharDef> = { rex: REX, kenji: KENJI, rin: RIN, victor: VICTOR, luna: LUNA, diego: DIEGO, ...TIDE };
 export const CHAR_IDS = Object.keys(CHARS) as CharId[];
 export const moveOf = (c: CharId, id: string): MoveDef => {
-  const m = CHARS[c].moves[id];
+  // 被反射的飛行物仍帶著原本發射者的招式
+  const m = CHARS[c].moves[id] ?? CHARS[id.split('_')[0] as CharId]?.moves[id];
   if (!m) throw new Error(`未知招式 ${c}/${id}`);
   return m;
 };
+export const maxHp = (c: CharId): number => CHARS[c].hp ?? MAX_HP;
 export const totalTicks = (m: MoveDef): number => m.startup + m.active + m.recovery;
 
 /** 可取消規則（只在命中後的取消窗有效）。 */
-export const CANCELS: Record<string, { normals: readonly string[]; specials: boolean }> = {
+export const CANCELS: Record<string, CancelRule> = {
   '5LP': { normals: ['5HP'], specials: false },
   '5HP': { normals: [], specials: true },
 };
+export const cancelsOf = (c: CharId): Record<string, CancelRule> => CHARS[c].cancels ?? CANCELS;

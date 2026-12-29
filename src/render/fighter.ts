@@ -18,7 +18,7 @@ export class FighterView {
     const m = manifestOf(this.char);
     const r = m.rects[i], p = m.pivots[i];
     // 翻轉以腳底錨點為軸
-    this.sprite.setTexture(fighterTex(this.char, this.pal, r[4] ?? 0), `f${i}`).setFlipX(facing === -1).setScale(1 / (m.pageScale?.[r[4] ?? 0] ?? m.scale ?? 1))
+    this.sprite.setTexture(fighterTex(this.char, this.pal, r[4] ?? 0), `f${i}`).setFlipX(facing === -1).setScale(m.scales?.[i] ?? 1 / (m.pageScale?.[r[4] ?? 0] ?? m.scale ?? 1))
       .setOrigin(facing === 1 ? p[0] / r[2] : 1 - p[0] / r[2], p[1] / r[3]).setPosition(x, y);
   }
   update(f: FighterState, cam: number, clock: number, stopped = false): void {

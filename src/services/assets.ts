@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import type { CharId } from '../core/types';
 import { CHAR_IDS } from '../data/moves';
+import { isTide } from '../data/tide';
 import { mergeSpecials, pages } from './specials';
+import { tideFx, tideFxNames, tideManifest, type TideMotion } from './tide';
 
 export type Pal = 'p1' | 'p2';
 export interface AnimFrame { f: number; phase: 's' | 'a' | 'r' | '-'; ticks: number }
@@ -13,6 +15,8 @@ export interface FighterManifest {
   scale?: number;
   /** 個別頁碼的倍率（必殺圖與基本圖解析度不同時使用） */
   pageScale?: Record<number, number>;
+  /** 每張影格的顯示倍率（邏輯單位／像素）；有值時優先於 scale */
+  scales?: number[];
   /** 取樣方式：高解析素材用 linear；真正的 Pixel Art 才用 nearest */
   filter?: 'linear' | 'nearest';
   /** 每個配色的圖集檔名，可分多頁 */
@@ -55,7 +59,7 @@ export const superTex = (c: CharId): string => `super_${c}`;
 /** REX 蒼雷穿波、RIN 碧潮輪的主體（素材包原圖） */
 export const waveTex = (c: CharId): string => `wave_${c}`;
 const hasWave = (c: CharId): boolean => c === 'rex' || c === 'rin';
-const hasSuperFx = (c: CharId): boolean => c !== 'kenji';
+const hasSuperFx = (c: CharId): boolean => c !== 'kenji' && !isTide(c);
 export const charFxTex = (c: CharId): string => `charfx_${c}`;
 export const charFx = (c: CharId, n: string): FxCell[] | undefined => specials[c]?.fx[n];
 export const manifestOf = (c: CharId): FighterManifest => fighters[c]!;
@@ -68,7 +72,7 @@ export function queueAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.setBaseURL(import.meta.env.BASE_URL);
   load.setPath('assets/');
   load.on('loaderror', (f: Phaser.Loader.File) => { missing.push(f.key); });
-  for (const c of CHAR_IDS) { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
+  for (const c of CHAR_IDS) if (isTide(c)) load.json(`tide_man_${c}`, `tide/${c}/motion.json`); else { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
   for (const s of STAGE) load.image(s, `stage/${s}.webp`);
   load.spritesheet('gull', 'stage/gull.webp', { frameWidth: 80, frameHeight: 48 });
   load.image('fx', 'fx/fx.webp'); load.json('fx_man', 'fx/fx.json');
@@ -84,7 +88,8 @@ function canvasTex(tex: Phaser.Textures.TextureManager, key: string, w: number, 
 const sample = (t: Phaser.Textures.Texture, f?: string): void => { t.setFilter(f === 'nearest' ? Phaser.Textures.FilterMode.NEAREST : Phaser.Textures.FilterMode.LINEAR); };
 
 const texPath = (f: string): string => (f.includes('/') ? f : `fighters/${f}`);
-const baseManifest = (scene: Phaser.Scene, c: CharId): FighterManifest | undefined => scene.cache.json.get(`man_${c}`) as FighterManifest | undefined;
+const baseManifest = (scene: Phaser.Scene, c: CharId): FighterManifest | undefined => isTide(c) ? tideOf(scene, c) : scene.cache.json.get(`man_${c}`) as FighterManifest | undefined;
+function tideOf(scene: Phaser.Scene, c: CharId): FighterManifest | undefined { const d = scene.cache.json.get(`tide_man_${c}`) as TideMotion | undefined; return d && tideManifest(d); }
 
 /** 建立場景、特效影格與缺檔替代。角色圖集在進入對戰前才載入。 */
 export function finalizeAssets(scene: Phaser.Scene): void {
@@ -114,7 +119,9 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   scene.load.setBaseURL(import.meta.env.BASE_URL); scene.load.setPath('assets/');
   const keep = new Set(need.flatMap(([c, p]) => pages(manifestOf(c), p).map((_, i) => fighterTex(c, p, i))));
   for (const [c] of need) keep.add(charFxTex(c)).add(superTex(c)).add(`vfx_bit_${c}`).add(waveTex(c)).add(`vfx_wave_${c}`);
-  for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|wave|vfx_bit|vfx_wave)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
+  const own = new Set(need.flatMap(([c]) => (isTide(c) ? tideFxNames(c) : [])));
+  for (const n of own) { keep.add(tideFx(n)); if (!scene.textures.exists(tideFx(n))) scene.load.image(tideFx(n), `tide/fx/${n}.png`); }
+  for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|wave|vfx_bit|vfx_wave|tide)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
   for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
   for (const [c] of need) if (hasWave(c) && !scene.textures.exists(waveTex(c))) scene.load.image(waveTex(c), `fx/waves/${c}.png`);
@@ -128,7 +135,7 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
 /** 圖集載入後切出影格；缺檔時改用替代圖。 */
 export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
   const tex = scene.textures;
-  for (const k of [CHI_TEX, NOVA_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c)])]) if (tex.exists(k)) sample(tex.get(k));
+  for (const k of [CHI_TEX, NOVA_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c), ...(isTide(c) ? tideFxNames(c).map(tideFx) : [])])]) if (tex.exists(k)) sample(tex.get(k));
   for (const [c, p] of need) {
     let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
     // 只缺必殺圖集時退回基本圖集，仍可對戰

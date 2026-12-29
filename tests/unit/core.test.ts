@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMatch, step } from '../../src/core/sim';
+import { isTide } from '../../src/data/tide';
 import { NORMAL_TABLE, CHARS, moveOf, totalTicks, CHAR_IDS } from '../../src/data/moves';
 import { CpuPlayer } from '../../src/ai/cpu';
 import { TrainingDummy } from '../../src/ai/dummy';
@@ -8,7 +9,8 @@ import { Btn, Sim, k } from './helpers';
 
 describe('招式資料', () => {
   it('普通技攻擊框前端等於規格距離', () => {
-    for (const c of Object.values(CHARS)) for (const pre of ['5', '2', 'j']) for (const b of ['LP', 'HP', 'LK', 'HK'] as const) {
+    // 兵器角色的普通技另有自己的規格，見 tide.test.ts
+    for (const c of Object.values(CHARS)) if (!isTide(c.id)) for (const pre of ['5', '2', 'j']) for (const b of ['LP', 'HP', 'LK', 'HK'] as const) {
       const m = moveOf(c.id, pre + b);
       expect(m.box![0] + m.box![2]).toBe(NORMAL_TABLE[b][4]);
       expect([m.startup, m.active, m.recovery, m.hits[0].damage]).toEqual(NORMAL_TABLE[b].slice(0, 4));
@@ -116,7 +118,7 @@ describe('專屬必殺的判定', () => {
   });
   it.each(all)('%s 能打到蹲下的對手，高中低段可正確防禦', (id, c, x) => {
     const m = moveOf(c, id);
-    if (id !== 'rex_special2') expect(shoot(c, x, 50, Btn.D).run(60, 0, Btn.D).hits().length, '蹲姿').toBe(m.hits.length);
+    if (id !== 'rex_special2') expect(shoot(c, x, 50, Btn.D).run(90, 0, Btn.D).hits().length, '蹲姿').toBe(m.hits.length);
     for (const low of [false, true]) {
       const g = Btn.R | (low ? Btn.D : 0), t = shoot(c, x, 50, g); t.run(70, 0, g);
       const ok = m.guard === 'low' ? low : m.guard === 'overhead' ? !low : true;

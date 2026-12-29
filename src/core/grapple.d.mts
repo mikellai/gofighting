@@ -1,6 +1,6 @@
 import type { CharId } from './types';
 
-/** 六人專屬摔技的規則與逐步位置。座標為世界邏輯單位，lift 為離地高度。 */
+/** 十二人專屬摔技的規則與逐步位置。座標為世界邏輯單位，lift 為離地高度。 */
 export type GrapplePhase = 'start' | 'miss' | 'hold' | 'escape' | 'flight' | 'down' | 'end';
 export type GrapplePose = `throw-${0 | 1 | 2 | 3 | 4 | 5}` | 'punch-load' | 'punch-return' | 'crouch' | 'block' | 'recoil' | 'fall' | 'down' | 'mid-04' | 'mid-05' | 'mid-07' | 'mid-08' | 'mid-09' | 'mid-11';
 /** [步數, 攻方圖號, 攻方離地, 守方姿勢, 守方相對攻方的距離（end 為落點）, 守方離地] */

@@ -46,6 +46,21 @@ python3 tools/art/build.py
 | `audio/*.wav` | 單聲道 | 17 個音效（`parry.wav` 已不使用）＋`bgm.wav` | 暫代（程式合成） |
 | `fighters/{kenji,victor,luna,diego}_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，2.86 倍（原圖解析度，未放大），1～2 頁 | 各角色基本動作，兩配色 | 正式；缺的姿勢為組合 |
 
+## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
+
+| 檔案 | 內容 |
+|---|---|
+| `tide/{角色}/atlas*.webp`、`atlas*_p2.webp` | 每人 36 張手繪動作，原圖解析度；P2 由程式換衣物顏色 |
+| `tide/{角色}/motion.json` | 影格座標、pivot、scale 與 60 Hz 時間軸，與素材包相同 |
+| `tide/fx/*.png` | 各角色刀光、命中、防護光、塵土；`chain`、`sickle` 由 HAYATE 原圖裁出 |
+| `portraits/{角色}.webp`、`face_*`、`hud_*` | 選角立繪（原圖高約 890～1000 px，未放大）與頭像 |
+
+- 來源是 `provide_data/1229_2/Tide_Battle/`，請勿移動或改名（單元測試會與遊戲數值比對）。素材包的 preview 與 test 不進入正式建置。
+- 重新產生：`python3 tools/art/tide.py`（可加角色 id；`--sheet 目錄` 輸出兩配色對照圖）。
+- 讀取在 `src/services/tide.ts`，刀光、飛扇、震波與鎖鏈在 `src/render/tide.ts`，招式在 `src/data/tide.ts`。
+- NERA 原圖邊緣的殘留雜點在產生時清除，其餘像素不變。
+- 蹲姿、空中與部分腳技沒有專用圖，由現有 36 張組合，優先補畫。
+
 ## 替換角色
 
 1. 每格以 256×256 邏輯單位作畫，乘上 `scale` 即實際像素（現為 3 倍，768×768）。透明背景、朝右，腳底中心對準 (128,220)。朝左由程式翻轉。

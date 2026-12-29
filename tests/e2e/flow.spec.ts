@@ -30,7 +30,7 @@ test('標題 → 選角→ CPU 對戰 → 結算 → 再戰', async ({ page: p }
   await expect(p).toHaveTitle('GoFighting'); expect(await p.getByAltText('GO FIGHTING').evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true); expect(await p.evaluate(() => document.fonts.check('20px GoFighting'))).toBe(true);
   await p.screenshot({ path: 'docs/screenshots/01-title.png' });
   await press(p, 'Enter'); await waitScene(p, 'Select');
-  await press(p, 'KeyD'); await expect(p.getByText('流派　剛柔空手')).toBeVisible(); expect(await p.locator('.cell img').count()).toBe(6);
+  await press(p, 'KeyD'); await expect(p.getByText('流派　剛柔空手')).toBeVisible(); expect(await p.locator('.cell img').count()).toBe(12);
   await press(p, 'KeyA', 'KeyF', 'Enter'); await p.screenshot({ path: 'docs/screenshots/02-select.png' });
   await press(p, 'Enter'); await waitScene(p, 'Battle');
   await winRound(p); await winRound(p); await waitScene(p, 'Results'); await p.waitForTimeout(400);
@@ -40,12 +40,13 @@ test('標題 → 選角→ CPU 對戰 → 結算 → 再戰', async ({ page: p }
   expect(await battle(p, '[s.wins, s.f.map(f => [f.hp, f.meter, f.maxCombo]), b.fxCount, s.cfg.p1, s.cfg.p2]')).toEqual([[0, 0], [[1000, 0, 0], [1000, 0, 0]], 0, 'rex', 'rin']);
 });
 
-// 六人都要能選、能打；VS 立繪、HUD 名稱頭像與圖集須對應實際選擇
-for (const [a, b, ka, kb] of [['kenji', 'victor', ['KeyD'], ['ArrowLeft', 'ArrowLeft', 'ArrowDown']], ['luna', 'diego', ['KeyD', 'KeyS'], ['ArrowDown']]] as const) test(`新角色對戰：${a} 對 ${b}`, async ({ page: p }) => {
+// 每人都要能選、能打；VS 立繪、HUD 名稱頭像與圖集須對應實際選擇
+for (const [a, b, ka, kb] of [['kenji', 'victor', ['KeyD'], ['ArrowRight']], ['luna', 'diego', ['KeyD', 'KeyD', 'KeyD', 'KeyD'], ['ArrowRight', 'ArrowRight', 'ArrowRight']],
+  ['nagi', 'akane', ['KeyS'], ['ArrowDown', 'ArrowLeft']], ['ganzo', 'sumire', ['KeyS', 'KeyD', 'KeyD'], ['ArrowDown', 'ArrowRight']], ['hayate', 'nera', ['KeyS', 'KeyD', 'KeyD', 'KeyD', 'KeyD'], ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight']]] as const) test(`新角色對戰：${a} 對 ${b}`, async ({ page: p }) => {
   await press(p, 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, ...ka, ...kb, 'KeyK', 'KeyF'); await waitScene(p, 'Battle');
   const src = (c: string): Promise<string | null> => p.locator(c).getAttribute('src');
   expect(await src('.vs-l img')).toContain(`/${a}.webp`); expect(await src('.vs-r img')).toContain(`/${b}.webp`);
-  expect(await p.locator('.vs-l img, .vs-r img').evaluateAll((l) => Promise.all(l.map((i) => (i as HTMLImageElement).decode().then(() => (i as HTMLImageElement).naturalWidth > 600))))).toEqual([true, true]);
+  expect(await p.locator('.vs-l img, .vs-r img').evaluateAll((l) => Promise.all(l.map((i) => (i as HTMLImageElement).decode().then(() => (i as HTMLImageElement).naturalHeight > 850))))).toEqual([true, true]);
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'fight', null, { timeout: 15_000 });
   expect(await p.locator('.hud .name').allTextContents()).toEqual([a.toUpperCase(), b.toUpperCase()]);
   const view = 'b.views.map(v => [v.sprite.flipX, v.sprite.y, v.sprite.texture.key.split("_")[1]])';
@@ -97,16 +98,19 @@ test('訓練：實際鍵盤指令、R 重置、假人切換', async ({ page: p }
   await press(p, 'KeyR'); await expect.poll(() => battle(p, '[s.f[0].x, s.f[1].x, s.f[1].hp, s.phase]')).toEqual([314, 454, 1000, 'fight']);
 });
 
-test('招式指令表：六位角色的四招都列出，可切換雙方並逐層返回', async ({ page: p }) => {
-  const names = { rex: ['破浪拳', '升潮擊', '掃岸踢', '蒼雷・破音拳'], rin: ['潮影步', '回風架', '月弧踢', '滄龍・迴天舞'], kenji: ['赤雷氣功波', '破空肘', '斷岩足', '赤雷・天轟波'], victor: ['鋼肩突進', '重錘落', '鐵靴衝', '斷層・翡翠崩城'], luna: ['旋風側踢', '星落踵', '疾風膝', '星蝕・三日月'], diego: ['赤焰肘', '騰龍膝', '裂風脛', '焚天・鳳凰膝'] };
+test('招式指令表：十二位角色的四招都列出，文字不超出畫面，可切換雙方並逐層返回', async ({ page: p }) => {
+  const names = { rex: ['破浪拳', '升潮擊', '掃岸踢', '蒼雷・破音拳'], rin: ['潮影步', '回風架', '月弧踢', '滄龍・迴天舞'], kenji: ['赤雷氣功波', '破空肘', '斷岩足', '赤雷・天轟波'], victor: ['鋼肩突進', '重錘落', '鐵靴衝', '斷層・翡翠崩城'], luna: ['旋風側踢', '星落踵', '疾風膝', '星蝕・三日月'], diego: ['赤焰肘', '騰龍膝', '裂風脛', '焚天・鳳凰膝'],
+    nagi: ['霧切', '斂潮', '逆浪', '海天一線'], akane: ['赤帆突', '掃潮', '燕回', '朱潮千輪'], ganzo: ['鳴砧', '爐火', '鐵塔', '熔港落星'], sumire: ['藤風', '返花', '蝶返', '千藤夜宴'], hayate: ['牽錨', '潛礁', '風車', '碎潮風暴'], nera: ['船首撞', '逆舵', '破浪靴', '藍灣封鎖'] };
   const click = async (l: Locator): Promise<void> => { const r = (await l.boundingBox())!; await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(120); };
-  for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego']] as const) {
+  const inside = async (): Promise<void> => { const right = await p.evaluate(() => { const f = document.getElementById('frame')!.getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#ui .t')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => (e.getBoundingClientRect().right - f.left) / f.width)); }); expect(right).toBeLessThan(0.98); };
+  for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego'], ['nagi', 'akane'], ['ganzo', 'sumire'], ['hayate', 'nera']] as const) {
     await p.evaluate(([x, y]) => { __bw.session.setup = { mode: 'training', p1: x, p2: y, difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }, [a, b]);
     await p.waitForFunction((x) => { const g = __bw.game.scene; return g.isActive('Battle') && g.getScene('Battle').state.cfg.p1 === x; }, a); await p.waitForTimeout(200);
     await p.keyboard.press('Escape'); await click(p.getByText('查看招式', { exact: true }));
     for (const n of names[a]) await expect(p.getByText(n).first()).toBeVisible();
-    await click(p.getByText(`查看 ${b.toUpperCase()}`));
+    await inside(); await click(p.getByText(`查看 ${b.toUpperCase()}`));
     for (const n of names[b]) await expect(p.getByText(n).first()).toBeVisible();
+    await inside();
     await p.keyboard.press('Escape'); await expect(p.getByText('查看招式', { exact: true })).toBeVisible();
     await p.keyboard.press('Escape'); await expect.poll(() => battle(p, 'b.paused')).toBe(false);
   }

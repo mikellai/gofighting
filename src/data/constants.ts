@@ -41,6 +41,14 @@ export const CHORD_TICKS = 2;
 /** 被擊倒後起身的防抓步數，與摔技起身相同 */
 export const WAKE_GUARD = 6;
 export const THROW_HITSTOP = 6;
+/** 破防後守方不能行動的步數 */
+export const CRUSH_TICKS = 44;
+/** 招架成功時攻方的硬直與打擊停頓 */
+export const PARRY_STUN = 18;
+export const PARRY_STOP = 10;
+/** 鎖鏈拉人花費的步數，與受擊硬直結束後的防抓步數 */
+export const PULL_TICKS = 11;
+export const PULL_GUARD = 10;
 
 export const COMBO_STEP = 0.1;
 export const COMBO_MIN = 0.5;
