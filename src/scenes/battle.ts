@@ -11,7 +11,7 @@ import { isTide } from '../data/tide';
 import { ScreenShake } from '../render/shake';
 import { Hud } from '../render/hud';
 import { drawDebug } from '../render/debug';
-import { audio } from '../services/audio';
+import { audio, type DuckMode } from '../services/audio';
 import { layout, type Zone } from '../services/layout';
 import { ladder, nextArena, session } from '../services/session';
 import { settings } from '../services/settings';
@@ -71,7 +71,7 @@ export class BattleScene extends BaseScene {
   private get pals(): [Pal, Pal] { return ['p1', session.setup.p1 === session.setup.p2 ? 'p2' : 'p1']; }
   private get need(): [readonly [CharId, Pal], readonly [CharId, Pal]] { return [[session.setup.p1, this.pals[0]], [session.setup.p2, this.pals[1]]]; }
   /** 只載入這場用到的角色圖集與場景底圖 */
-  preload(): void { setBackdrop('menu'); this.arena = nextArena(); this.arenaT = 0; queueFighters(this, this.need); queueStage(this, this.arena);
+  preload(): void { setBackdrop('menu'); this.arena = nextArena(); this.arenaT = 0; audio.enter(this.arena.id); queueFighters(this, this.need); queueStage(this, this.arena);
     if (!this.load.list.size) return;
     const bar = this.ui.box(144, 131, 192, 2, { cls: 'boot', html: '<i></i>' }), step = (p: number): void => { (bar.el.firstElementChild as HTMLElement).style.width = `${Math.round(p * 100)}%`; };
     this.ui.text(240, 138, '載入角色中…', { size: 9, align: 'center', min: 12 });
@@ -112,7 +112,6 @@ export class BattleScene extends BaseScene {
     if (training) this.buildTraining(); else this.buildVs(st.p1, st.p2);
     layout.setBattle(true);
     input.onBlur = () => { if (!this.paused && !this.done) this.pause(); };
-    audio.music(true);
   }
 
   // ── VS 立繪 ──
@@ -169,7 +168,7 @@ export class BattleScene extends BaseScene {
   // ── 暫停 ──
   pause(): void {
     if (this.paused || this.done) return;
-    this.paused = true; input.releaseAll(); releaseTouch(); audio.play('ok');
+    this.paused = true; audio.hold(true); input.releaseAll(); releaseTouch(); audio.play('ok');
     this.showMenu();
   }
   private inMoves = false;
@@ -221,7 +220,7 @@ export class BattleScene extends BaseScene {
   }
   private closePanel(): void { const m = this.menu; if (!m) return; this.ui.drop(m.els); this.dropZones(m.zones); this.menu = null; }
   private resume(): void {
-    this.closePanel(); this.paused = false; input.releaseAll(); releaseTouch(); this.stepper.reset();
+    this.closePanel(); this.paused = false; audio.hold(false); input.releaseAll(); releaseTouch(); this.stepper.reset();
     [this.histEl, this.dmgEl, this.hint, ...this.chips].forEach((e) => e?.show(true)); this.notice.show(this.noticeT > 0);
   }
 
@@ -261,7 +260,7 @@ export class BattleScene extends BaseScene {
     if (this.shakeT > 0) this.shakeT--; if (this.flashT > 0) this.flashT--;
     if (this.bannerT > 0) this.bannerT--;
     if (this.noticeT > 0 && --this.noticeT === 0) this.notice.show(false);
-    this.updateBanner();
+    this.updateBanner(); audio.duck(this.duckMode);
     if (this.hint && s.phase === 'fight' && s.phaseT > 150) { this.ui.drop([this.hint]); this.hint = null; }
     if (s.phase === 'matchEnd' && ++this.done > 40) {
       session.summary = { winner: s.winner!, wins: [...s.wins], maxCombo: [s.f[0].maxCombo, s.f[1].maxCombo] };
@@ -269,6 +268,12 @@ export class BattleScene extends BaseScene {
     }
     const target = StageView.clampCam((s.f[0].x + s.f[1].x) / 2 - VIEW_W / 2);
     this.cam = s.phase === 'intro' && s.phaseT <= 1 ? target : Math.abs(target - this.cam) < 0.5 ? target : this.cam + (target - this.cam) * 0.3;
+  }
+  /** KO 後到下一回合開始前，以及超必殺進行中（含飛行中的主體）壓低背景音樂 */
+  private get duckMode(): DuckMode {
+    const s = this.state;
+    if ((s.phase === 'roundEnd' || s.phase === 'matchEnd') && s.resultBy === 'ko') return 'ko';
+    return s.casts.length || s.shots.some((q) => q.kind === 'nova') || s.f.some((f) => f.state === 'attack' && !!f.move && moveOf(f.char, f.move).kind === 'super') ? 'super' : 'none';
   }
   private moveFx(): void {
     if (this.state.hitstop > 0) return;
@@ -377,6 +382,7 @@ export class BattleScene extends BaseScene {
   protected render(): void {
     const cam = this.cam, s = this.state;
     this.stageV.update(cam, this.arenaT);
+    if (!this.paused) audio.weather(this.arenaT / 60, this.stageV.lively && !this.vs);
     // 出招者畫在上層
     const top = this.supers.caster ?? (ACTING.has(s.f[1].state) && !ACTING.has(s.f[0].state) ? 1 : 0);
     this.world.moveBelow(this.views[1 - top].sprite, this.views[top].sprite); this.world.moveBelow<Phaser.GameObjects.GameObject>(this.supers.mid, this.views[top].sprite);

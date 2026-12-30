@@ -1,4 +1,4 @@
-"""重新產生全部素材：python3 tools/art/build.py [audio|stage|effects|font|portraits|fighters]
+"""重新產生全部素材：python3 tools/art/build.py [audio|hudface|effects|font|portraits|fighters]
 需求 Python 3.8+、numpy、scipy、Pillow、fontTools。輸出至 public/assets/。結果可重現（固定種子）。
 角色圖集需逐格算圖，REX 約 2 分鐘、RIN 約 5 分鐘；其餘約 1 分鐘。"""
 import os, subprocess, sys, wave
@@ -53,12 +53,10 @@ def audio():
 
 
 if __name__ == '__main__':
-    names = sys.argv[1:] or ['audio', 'stage', 'effects', 'font', 'portraits', 'fighters']
+    names = sys.argv[1:] or ['audio', 'hudface', 'effects', 'font', 'portraits', 'fighters']
     for n in names:
         if n == 'audio': audio()
         elif n == 'fighters':
             subprocess.run([sys.executable, os.path.join(HERE, 'painted', 'make.py')], check=True)
-        elif n == 'stage':
-            subprocess.run([sys.executable, os.path.join(HERE, 'harbor.py')], check=True)
-            subprocess.run([sys.executable, os.path.join(HERE, 'hd', 'stage.py'), 'gull'], check=True)      # 海鷗動畫
+        elif n == 'hudface': subprocess.run([sys.executable, os.path.join(HERE, 'hudface.py')], check=True)
         else: subprocess.run([sys.executable, os.path.join(HERE, 'hd', n + '.py')], check=True)

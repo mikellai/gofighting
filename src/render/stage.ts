@@ -49,6 +49,8 @@ export class StageView {
     this.back = scene.add.container(0, 0, [this.map, ...of('back')]);
     this.front = scene.add.container(0, 0, of('front'));
   }
+  /** 場景特效是否有在播放 */
+  get lively(): boolean { return this.fx.length > 0; }
   static clampCam(x: number): number { return Math.max(0, Math.min(STAGE_W - VIEW_W, x)); }
   /** ticks：場景自己的時鐘（60 分之一秒），暫停時不前進，畫面因此完全靜止 */
   update(cam: number, ticks: number): void {

@@ -16,7 +16,8 @@ export interface Settings {
   fxQuality: FxQuality;
   /** 場景特效強度 0～10 */
   fxPower: number;
-  music: number; sfx: number; mute: boolean;
+  /** 音量百分比 0～100：主音量、背景音樂、環境音效、戰鬥音效、角色語音 */
+  master: number; bgm: number; env: number; combat: number; voice: number; mute: boolean;
   devices: [DeviceChoice, DeviceChoice];
   keys: [KeyMap, KeyMap];
 }
@@ -29,7 +30,7 @@ export const RESERVED_KEYS: readonly string[] = ['Escape', 'Enter', 'F2', 'Tab',
 /** 系統要求減少動態效果時，場景特效預設關閉 */
 const calm = (): boolean => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false; } catch { return false; } };
 export const defaults = (): Settings => ({
-  version: 2, difficulty: 'normal', shake: 1, reduceFlash: false, fxQuality: calm() ? 'off' : 'high', fxPower: 10, music: 5, sfx: 8, mute: false,
+  version: 2, difficulty: 'normal', shake: 1, reduceFlash: false, fxQuality: calm() ? 'off' : 'high', fxPower: 10, master: 100, bgm: 62, env: 46, combat: 90, voice: 100, mute: false,
   devices: ['auto', 'auto'],
   keys: [
     { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD', LP: 'KeyF', HP: 'KeyG', LK: 'KeyH', HK: 'KeyJ' },
@@ -40,6 +41,10 @@ export const defaults = (): Settings => ({
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const oneOf = <T>(v: unknown, all: readonly T[], d: T): T => (all.includes(v as T) ? (v as T) : d);
 const level = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 10 ? v : d);
+
+const percent = (v: unknown, d: number): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : d);
+/** 音量增減一格：對齊到 5 的倍數 */
+export const stepVolume = (v: number, d: number): number => Math.max(0, Math.min(100, d > 0 ? Math.floor(v / 5) * 5 + 5 : Math.ceil(v / 5) * 5 - 5));
 
 /** 逐欄驗證；任何壞資料都回退到該欄預設值。鍵位有缺漏、保留鍵或衝突時整組還原。 */
 export function parseSettings(raw: string | null): Settings {
@@ -53,7 +58,10 @@ export function parseSettings(raw: string | null): Settings {
   d.reduceFlash = typeof o.reduceFlash === 'boolean' ? o.reduceFlash : d.reduceFlash;
   d.fxQuality = oneOf(o.fxQuality, ['high', 'low', 'off'] as const, d.fxQuality); d.fxPower = level(o.fxPower, d.fxPower);
   d.mute = typeof o.mute === 'boolean' ? o.mute : d.mute;
-  d.music = level(o.music, d.music); d.sfx = level(o.sfx, d.sfx);
+  // 舊版只有 0～10 的音樂與音效；玩家調整過（不是舊預設 5、8）才換算沿用
+  const old = (v: unknown, was: number, now: number): number => { const n = level(v, was); return n === was ? now : n * 10; };
+  d.bgm = percent(o.bgm, old(o.music, 5, d.bgm)); d.combat = percent(o.combat, old(o.sfx, 8, d.combat));
+  d.master = percent(o.master, d.master); d.env = percent(o.env, d.env); d.voice = percent(o.voice, d.voice);
   if (Array.isArray(o.devices) && o.devices.length === 2) {
     d.devices = o.devices.map((v) => oneOf(v, ['auto', 'keyboard', 'pad1', 'pad2'] as const, 'auto')) as Settings['devices'];
   }

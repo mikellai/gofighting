@@ -3,6 +3,7 @@ import { VIEW_H, VIEW_W } from './data/constants';
 import { input } from './input/manager';
 import { installTouch } from './input/touch';
 import { layout } from './services/layout';
+import { audio } from './services/audio';
 import { session } from './services/session';
 import { settings } from './services/settings';
 import { BootScene } from './scenes/boot';
@@ -33,5 +34,5 @@ layout.onCover = () => { input.releaseAll(); input.onBlur?.(); };
 layout.onScale = (rs) => game.scale.resize(VIEW_W * rs, VIEW_H * rs);
 
 // 開發環境才暴露的測試介面，正式建置不包含
-if (import.meta.env.DEV) Object.assign(window, { __bw: { game, session, settings, input, layout } });
+if (import.meta.env.DEV) Object.assign(window, { __bw: { game, session, settings, input, layout, audio } });
 if (import.meta.hot) import.meta.hot.accept(() => location.reload());

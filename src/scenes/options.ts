@@ -2,7 +2,7 @@ import { BaseScene } from './base';
 import { setBackdrop } from '../render/backdrop';
 import { audio } from '../services/audio';
 import { cycle, DIFFS, DIFF_LABEL } from '../services/session';
-import { ACTIONS, assignKey, keyConflict, settings, type Action, type DeviceChoice, type Settings } from '../services/settings';
+import { ACTIONS, assignKey, keyConflict, settings, stepVolume, type Action, type DeviceChoice, type Settings } from '../services/settings';
 import { fullscreenSupported, layout, toggleFullscreen, type Zone } from '../services/layout';
 import { input, type NavEvent } from '../input/manager';
 import type { UiText } from '../render/ui';
@@ -14,7 +14,7 @@ export const ACT_LABEL: Record<Action, string> = { up: '上', left: '左', down:
 export const keyLabel = (c: string): string => ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空白鍵', ShiftLeft: '左 Shift', ShiftRight: '右 Shift', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' } as Record<string, string>)[c] ?? c.replace(/^Key|^Digit/, '').replace(/^Numpad/, '數字鍵盤 ');
 
 export class OptionsScene extends BaseScene {
-  private page: 'main' | 0 | 1 = 'main'; private sel = 0;
+  private page: 'main' | 'audio' | 0 | 1 = 'main'; private sel = 0;
   private rows: Row[] = []; private els: UiText[] = []; private rowZones: Zone[] = []; private msg!: UiText; private hl!: UiText;
   /** 等待按鍵時墊在最下層的整頁熱區：點空白處取消 */
   private readonly blank: Zone = { x: 0, y: 0, w: 480, h: 270, tap: () => this.cancel() };
@@ -33,7 +33,7 @@ export class OptionsScene extends BaseScene {
   private set(p: Partial<Settings>): void { settings.update(p); }
   private mainRows(): Row[] {
     const v = (): Settings => settings.value;
-    const vol = (k: 'music' | 'sfx' | 'fxPower'): Row => ({ label: { music: '音樂音量', sfx: '音效音量', fxPower: '場景特效強度' }[k], value: () => '■'.repeat(v()[k]) + '□'.repeat(10 - v()[k]), change: (d) => this.set({ [k]: Math.max(0, Math.min(10, v()[k] + d)) }) });
+    const vol = (k: 'fxPower'): Row => ({ label: '場景特效強度', value: () => '■'.repeat(v()[k]) + '□'.repeat(10 - v()[k]), change: (d) => this.set({ [k]: Math.max(0, Math.min(10, v()[k] + d)) }) });
     const dev = (p: 0 | 1): Row => ({ label: `P${p + 1} 裝置`, value: () => DEV_LABEL[v().devices[p]], change: (d) => { const x: Settings['devices'] = [...v().devices]; x[p] = cycle(DEV, x[p], d); this.set({ devices: x }); } });
     const r: Row[] = [
       { label: '電腦難度', value: () => DIFF_LABEL[v().difficulty], change: (d) => this.set({ difficulty: cycle(DIFFS, v().difficulty, d) }) },
@@ -41,22 +41,28 @@ export class OptionsScene extends BaseScene {
       { label: '閃光減弱', value: () => (v().reduceFlash ? '開' : '關'), change: () => this.set({ reduceFlash: !v().reduceFlash }) },
       { label: '場景特效', value: () => ({ high: '精細', low: '省效能', off: '關閉' })[v().fxQuality], change: (d) => this.set({ fxQuality: cycle(['off', 'low', 'high'] as const, v().fxQuality, d) }) }, vol('fxPower'),
     ];
-    if (audio.available) r.push(vol('music'), vol('sfx'), { label: '靜音', value: () => (v().mute ? '開' : '關'), change: () => this.set({ mute: !v().mute }) });
+    if (audio.available) r.push({ label: '音量設定', value: () => (v().mute ? '靜音中　▶' : '▶'), act: () => this.open('audio') });
     r.push(dev(0), dev(1));
     r.push({ label: 'P1 按鍵設定', value: () => '▶', act: () => this.open(0) }, { label: 'P2 按鍵設定', value: () => '▶', act: () => this.open(1) });
     if (fullscreenSupported()) r.push({ label: '全螢幕', value: () => (document.fullscreenElement ? '開' : '關'), act: () => { void toggleFullscreen().then(() => this.paint()); } });
     r.push({ label: '恢復預設', value: () => '', act: () => { settings.reset(); this.note('已恢復預設設定'); } }, { label: '返回標題', value: () => '', act: () => this.leave() });
     return r;
   }
+  private audioRows(): Row[] {
+    const v = (): Settings => settings.value;
+    const vol = (k: 'master' | 'bgm' | 'env' | 'combat' | 'voice', label: string): Row => ({ label, value: () => `${'■'.repeat(Math.round(v()[k] / 10))}${'□'.repeat(10 - Math.round(v()[k] / 10))}　${v()[k]}%`, change: (d) => this.set({ [k]: stepVolume(v()[k], d) }) });
+    return [vol('master', '主音量'), vol('bgm', '背景音樂'), vol('env', '環境音效'), vol('combat', '戰鬥音效'), vol('voice', '角色語音'),
+      { label: '靜音', value: () => (v().mute ? '開' : '關'), change: () => this.set({ mute: !v().mute }) }, { label: '返回設定', value: () => '', act: () => this.leave() }];
+  }
   private keyRows(p: 0 | 1): Row[] {
     const r: Row[] = ACTIONS.map((a) => ({ label: ACT_LABEL[a], value: () => keyLabel(settings.value.keys[p][a]), act: () => this.rebind(p, a) }));
     r.push({ label: '返回設定', value: () => '', act: () => this.leave() });
     return r;
   }
-  private open(p: 0 | 1): void { this.mainSel = this.sel; this.mainPg = this.pg; this.pg = 0; this.page = p; this.sel = 0; this.show(); }
+  private open(p: 'audio' | 0 | 1): void { this.mainSel = this.sel; this.mainPg = this.pg; this.pg = 0; this.page = p; this.sel = 0; this.show(); }
   private show(): void {
     this.ui.drop(this.els); this.dropZones(this.rowZones); this.els = []; this.rowZones = [];
-    const all = this.page === 'main' ? this.mainRows() : this.keyRows(this.page);
+    const all = this.page === 'main' ? this.mainRows() : this.page === 'audio' ? this.audioRows() : this.keyRows(this.page);
     // 觸控時分頁，讓每列熱區達到 44 CSS px
     const per = layout.isTouch ? Math.max(3, Math.floor(200 / Math.ceil(44 / layout.scale))) - 1 : all.length;
     const pages = Math.ceil(all.length / per); this.pg %= pages;
@@ -71,7 +77,7 @@ export class OptionsScene extends BaseScene {
       const hover = (): void => { if (this.sel !== i && !this.waiting) { this.sel = i; this.paint(); } };
       this.rowZones.push(this.zone({ x: 80, y: y - 1, w: 200, h, hover, tap: tap(-1) }), this.zone({ x: 280, y: y - 1, w: 122, h, hover, tap: tap(1) }));
     });
-    this.note(this.page === 'main' ? '左右調整，確認鍵進入' : `設定 P${this.page + 1} 按鍵：選取動作後按新按鍵，已使用的按鍵會互換`);
+    this.note(this.page === 'main' ? '左右調整，確認鍵進入' : this.page === 'audio' ? '左右調整音量，設定會自動保存' : `設定 P${this.page + 1} 按鍵：選取動作後按新按鍵，已使用的按鍵會互換`);
     this.paint();
   }
   private rowH(): number { return Math.min(layout.isTouch ? 54 : 20, Math.floor(200 / this.rows.length)); }

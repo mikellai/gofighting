@@ -4,8 +4,9 @@
 
 - `title/harbor_duo.png` 是專案擁有者提供的「夕陽港灣雙鬥士」原檔，未縮小、未加濾鏡。`portraits/face_*.webp` 由它裁切而來。
 - `provide_data/Breakwater_Fighters_demo/` 是擁有者提供的手繪動作包（每人 18 張透明動作圖與一張立繪）。戰鬥角色與 `portraits/rex.webp`、`rin.webp` 都由它產生，請勿移動或改名。
+- `audio/stage/` 的六首場景音樂、六段環境音與煙火爆炸聲為擁有者提供的原檔（`provide_data/1230_2/Breakwater_Sound/`），未重新壓縮；`src/services/stageAudio.mjs` 也取自該包，內容未改。
 - 對戰的六張場景底圖 `maps/*.webp` 為擁有者提供的原檔（`provide_data/1230/Breakwater_Live/maps/`），未重新壓縮；動態特效 `src/render/weather.mjs` 與輪替 `src/services/stages.mjs` 也取自該包，內容未改。
-- 舊的對戰港景（遊戲已不載入；`stage/` 的 `sky`、`sea`、`dock`、`glint*`）與 HUD 頭像 `portraits/hud_*.webp` 取自擁有者提供的對戰示意圖 `03-fight.png`；被角色與 HUD 擋住的部分，以主選單原圖和同一張圖的乾淨區段補畫（`tools/art/harbor.py`）。
+- REX、RIN 的 HUD 頭像 `portraits/hud_{rex,rin}.webp` 裁自擁有者提供的對戰示意圖 `03-fight.png`（`tools/art/hudface.py`）。
 - 其餘素材由 `tools/art/` 的程式原創產生，沒有描摹任何現成遊戲的圖片、音樂或字型。
 - 授權由專案擁有者決定。介面中文使用玩家系統字型。
 
@@ -15,7 +16,7 @@
 python3 tools/art/build.py
 ```
 
-可只產生部分：`audio stage effects font portraits fighters`。**會覆寫 `public/assets/` 的同名檔案，換上手繪素材後請勿對該類別執行。**
+可只產生部分：`audio hudface effects font portraits fighters`。**會覆寫 `public/assets/` 的同名檔案，換上手繪素材後請勿對該類別執行。**
 
 ## 狀態
 
@@ -29,11 +30,9 @@ python3 tools/art/build.py
 | `fighters/rex_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | REX 基本動作，兩配色；由 18 張手繪動作圖產生 | 正式；缺的姿勢為組合 |
 | `fighters/rin_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | RIN 基本動作，兩配色；來源與做法同 REX | 正式；缺的姿勢為組合 |
 | `portraits/hud_{rex,rin}.webp` | 172×114 | 對戰血條旁的頭像 | 正式（裁自對戰示意圖） |
+| `audio/stage/music/{場景}.mp3`、`ambience/{場景}.mp3` | 40～52 秒、19 秒，立體聲 | 場景音樂與環境音，各自循環 | 正式 |
+| `audio/stage/events/burst.mp3` | 3 秒 | 煙火爆炸聲，只在綻放時播放 | 正式 |
 | `maps/{harbor,arena1～arena5}.webp` | 1672×941 | 六個對戰場景底圖；花火河町為無煙火版，煙火由程式繪製 | 正式 |
-| `stage/sky.webp`（以下 `stage/` 四列遊戲已不載入） | 1672×500 | 天空、城市、貨輪與吊車 | 正式造型，遮蔽處為補畫 |
-| `stage/sea.webp`、`glint{0,1,2}.webp` | 1672×152 | 海面與三層波光 | 同上 |
-| `stage/dock.webp` | 2676×461，透明背景 | 碼頭、欄杆、纜樁；兩側各延伸 502 px | 同上 |
-| `stage/gull.webp` | 4 倍解析度，四格 | 海鷗動畫 | 暫代 |
 | `fx/fx.webp`＋`fx.json` | 2048×2355，3 倍解析度 | 普通技命中與防禦火花、塵土；格反光圈已不使用；砲焰與原色弧光只供產生器取用，遊戲未直接使用 | 暫代 |
 | `specials/{角色}_{p1,p2}.webp`＋`.json` | 2.86 倍（原圖解析度，未縮放） | 六人的三招必殺、超必殺、勝利動畫與摔技的 13 個起手、受身、倒地、起身姿勢，兩配色 | 正式（取自 `provide_data/Breakwater_Specials_PNG/`；摔技姿勢取自 `provide_data/1228/Breakwater_Throw/preview.html`） |
 | `specials/{角色}_throw_{p1,p2}.webp` | 每單位 3.1～3.8 像素（原圖解析度，未縮放） | 六人專屬摔技 `throw-0～5`，兩配色 | 正式（取自 `provide_data/1229/Breakwater_Signature_Throws/frames/`，錨點與倍率依 `frames.json`） |
@@ -99,7 +98,7 @@ python3 tools/art/build.py
 - 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。
 - 打擊特效的位置由每段判定的 `tip`（拳腳前端）決定，取對手身上最靠近它的一點。
 
-`tools/art/rig.py`、`tools/art/poses.py` 與 `tools/art/hd/` 的 `rex.py`、`rin.py`、`make.py` 是先前的算圖版角色，遊戲已不使用。`tools/art/cutout/source/fight.png` 仍是港景的來源圖。
+`tools/art/cutout/source/fight.png` 是 REX、RIN 血條頭像的來源圖。
 
 缺檔時遊戲仍可進行：角色圖以半透明框代替，缺少的音效不發聲。
 
@@ -112,6 +111,5 @@ python3 tools/art/build.py
 - **優先補畫**：蹲下與空中攻擊，目前仍是現有圖的組合。
 - **動作**：關鍵姿勢之間直接切換，沒有中間格；走路只有同一側的腳步。
 - **立繪**：同角對戰時，P2 立繪沿用同一張圖，以邊框顏色區分。
-- **舞台**：示意圖只有一個畫面寬，碼頭兩側是延伸補畫；角色原本站立處的地板與海面紋理比原圖單純。
 - **HUD 頭像**：原圖只有 172×114，在 1920 寬以上的視窗會略為柔和。
 - **音樂**：單一合成循環。

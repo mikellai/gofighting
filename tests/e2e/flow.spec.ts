@@ -119,7 +119,7 @@ test('招式指令表：十二位角色的四招都列出，文字不超出畫�
 
 test('設定：改鍵保存、已使用的鍵互換、壞資料回復', async ({ page: p }) => {
   await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const capturing = (): Promise<unknown> => p.waitForFunction(() => __bw.input.capturing);
-  for (let i = 0; i < 10; i++) await press(p, 'ArrowDown');
+  for (let i = 0; i < 8; i++) await press(p, 'ArrowDown');
   await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'KeyK'); await expect(p.getByText('已設定為 K，並與 P2 的「輕拳 LP」互換')).toBeVisible(); expect(await p.evaluate(() => __bw.settings.value.keys.map((k: any) => k.LP))).toEqual(['KeyK', 'KeyF']);
   await press(p, 'Enter'); await capturing(); await press(p, 'Enter'); await expect(p.getByText(/Enter 為系統保留鍵/)).toBeVisible(); await press(p, 'Enter'); await capturing(); await press(p, 'Escape'); await expect(p.getByText('已取消')).toBeVisible();
   await press(p, 'Enter'); await capturing(); await press(p, 'KeyZ'); await expect(p.getByText('已設定為 Z')).toBeVisible();
