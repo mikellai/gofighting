@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { CharId } from '../core/types';
 import { CHAR_IDS } from '../data/moves';
 import { isTide } from '../data/tide';
+import type { Stage, StageId } from './stages.mjs';
 import { mergeSpecials, pages } from './specials';
 import { tideFx, tideFxNames, tideManifest, type TideMotion } from './tide';
 
@@ -42,7 +43,6 @@ export interface FxManifest { scale: number; filter?: 'linear' | 'nearest'; fram
 
 export const SFX = ['whiffL', 'whiffH', 'hitL', 'hitH', 'hitS', 'block', 'parry', 'jump', 'land', 'down', 'super', 'move', 'ok', 'back', 'deny', 'bell', 'ko'] as const;
 export type SfxName = (typeof SFX)[number];
-const STAGE = ['sky', 'sea', 'glint0', 'glint1', 'glint2', 'dock'] as const;
 export const SHADOW_RES = 3;
 
 /** 載入失敗的素材鍵；由 fallback 補上，遊戲仍可進入。 */
@@ -60,6 +60,8 @@ export const superTex = (c: CharId): string => `super_${c}`;
 export const waveTex = (c: CharId): string => `wave_${c}`;
 const hasWave = (c: CharId): boolean => c === 'rex' || c === 'rin';
 const hasSuperFx = (c: CharId): boolean => c !== 'kenji' && !isTide(c);
+/** 對戰場景底圖（1672×941 原圖） */
+export const mapTex = (id: StageId): string => `map_${id}`;
 export const charFxTex = (c: CharId): string => `charfx_${c}`;
 export const charFx = (c: CharId, n: string): FxCell[] | undefined => specials[c]?.fx[n];
 export const manifestOf = (c: CharId): FighterManifest => fighters[c]!;
@@ -73,8 +75,6 @@ export function queueAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.setPath('assets/');
   load.on('loaderror', (f: Phaser.Loader.File) => { missing.push(f.key); });
   for (const c of CHAR_IDS) if (isTide(c)) load.json(`tide_man_${c}`, `tide/${c}/motion.json`); else { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
-  for (const s of STAGE) load.image(s, `stage/${s}.webp`);
-  load.spritesheet('gull', 'stage/gull.webp', { frameWidth: 80, frameHeight: 48 });
   load.image('fx', 'fx/fx.webp'); load.json('fx_man', 'fx/fx.json');
   for (const s of SFX) load.audio(s, `audio/${s}.wav`);
   load.audio('bgm', 'audio/bgm.wav');
@@ -99,9 +99,6 @@ export function finalizeAssets(scene: Phaser.Scene): void {
     if (s) specials[c] = s;
     fighters[c] = m ? (s ? mergeSpecials(m, s) : m) : fallbackManifest(c);
   }
-  canvasTex(tex, 'sky', 1672, 500, (g) => { g.fillStyle = '#6c3f7a'; g.fillRect(0, 0, 1672, 500); });
-  canvasTex(tex, 'dock', 2676, 461, (g) => { g.fillStyle = '#4b4567'; g.fillRect(0, 160, 2676, 301); });
-  for (const k of [...STAGE, 'gull']) canvasTex(tex, k, 1, 1);
   const m = scene.cache.json.get('fx_man') as FxManifest | undefined;
   fx = m?.frames && tex.exists('fx') ? m : { scale: 1, frames: {} };
   if (tex.exists('fx')) { const t = tex.get('fx'); sample(t, fx.filter); for (const [n, fr] of Object.entries(fx.frames)) fr.forEach((q, i) => t.add(`${n}${i}`, 0, ...q.rect)); }
@@ -112,6 +109,19 @@ export function finalizeAssets(scene: Phaser.Scene): void {
     const q = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2); q.addColorStop(0, `rgba(10,8,28,${0.85 - i * 0.15})`); q.addColorStop(0.55, `rgba(10,8,28,${0.62 - i * 0.14})`); q.addColorStop(1, 'rgba(10,8,28,0)');
     g.fillStyle = q; g.fillRect(0, 0, W, W);
   });
+}
+
+/** 只載入這場的底圖，並釋放上一場的；載入完成後才進入對戰，不會閃白或新舊混用。 */
+export function queueStage(scene: Phaser.Scene, s: Stage): void {
+  scene.load.setBaseURL(import.meta.env.BASE_URL); scene.load.setPath('assets/');
+  const key = mapTex(s.id);
+  for (const k of scene.textures.getTextureKeys()) if (k.startsWith('map_') && k !== key) scene.textures.remove(k);
+  if (!scene.textures.exists(key)) scene.load.image(key, s.file);
+}
+/** 缺圖時以天空與地面兩色替代，仍可對戰 */
+export function finalizeStage(scene: Phaser.Scene, s: Stage): void {
+  canvasTex(scene.textures, mapTex(s.id), s.width, s.height, (g) => { g.fillStyle = '#6c3f7a'; g.fillRect(0, 0, s.width, s.height); g.fillStyle = '#4b4567'; g.fillRect(0, s.height * 0.7, s.width, s.height); });
+  sample(scene.textures.get(mapTex(s.id)));
 }
 
 /** 排入這場需要的角色圖集，並釋放用不到的，避免大型貼圖長期佔用記憶體。 */

@@ -119,7 +119,7 @@ test('招式指令表：十二位角色的四招都列出，文字不超出畫�
 
 test('設定：改鍵保存、已使用的鍵互換、壞資料回復', async ({ page: p }) => {
   await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const capturing = (): Promise<unknown> => p.waitForFunction(() => __bw.input.capturing);
-  for (let i = 0; i < 8; i++) await press(p, 'ArrowDown');
+  for (let i = 0; i < 10; i++) await press(p, 'ArrowDown');
   await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'KeyK'); await expect(p.getByText('已設定為 K，並與 P2 的「輕拳 LP」互換')).toBeVisible(); expect(await p.evaluate(() => __bw.settings.value.keys.map((k: any) => k.LP))).toEqual(['KeyK', 'KeyF']);
   await press(p, 'Enter'); await capturing(); await press(p, 'Enter'); await expect(p.getByText(/Enter 為系統保留鍵/)).toBeVisible(); await press(p, 'Enter'); await capturing(); await press(p, 'Escape'); await expect(p.getByText('已取消')).toBeVisible();
   await press(p, 'Enter'); await capturing(); await press(p, 'KeyZ'); await expect(p.getByText('已設定為 Z')).toBeVisible();
@@ -168,7 +168,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080], [844, 390], [390, 844]] as cons
     const meter = await p.evaluate(() => { const pad = document.querySelector('.pad-dir')!, q = __bw.layout.local(document.getElementById('frame'), 0, 0), k = pad.getBoundingClientRect(), z = __bw.layout.turned ? __bw.layout.toLogical(k.left, k.top) : __bw.layout.toLogical(k.left, k.bottom); return [q.w > q.h, z.y]; }); expect(meter[0]).toBe(true); expect(meter[1]).toBeLessThan(253);
     // 同時按方向與攻擊，再 pointercancel
     const fire = (sel: string, type: string, id: number, x: number, y: number): Promise<void> => p.locator(sel).dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true });
-    await p.waitForFunction(() => document.querySelector('#touch.free')); await fire('.pad-dir', 'pointerdown', 11, d.x + d.width / 2, d.y + d.height / 2); await fire('.pad-dir', 'pointermove', 11, ...(turned ? [d.x + d.width / 2, d.y + d.height - 8] as const : [d.x + d.width - 8, d.y + d.height / 2] as const)); await fire('.pad-atk', 'pointerdown', 12, turned ? a.x + a.width - 20 : a.x + 20, a.y + 20);
+    await fire('.pad-dir', 'pointerdown', 11, ...(turned ? [d.x + d.width / 2, d.y + d.height - 8] as const : [d.x + d.width - 8, d.y + d.height / 2] as const)); await fire('.pad-atk', 'pointerdown', 12, turned ? a.x + a.width - 20 : a.x + 20, a.y + 20);
     expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(8 | 16); await fire('.pad-dir', 'pointercancel', 11, 0, 0); expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(16);
     await fire('.pad-atk', 'pointerup', 12, 0, 0); expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(0);
   } else { expect(r.width).toBeGreaterThan(w - 2); expect(await p.evaluate(() => __bw.game.scale.width)).toBeGreaterThanOrEqual(Math.min(1920, r.width)); }

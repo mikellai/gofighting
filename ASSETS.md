@@ -4,7 +4,8 @@
 
 - `title/harbor_duo.png` 是專案擁有者提供的「夕陽港灣雙鬥士」原檔，未縮小、未加濾鏡。`portraits/face_*.webp` 由它裁切而來。
 - `provide_data/Breakwater_Fighters_demo/` 是擁有者提供的手繪動作包（每人 18 張透明動作圖與一張立繪）。戰鬥角色與 `portraits/rex.webp`、`rin.webp` 都由它產生，請勿移動或改名。
-- 對戰港景（`stage/` 的 `sky`、`sea`、`dock`、`glint*`）與 HUD 頭像 `portraits/hud_*.webp` 取自擁有者提供的對戰示意圖 `03-fight.png`；被角色與 HUD 擋住的部分，以主選單原圖和同一張圖的乾淨區段補畫（`tools/art/harbor.py`）。
+- 對戰的六張場景底圖 `maps/*.webp` 為擁有者提供的原檔（`provide_data/1230/Breakwater_Live/maps/`），未重新壓縮；動態特效 `src/render/weather.mjs` 與輪替 `src/services/stages.mjs` 也取自該包，內容未改。
+- 舊的對戰港景（遊戲已不載入；`stage/` 的 `sky`、`sea`、`dock`、`glint*`）與 HUD 頭像 `portraits/hud_*.webp` 取自擁有者提供的對戰示意圖 `03-fight.png`；被角色與 HUD 擋住的部分，以主選單原圖和同一張圖的乾淨區段補畫（`tools/art/harbor.py`）。
 - 其餘素材由 `tools/art/` 的程式原創產生，沒有描摹任何現成遊戲的圖片、音樂或字型。
 - 授權由專案擁有者決定。介面中文使用玩家系統字型。
 
@@ -28,7 +29,8 @@ python3 tools/art/build.py
 | `fighters/rex_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | REX 基本動作，兩配色；由 18 張手繪動作圖產生 | 正式；缺的姿勢為組合 |
 | `fighters/rin_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，3.5 倍解析度，2 頁 | RIN 基本動作，兩配色；來源與做法同 REX | 正式；缺的姿勢為組合 |
 | `portraits/hud_{rex,rin}.webp` | 172×114 | 對戰血條旁的頭像 | 正式（裁自對戰示意圖） |
-| `stage/sky.webp` | 1672×500 | 天空、城市、貨輪與吊車 | 正式造型，遮蔽處為補畫 |
+| `maps/{harbor,arena1～arena5}.webp` | 1672×941 | 六個對戰場景底圖；花火河町為無煙火版，煙火由程式繪製 | 正式 |
+| `stage/sky.webp`（以下 `stage/` 四列遊戲已不載入） | 1672×500 | 天空、城市、貨輪與吊車 | 正式造型，遮蔽處為補畫 |
 | `stage/sea.webp`、`glint{0,1,2}.webp` | 1672×152 | 海面與三層波光 | 同上 |
 | `stage/dock.webp` | 2676×461，透明背景 | 碼頭、欄杆、纜樁；兩側各延伸 502 px | 同上 |
 | `stage/gull.webp` | 4 倍解析度，四格 | 海鷗動畫 | 暫代 |
@@ -77,7 +79,7 @@ python3 tools/art/build.py
 
 動作命名：`idle walkF walkB crouch guard crouchGuard guardHit crouchGuardHit jump …`（`*Hit` 為擋下攻擊的後座，缺少時自動退回防禦姿勢）；攻擊為 `5`（站）、`2`（蹲）、`j`（空中）加 `LP HP LK HK`；必殺為 `<角色>_special1`～`3`、`<角色>_super`，另有 `win`。
 
-舞台圖層以 1672 px＝480 邏輯單位計，位置與視差寫在 `src/render/stage.ts`。HUD 為 SVG，版面座標與示意圖相同，寫在 `src/render/hud.ts`，顏色在 `src/style.css`。
+對戰底圖比畫面大 15%，隨鏡頭平移；各圖地面上緣的比例寫在 `src/render/stage.ts` 的 `FLOOR`，換圖時需一併調整。HUD 為 SVG，版面座標與示意圖相同，寫在 `src/render/hud.ts`，顏色在 `src/style.css`。
 
 舞台、肖像、音效直接覆寫同名檔即可，比例請維持不變。檔名集中在 `src/services/assets.ts` 與 `src/render/backdrop.ts`。
 

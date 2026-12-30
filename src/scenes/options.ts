@@ -33,12 +33,13 @@ export class OptionsScene extends BaseScene {
   private set(p: Partial<Settings>): void { settings.update(p); }
   private mainRows(): Row[] {
     const v = (): Settings => settings.value;
-    const vol = (k: 'music' | 'sfx'): Row => ({ label: k === 'music' ? '音樂音量' : '音效音量', value: () => '■'.repeat(v()[k]) + '□'.repeat(10 - v()[k]), change: (d) => this.set({ [k]: Math.max(0, Math.min(10, v()[k] + d)) }) });
+    const vol = (k: 'music' | 'sfx' | 'fxPower'): Row => ({ label: { music: '音樂音量', sfx: '音效音量', fxPower: '場景特效強度' }[k], value: () => '■'.repeat(v()[k]) + '□'.repeat(10 - v()[k]), change: (d) => this.set({ [k]: Math.max(0, Math.min(10, v()[k] + d)) }) });
     const dev = (p: 0 | 1): Row => ({ label: `P${p + 1} 裝置`, value: () => DEV_LABEL[v().devices[p]], change: (d) => { const x: Settings['devices'] = [...v().devices]; x[p] = cycle(DEV, x[p], d); this.set({ devices: x }); } });
     const r: Row[] = [
       { label: '電腦難度', value: () => DIFF_LABEL[v().difficulty], change: (d) => this.set({ difficulty: cycle(DIFFS, v().difficulty, d) }) },
       { label: '畫面震動', value: () => ['關閉', '標準', '強'][v().shake], change: (d) => this.set({ shake: cycle([0, 1, 2] as const, v().shake, d) }) },
       { label: '閃光減弱', value: () => (v().reduceFlash ? '開' : '關'), change: () => this.set({ reduceFlash: !v().reduceFlash }) },
+      { label: '場景特效', value: () => ({ high: '精細', low: '省效能', off: '關閉' })[v().fxQuality], change: (d) => this.set({ fxQuality: cycle(['off', 'low', 'high'] as const, v().fxQuality, d) }) }, vol('fxPower'),
     ];
     if (audio.available) r.push(vol('music'), vol('sfx'), { label: '靜音', value: () => (v().mute ? '開' : '關'), change: () => this.set({ mute: !v().mute }) });
     r.push(dev(0), dev(1));

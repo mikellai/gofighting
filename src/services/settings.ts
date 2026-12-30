@@ -1,4 +1,5 @@
 import type { Difficulty } from '../ai/cpu';
+import type { FxQuality } from '../render/weather.mjs';
 
 export type Action = 'up' | 'left' | 'down' | 'right' | 'LP' | 'HP' | 'LK' | 'HK';
 export const ACTIONS: readonly Action[] = ['up', 'left', 'down', 'right', 'LP', 'HP', 'LK', 'HK'];
@@ -11,6 +12,10 @@ export interface Settings {
   /** 0 關閉、1 標準、2 強 */
   shake: 0 | 1 | 2;
   reduceFlash: boolean;
+  /** 場景動態特效：精細、省效能、關閉 */
+  fxQuality: FxQuality;
+  /** 場景特效強度 0～10 */
+  fxPower: number;
   music: number; sfx: number; mute: boolean;
   devices: [DeviceChoice, DeviceChoice];
   keys: [KeyMap, KeyMap];
@@ -21,8 +26,10 @@ const KEY = 'gofighting.settings';
 const OLD_KEY = 'breakwater.settings';
 export const RESERVED_KEYS: readonly string[] = ['Escape', 'Enter', 'F2', 'Tab', 'KeyR'];
 
+/** 系統要求減少動態效果時，場景特效預設關閉 */
+const calm = (): boolean => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false; } catch { return false; } };
 export const defaults = (): Settings => ({
-  version: 2, difficulty: 'normal', shake: 1, reduceFlash: false, music: 5, sfx: 8, mute: false,
+  version: 2, difficulty: 'normal', shake: 1, reduceFlash: false, fxQuality: calm() ? 'off' : 'high', fxPower: 10, music: 5, sfx: 8, mute: false,
   devices: ['auto', 'auto'],
   keys: [
     { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD', LP: 'KeyF', HP: 'KeyG', LK: 'KeyH', HK: 'KeyJ' },
@@ -44,6 +51,7 @@ export function parseSettings(raw: string | null): Settings {
   d.difficulty = oneOf(o.difficulty, ['easy', 'normal', 'hard'] as const, d.difficulty);
   d.shake = oneOf(o.shake, [0, 1, 2] as const, d.shake);
   d.reduceFlash = typeof o.reduceFlash === 'boolean' ? o.reduceFlash : d.reduceFlash;
+  d.fxQuality = oneOf(o.fxQuality, ['high', 'low', 'off'] as const, d.fxQuality); d.fxPower = level(o.fxPower, d.fxPower);
   d.mute = typeof o.mute === 'boolean' ? o.mute : d.mute;
   d.music = level(o.music, d.music); d.sfx = level(o.sfx, d.sfx);
   if (Array.isArray(o.devices) && o.devices.length === 2) {

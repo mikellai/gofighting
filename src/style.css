@@ -117,11 +117,7 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
 .pad-dir, .pad-atk, .pad-pause, .pad-throw { position: absolute; pointer-events: auto; touch-action: none; }
 .pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; }
-/* 浮動搖桿的感應區：對戰中左側整片（避開上方血條與訓練按鈕），其他按鍵疊在上面 */
-.pad-zone { position: absolute; left: 0; bottom: 0; top: 26%; width: 45%; touch-action: none; }
-.free .pad-zone { pointer-events: auto; }
-.portrait .pad-zone { top: 52%; }
-.pad-dir { opacity: .6; }
+.pad-dir { opacity: .8; }
 .pad-dir.held { opacity: 1; }
 /* 觸控範圍比看得到的底盤大一圈（底盤為 2/3），拇指稍微偏離也能操作。透明搖桿：底盤只有細圈與方向記號，搖桿頭跟著手指 */
 .pad-dir svg { position: absolute; left: 16.67%; top: 16.67%; width: 66.67%; height: 66.67%; pointer-events: none; }

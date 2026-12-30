@@ -13,10 +13,10 @@ import { Hud } from '../render/hud';
 import { drawDebug } from '../render/debug';
 import { audio } from '../services/audio';
 import { layout, type Zone } from '../services/layout';
-import { ladder, session } from '../services/session';
+import { ladder, nextArena, session } from '../services/session';
 import { settings } from '../services/settings';
 import { input, type NavEvent } from '../input/manager';
-import { releaseTouch, setFreeStick } from '../input/touch';
+import { releaseTouch } from '../input/touch';
 import { toDir } from '../input/command';
 import { createMatch, resetRound, step } from '../core/sim';
 import { Btn, type AttackButton, type CharId, type InputMask, type MatchState, type SimEvent } from '../core/types';
@@ -24,9 +24,10 @@ import { CHARS, moveOf } from '../data/moves';
 import { GROUND_Y, VIEW_W } from '../data/constants';
 import { CpuPlayer } from '../ai/cpu';
 import { TrainingDummy, type DummyMode } from '../ai/dummy';
-import { finalizeFighters, queueFighters, type Pal } from '../services/assets';
+import { finalizeFighters, finalizeStage, queueFighters, queueStage, type Pal } from '../services/assets';
 import { setBackdrop } from '../render/backdrop';
 import { Portrait } from '../render/portrait';
+import type { Stage } from '../services/stages.mjs';
 import type { UiText } from '../render/ui';
 import { keyLabel } from './options';
 import { VFX } from '../render/vfxtex';
@@ -50,6 +51,10 @@ const SWING: Record<string, { fx: string; at: number; x: number; y: number }[]> 
 
 export class BattleScene extends BaseScene {
   state!: MatchState;
+  /** 這場的場景；同一場的各回合不變 */
+  arena!: Stage;
+  /** 場景特效的時鐘，暫停時不前進，每場從頭開始 */
+  private arenaT = 0;
   private stageV!: StageView; private views!: [FighterView, FighterView]; private fx!: FxPool; private chi!: ChiView; private shake = new ScreenShake(); private waves!: WaveView; private tide!: TideView; private supers!: SuperView; private superNames!: [UiText, UiText]; private hud!: Hud;
   private world!: Phaser.GameObjects.Container; private dim!: Phaser.GameObjects.Rectangle; private flashR!: Phaser.GameObjects.Rectangle;
   private banner!: UiText; private bannerKey = ''; private dbg!: Phaser.GameObjects.Graphics; private dbgLabels!: [UiText, UiText]; private debug = false;
@@ -65,8 +70,8 @@ export class BattleScene extends BaseScene {
   constructor() { super('Battle'); }
   private get pals(): [Pal, Pal] { return ['p1', session.setup.p1 === session.setup.p2 ? 'p2' : 'p1']; }
   private get need(): [readonly [CharId, Pal], readonly [CharId, Pal]] { return [[session.setup.p1, this.pals[0]], [session.setup.p2, this.pals[1]]]; }
-  /** 只載入這場用到的角色圖集 */
-  preload(): void { setBackdrop('menu'); queueFighters(this, this.need);
+  /** 只載入這場用到的角色圖集與場景底圖 */
+  preload(): void { setBackdrop('menu'); this.arena = nextArena(); this.arenaT = 0; queueFighters(this, this.need); queueStage(this, this.arena);
     if (!this.load.list.size) return;
     const bar = this.ui.box(144, 131, 192, 2, { cls: 'boot', html: '<i></i>' }), step = (p: number): void => { (bar.el.firstElementChild as HTMLElement).style.width = `${Math.round(p * 100)}%`; };
     this.ui.text(240, 138, '載入角色中…', { size: 9, align: 'center', min: 12 });
@@ -83,14 +88,14 @@ export class BattleScene extends BaseScene {
     this.paused = false; this.menu = null; this.done = 0; this.cam = 144; this.shakeT = this.flashT = this.bannerT = 0;
     this.hist = []; this.lastHist = ''; this.histN = 0; this.comboMax = 0; this.lastDmg = 0; this.lastCombo = [0, 0]; this.chips = []; this.histEl = this.dmgEl = this.hint = null;
 
-    const pals = this.pals; finalizeFighters(this, this.need); setBackdrop('off'); this.bannerKey = '';
-    this.stageV = new StageView(this);
+    const pals = this.pals; finalizeFighters(this, this.need); finalizeStage(this, this.arena); setBackdrop('off'); this.bannerKey = '';
+    this.stageV = new StageView(this, this.arena);
     this.dim = this.add.rectangle(0, 0, VIEW_W, 270, 0x0c0a24, 0.8).setOrigin(0).setVisible(false);
     this.views = [new FighterView(this, st.p1, pals[0]), new FighterView(this, st.p2, pals[1])];
     const fxLayer = this.add.container(0, 0);
     this.fx = new FxPool(this, fxLayer);
     this.shake.clear(); this.chi = new ChiView(this, this.shake); this.supers = new SuperView(this, this.chi, this.shake, [st.p1, st.p2]); this.waves = new WaveView(this, this.chi, this.shake); this.tide = new TideView(this, this.chi, this.shake);
-    this.world = this.add.container(0, 0, [this.stageV.back, this.dim, this.views[0].shadow, this.views[1].shadow, this.chi.back, this.supers.back, this.views[1].sprite, this.supers.mid, this.views[0].sprite, this.supers.front, this.waves.layer, this.tide.layer, this.chi.front, fxLayer]);
+    this.world = this.add.container(0, 0, [this.stageV.back, this.dim, this.views[0].shadow, this.views[1].shadow, this.chi.back, this.supers.back, this.views[1].sprite, this.supers.mid, this.views[0].sprite, this.supers.front, this.waves.layer, this.tide.layer, this.chi.front, fxLayer, this.stageV.front]);
     this.dbg = this.add.graphics();
     this.hud = new Hud(this.ui, this.state, st.mode === 'cpu');
     this.flashR = this.add.rectangle(0, 0, VIEW_W, 270, 0xfff0ca, 0.26).setOrigin(0).setVisible(false);
@@ -120,7 +125,7 @@ export class BattleScene extends BaseScene {
     this.vsT = VS_TICKS;
     this.zoneVs = this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { this.vsT = Math.min(this.vsT, 1); } });
   }
-  private zoneVs: Zone | null = null; private free = false;
+  private zoneVs: Zone | null = null;
   private endVs(): void {
     if (this.vs) this.ui.drop(this.vs.all); this.vs = null; if (this.zoneVs) this.dropZones([this.zoneVs]); this.zoneVs = null;
     if (!session.hintShown) {
@@ -237,6 +242,7 @@ export class BattleScene extends BaseScene {
   // ── 模擬 ──
   protected tick(): void {
     if (this.paused) return;
+    this.arenaT++;
     if (this.vs) {
       this.vsT--;
       const k = Math.min(1, (VS_TICKS - this.vsT) / 12), off = (1 - k) * (1 - k) * 120;
@@ -370,8 +376,7 @@ export class BattleScene extends BaseScene {
   }
   protected render(): void {
     const cam = this.cam, s = this.state;
-    const free = !this.paused && !this.vs && !this.done; if (free !== this.free) setFreeStick(this.free = free);
-    this.stageV.update(cam, this.clock);
+    this.stageV.update(cam, this.arenaT);
     // 出招者畫在上層
     const top = this.supers.caster ?? (ACTING.has(s.f[1].state) && !ACTING.has(s.f[0].state) ? 1 : 0);
     this.world.moveBelow(this.views[1 - top].sprite, this.views[top].sprite); this.world.moveBelow<Phaser.GameObjects.GameObject>(this.supers.mid, this.views[top].sprite);
@@ -386,7 +391,7 @@ export class BattleScene extends BaseScene {
     this.hud.draw(s);
     drawDebug(this.dbg, s, cam, this.dbgLabels, this.debug && !this.menu);
   }
-  protected onShutdown(): void { layout.setBattle(false); releaseTouch(); setFreeStick(this.free = false); this.menu = null; this.vs = null; this.cpu = null; }
+  protected onShutdown(): void { layout.setBattle(false); releaseTouch(); this.stageV?.destroy(); this.menu = null; this.vs = null; this.cpu = null; }
   /** 測試用：目前特效數量 */
   get fxCount(): number { return this.fx.count + this.chi.count + this.supers.count + this.tide.count; }
 }
