@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { assignKey, defaults, keyConflict, parseSettings } from '../../src/services/settings';
 import { Latch, padMask, padOwner } from '../../src/input/manager';
-import { touchBits, TouchTracker } from '../../src/input/touch';
+import { stickAt, STICK_REACH, touchBits, TouchTracker } from '../../src/input/touch';
 import { fitCanvas, renderScale } from '../../src/services/layout';
 import { attackFrame, frameAt, isLow, poseOf } from '../../src/render/anim';
 import { moves as AREA } from '../../src/core/supers.mjs';
@@ -52,6 +52,9 @@ describe('裝置', () => {
     t.set(1, touchBits('dir', 130, 70, 140, 140)); t.set(2, touchBits('atk', 10, 10, 140, 140)); expect(m).toBe(Btn.R | Btn.LP);
     t.set(1, touchBits('dir', 125, 125, 140, 140)); expect(m).toBe(Btn.R | Btn.D | Btn.LP);
     t.end(1); expect(m).toBe(Btn.LP); t.clear(); expect(m).toBe(0); expect(touchBits('dir', 70, 70, 140, 140)).toBe(0);
+    // 搖桿頭：範圍內跟著手指，滑出底盤停在同方向的邊緣
+    expect(stickAt(70, 70, 140, 140)).toEqual([0, 0]); expect(stickAt(84, 70, 140, 140)[0]).toBeCloseTo(0.1);
+    const [x, y] = stickAt(400, 400, 140, 140); expect(Math.hypot(x, y)).toBeCloseTo(STICK_REACH); expect(x).toBeCloseTo(y); expect(touchBits('dir', 400, 400, 140, 140)).toBe(Btn.R | Btn.D);
   });
   it('等比填滿視窗，Render Scale 隨像素密度調整', () => {
     expect(fitCanvas(1920, 1080).scale).toBe(4); expect(fitCanvas(1366, 768).w).toBeGreaterThan(1360);

@@ -113,18 +113,22 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 @media (prefers-reduced-motion: reduce) { .banner b, .hud .combo b, .title .item.on svg, .hud .bar.low .hp, .hud .seg.max { animation: none; } }
 
 #touch { position: absolute; inset: 0; pointer-events: none; padding: inherit; }
-#touch i { font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #cfd6ee; }
+#touch i { font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(226, 232, 250, .8); }
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
 .pad-dir, .pad-atk, .pad-pause, .pad-throw { position: absolute; pointer-events: auto; touch-action: none; }
-.pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 2px; }
-.pad-dir i { background: #1b2440; border: 1px solid #39355a; border-radius: 6px; font-size: 18px; }
-.pad-dir b { background: #131a30; border-radius: 6px; }
+.pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; }
+/* 透明搖桿：底盤只有細圈與方向記號，搖桿頭跟著手指 */
+.pad-dir svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pad-dir circle { fill: rgba(16, 22, 44, .16); stroke: rgba(255, 255, 255, .34); stroke-width: 1.4; }
+.pad-dir path { fill: rgba(255, 255, 255, .4); }
+.pad-dir b { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .42), rgba(200, 214, 255, .16) 70%); border: 1.5px solid rgba(255, 255, 255, .5); }
+.pad-dir.on b { background: radial-gradient(circle at 38% 32%, rgba(255, 206, 168, .6), rgba(255, 135, 72, .32) 70%); border-color: rgba(255, 190, 140, .8); }
 .pad-atk { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 8px; }
-.pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: #1b2440; border: 2px solid #39355a; }
-.pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { border-color: #ff8748; }
-.pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { border-color: #42dfcf; }
-#touch .on { background: #ff8748; color: #101628; }
-.pad-throw { right: calc(var(--sr) + 154px); bottom: calc(var(--sb) + 26px); width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 2px solid #ffc64a; background: #1b2440; color: #fff0ca; font: 700 17px/1.1 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
+.pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: rgba(16, 22, 44, .16); border: 1.5px solid; text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }
+.pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { border-color: rgba(255, 135, 72, .55); }
+.pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { border-color: rgba(66, 223, 207, .55); }
+#touch [data-bit].on { background: rgba(255, 135, 72, .5); color: #fff; }
+.pad-throw { right: calc(var(--sr) + 154px); bottom: calc(var(--sb) + 26px); width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 1.5px solid rgba(255, 198, 74, .55); background: rgba(16, 22, 44, .16); color: rgba(255, 240, 202, .85); text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; font: 700 17px/1.1 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
 .pad-throw small { display: block; font-size: 9px; }
 .pad-pause { left: calc(var(--sl) + 54px); top: calc(var(--st) + 10px); width: 46px; height: 46px; border-radius: 8px; border: 1px solid #39355a; background: #1b2440; color: #fff0ca; font-size: 16px; }
 .portrait #stage { flex-direction: column; justify-content: flex-start; }
@@ -144,9 +148,8 @@ html.tall body { height: 300vh; }
 @media (prefers-reduced-motion: reduce) { #swipe i { animation: none; } }
 #rotate { font-size: 13px; color: #9aa6c8; margin: 14px 0; }
 /* 橫向：半透明疊在滿版畫面上，讓出底部的 POWER 量表；暫停鍵放在兩條量表之間 */
-body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }
-body:not(.portrait) .pad-throw { bottom: calc(var(--sb) + var(--u) * 20); opacity: .78; }
-body:not(.portrait) .pad-dir b { background: rgba(19, 26, 48, .5); }
+body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk { bottom: calc(var(--sb) + var(--u) * 20); }
+body:not(.portrait) .pad-throw { bottom: calc(var(--sb) + var(--u) * 20); }
 body:not(.portrait) .pad-pause { left: calc(50% - 22px); top: auto; bottom: calc(var(--sb) + 4px); width: 44px; height: 44px; opacity: .78; }
 
 /* 超必殺招名：書法感粗明體，底下一道斜切的紅色筆刷 */
