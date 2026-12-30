@@ -16,7 +16,7 @@ import { layout, type Zone } from '../services/layout';
 import { ladder, session } from '../services/session';
 import { settings } from '../services/settings';
 import { input, type NavEvent } from '../input/manager';
-import { releaseTouch } from '../input/touch';
+import { releaseTouch, setFreeStick } from '../input/touch';
 import { toDir } from '../input/command';
 import { createMatch, resetRound, step } from '../core/sim';
 import { Btn, type AttackButton, type CharId, type InputMask, type MatchState, type SimEvent } from '../core/types';
@@ -120,7 +120,7 @@ export class BattleScene extends BaseScene {
     this.vsT = VS_TICKS;
     this.zoneVs = this.zone({ x: 0, y: 0, w: 480, h: 270, tap: () => { this.vsT = Math.min(this.vsT, 1); } });
   }
-  private zoneVs: Zone | null = null;
+  private zoneVs: Zone | null = null; private free = false;
   private endVs(): void {
     if (this.vs) this.ui.drop(this.vs.all); this.vs = null; if (this.zoneVs) this.dropZones([this.zoneVs]); this.zoneVs = null;
     if (!session.hintShown) {
@@ -370,6 +370,7 @@ export class BattleScene extends BaseScene {
   }
   protected render(): void {
     const cam = this.cam, s = this.state;
+    const free = !this.paused && !this.vs && !this.done; if (free !== this.free) setFreeStick(this.free = free);
     this.stageV.update(cam, this.clock);
     // 出招者畫在上層
     const top = this.supers.caster ?? (ACTING.has(s.f[1].state) && !ACTING.has(s.f[0].state) ? 1 : 0);
@@ -385,7 +386,7 @@ export class BattleScene extends BaseScene {
     this.hud.draw(s);
     drawDebug(this.dbg, s, cam, this.dbgLabels, this.debug && !this.menu);
   }
-  protected onShutdown(): void { layout.setBattle(false); releaseTouch(); this.menu = null; this.vs = null; this.cpu = null; }
+  protected onShutdown(): void { layout.setBattle(false); releaseTouch(); setFreeStick(this.free = false); this.menu = null; this.vs = null; this.cpu = null; }
   /** 測試用：目前特效數量 */
   get fxCount(): number { return this.fx.count + this.chi.count + this.supers.count + this.tide.count; }
 }

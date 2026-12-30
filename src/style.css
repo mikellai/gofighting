@@ -117,11 +117,17 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
 .pad-dir, .pad-atk, .pad-pause, .pad-throw { position: absolute; pointer-events: auto; touch-action: none; }
 .pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; }
-/* 透明搖桿：底盤只有細圈與方向記號，搖桿頭跟著手指 */
-.pad-dir svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* 浮動搖桿的感應區：對戰中左側整片（避開上方血條與訓練按鈕），其他按鍵疊在上面 */
+.pad-zone { position: absolute; left: 0; bottom: 0; top: 26%; width: 45%; touch-action: none; }
+.free .pad-zone { pointer-events: auto; }
+.portrait .pad-zone { top: 52%; }
+.pad-dir { opacity: .6; }
+.pad-dir.held { opacity: 1; }
+/* 觸控範圍比看得到的底盤大一圈（底盤為 2/3），拇指稍微偏離也能操作。透明搖桿：底盤只有細圈與方向記號，搖桿頭跟著手指 */
+.pad-dir svg { position: absolute; left: 16.67%; top: 16.67%; width: 66.67%; height: 66.67%; pointer-events: none; }
 .pad-dir circle { fill: rgba(16, 22, 44, .16); stroke: rgba(255, 255, 255, .34); stroke-width: 1.4; }
 .pad-dir path { fill: rgba(255, 255, 255, .4); }
-.pad-dir b { position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .42), rgba(200, 214, 255, .16) 70%); border: 1.5px solid rgba(255, 255, 255, .5); }
+.pad-dir b { position: absolute; left: 50%; top: 50%; width: 28%; height: 28%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .42), rgba(200, 214, 255, .16) 70%); border: 1.5px solid rgba(255, 255, 255, .5); }
 .pad-dir.on b { background: radial-gradient(circle at 38% 32%, rgba(255, 206, 168, .6), rgba(255, 135, 72, .32) 70%); border-color: rgba(255, 190, 140, .8); }
 .pad-atk { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 8px; }
 .pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: rgba(16, 22, 44, .16); border: 1.5px solid; text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }

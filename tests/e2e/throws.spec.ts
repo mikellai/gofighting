@@ -90,7 +90,8 @@ test('手機：摔技鍵可按、不擋其他按鍵，搭配後方向為背摔',
     for (const q of ['.pad-atk', '.pad-dir', '.pad-pause']) { const o = await box(q); expect(t.x + t.width <= o.x || o.x + o.width <= t.x || t.y + t.height <= o.y || o.y + o.height <= t.y, `${w}×${h} ${q}`).toBe(true); }
     const fire = (q: string, type: string, id: number, x = 0, y = 0): Promise<void> => p.locator(q).dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true });
     const d = await box('.pad-dir'), turned = await p.evaluate(() => __bw.layout.turned);
-    await fire('.pad-dir', 'pointerdown', 21, ...(turned ? [d.x + d.width / 2, d.y + 8] as const : [d.x + 8, d.y + d.height / 2] as const)); await fire('.pad-throw', 'pointerdown', 22, t.x + 20, t.y + 20);
+    // 浮動搖桿：先按下定中心，再往後拖
+    await fire('.pad-dir', 'pointerdown', 21, d.x + d.width / 2, d.y + d.height / 2); await fire('.pad-dir', 'pointermove', 21, ...(turned ? [d.x + d.width / 2, d.y + 8] as const : [d.x + 8, d.y + d.height / 2] as const)); await fire('.pad-throw', 'pointerdown', 22, t.x + 20, t.y + 20);
     expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(4 | 80); await p.waitForTimeout(80); await fire('.pad-throw', 'pointerup', 22); await fire('.pad-dir', 'pointerup', 21); expect(await p.evaluate(() => __bw.input.touch.peek())).toBe(0);
     await expect.poll(() => get(p, 's.f[1].hp')).toBe(880); await expect.poll(() => get(p, 's.f[1].x < s.f[0].x')).toBe(true);
     await p.screenshot({ path: `test-results/throw-touch-${w}.png` }); await c.close();

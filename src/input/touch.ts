@@ -11,13 +11,13 @@ export function touchBits(kind: PadKind, x: number, y: number, w: number, h: num
   const dx = x / w - 0.5, dy = y / h - 0.5;
   if (kind === 'throw') return THROW_BITS;
   if (kind === 'atk') return dy < 0 ? (dx < 0 ? Btn.LP : Btn.HP) : dx < 0 ? Btn.LK : Btn.HK;
-  if (Math.hypot(dx, dy) < 0.11) return 0;
+  if (Math.hypot(dx, dy) < 0.08) return 0;
   const s = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
   return (Math.abs(s) <= 1 ? Btn.R : 0) | (Math.abs(s) >= 3 ? Btn.L : 0) | (s >= 1 && s <= 3 ? Btn.D : 0) | (s <= -1 && s >= -3 ? Btn.U : 0);
 }
 
-/** 搖桿頭離中心的最遠距離（相對於整個搖桿的寬度） */
-export const STICK_REACH = 0.3;
+/** 搖桿頭離中心的最遠距離（相對於觸控範圍的寬度；看得到的底盤是觸控範圍的 2/3） */
+export const STICK_REACH = 0.2;
 /** 搖桿頭跟著手指，超出範圍時停在邊緣；回傳相對中心的比例 */
 export function stickAt(x: number, y: number, w: number, h: number): [number, number] {
   const dx = x / w - 0.5, dy = y / h - 0.5, k = Math.min(1, STICK_REACH / (Math.hypot(dx, dy) || 1));
@@ -37,6 +37,8 @@ export class TouchTracker {
 
 let root: HTMLElement | null = null;
 let tracker: TouchTracker | null = null;
+/** 搖桿歸位並放掉目前的手指 */
+let home: () => void = () => {};
 
 export function installTouch(): void {
   if (root) return;
@@ -57,12 +59,27 @@ export function installTouch(): void {
     cells.forEach((c) => { const b = Number(c.dataset.bit); c.classList.toggle('on', (m & b) === b); });
     stick.classList.toggle('on', (m & 15) !== 0); if (!(m & 15)) lean(0, 0);
   };
-  for (const kind of ['dir', 'atk', 'throw'] as const) {
+  // 浮動搖桿：對戰中按在左側哪裡，底盤中心就移到哪裡，放開回到原位；同時只認一根手指
+  const zone = root.querySelector<HTMLElement>('.pad-zone')!; let holder: number | null = null;
+  home = (): void => { holder = null; stick.style.transform = ''; stick.classList.remove('held'); lean(0, 0); };
+  const steer = (e: PointerEvent): void => { const q = layout.local(stick, e.clientX, e.clientY); t.set(e.pointerId, touchBits('dir', q.x, q.y, q.w, q.h), e.timeStamp); lean(...stickAt(q.x, q.y, q.w, q.h)); };
+  for (const el of [zone, stick]) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); if (holder !== null) return;
+      try { el.setPointerCapture(e.pointerId); } catch { /* 合成事件沒有可捕捉的指標 */ }
+      holder = e.pointerId; stick.classList.add('held');
+      if (root!.classList.contains('free')) { const q = layout.local(stick, e.clientX, e.clientY); stick.style.transform = `translate(${q.x - q.w / 2}px, ${q.y - q.h / 2}px)`; }
+      steer(e);
+    });
+    el.addEventListener('pointermove', (e) => { if (e.pointerId === holder) steer(e); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(n, (e) => { if (e.pointerId === holder) { t.end(e.pointerId, e.timeStamp); home(); } });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  for (const kind of ['atk', 'throw'] as const) {
     const el = root.querySelector<HTMLElement>(`.pad-${kind}`)!;
     const upd = (e: PointerEvent): void => {
       const q = layout.local(el, e.clientX, e.clientY);
       t.set(e.pointerId, touchBits(kind, q.x, q.y, q.w, q.h), e.timeStamp);
-      if (kind === 'dir') lean(...stickAt(q.x, q.y, q.w, q.h));
     };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* 合成事件沒有可捕捉的指標 */ } upd(e); });
     el.addEventListener('pointermove', (e) => { if (t.has(e.pointerId)) upd(e); });
@@ -72,4 +89,6 @@ export function installTouch(): void {
   const p = root.querySelector<HTMLElement>('.pad-pause')!;
   p.addEventListener('pointerdown', (e) => { e.preventDefault(); input.pushNav({ a: 'pause', src: -1 }); });
 }
-export const releaseTouch = (): void => tracker?.clear();
+export const releaseTouch = (): void => { tracker?.clear(); home(); };
+/** 是否開放左側整片區域叫出搖桿；選單與過場時關閉，讓點擊落到畫面上 */
+export function setFreeStick(on: boolean): void { root?.classList.toggle('free', on); }
