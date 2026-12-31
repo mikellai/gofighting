@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 /** 蒼雷彈圖的球心與每單位像素（來源圖放大兩倍，倍率同招式圖集） */
 const ORB = { cx: 76.5 / 114, cy: 45 / 92, scale: 1 / (2.757 * 2) };
 /** 蒼雷轟滅砲的掌心位置與長度 */
-const CANNON = { x: 66, y: -80, len: 400, h: 66 };
+const CANNON = { x: 64, y: -77, len: 400, h: 66 };
 const BLUE = 0x2f9cff, SKY = 0x5cc8ff, ICE = 0xb8f2ff, DEEP = 0x1c4cff;
 const rnd = Phaser.Math.FloatBetween;
 type Put = { tex: string; frame?: string | number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; ox?: number; oy?: number; add?: boolean };

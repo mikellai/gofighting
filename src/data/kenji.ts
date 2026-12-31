@@ -18,7 +18,7 @@ type Row = readonly [number, number, number, number, number, number, number, num
 export const KENJI_DAMAGE: Readonly<Record<B6, number>> = { LP: 30, MP: 55, HP: 90, LK: 35, MK: 65, HK: 100 };
 const TABLE: Readonly<Record<Stance, Readonly<Record<B6, Row>>>> = {
   stand: {
-    LP: [4, 3, 8, 13, 8, 51, 12, -120, 36, 5], MP: [6, 4, 16, 23, 12, 68, 14, -110, 38, 7], HP: [8, 4, 17, 25, 14, 68, 14, -116, 36, 10],
+    LP: [4, 3, 8, 13, 8, 51, 12, -120, 36, 5], MP: [6, 4, 16, 23, 12, 62, 14, -100, 34, 7], HP: [8, 4, 17, 25, 14, 68, 14, -116, 36, 10],
     LK: [5, 3, 10, 14, 9, 57, 14, -74, 40, 5], MK: [8, 4, 16, 23, 12, 80, 16, -98, 40, 8], HK: [11, 4, 20, 24, 14, 82, 16, -128, 48, 18],
   },
   crouch: {

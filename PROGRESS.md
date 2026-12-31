@@ -80,7 +80,7 @@
 - 角色以 `CharDef.layout` 宣告 `sixKey`；未宣告者為四鍵，`src/core/arts.ts` 將 MP→LP、MK→LK 合併後才進入原有邏輯。其他角色要升級：在角色資料加 `layout`、補齊 MP／MK 普通技，指令技放進 `arts`，取消路線放進 `cancels`，格式照 `src/data/kenji.ts`。
 - 規則：`arts.ts`（指令辨識、EX）、`pulse.ts`（蒼雷彈）、`rush.ts`（天雷極限拳鎖定演出）、`shot.ts`（掃掠碰撞）。四鍵角色的模擬結果由 `tests/unit/sixkey.test.ts` 與改版前的紀錄逐步比對。
 - 設定為第 3 版（`src/services/settings.ts`），由舊版轉換並備份；無法寫入時使用暫時設定。觸控簡易模式的手勢在 `src/input/simple.ts`。
-- 素材：`python3 tools/art/painted/specials.py kenji` 依 `provide_data/1231_2/KENJI_Claude_Kit.zip` 的 `kenji_manifest.json` 取 13 組 117 格（對應表在 `kenji6.py` 的 `SEQ`），`tests/unit/kenjiart.test.ts` 逐格核對。
+- 素材：`python3 tools/art/painted/specials.py kenji` 依 `provide_data/1231_2/KENJI_Claude_Kit.zip` 的 `kenji_manifest.json` 取 13 組 117 格（對應表在 `kenji6.py` 的 `SEQ`；各組倍率以臉部大小對齊待機，記在 `HEAD`，不可只對齊總高度），`tests/unit/kenjiart.test.ts` 逐格核對。
 - 雷氣凝聚每張圖 8 步，第 72 步完成後立即恢復行動；放開也立即恢復。
 - AI 普通難度十二人互打（每人 264 場）KENJI 49%。
 - 「閃光減弱」會關閉白閃並將粒子減到約三成；「畫面震動：關閉」時鏡頭完全不動。

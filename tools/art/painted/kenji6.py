@@ -9,6 +9,8 @@ ZIP = os.path.join(parts.ROOT, 'provide_data', '1231_2', 'KENJI_Claude_Kit.zip')
 NORMAL = dict(stand_mp='5MP', stand_mk='5MK', crouch_mp='2MP', crouch_mk='2MK', jump_mp='jMP', jump_mk='jMK')
 # 素材站姿高度（像素）對應既有 idle 高度，兩者等高：技能組與普攻組各自校正，再乘上清單的動作 scale
 STAND = lambda k: 378 if k[0] == 'S' else 368
+# 架式比待機低，只對齊總高度會讓頭、手和身體看起來變大；這裡是以臉部比對量出的大小（待機 = 1），逐組除回來
+HEAD = dict(stand_mp=1.10, stand_mk=1.015, crouch_mp=1.045, crouch_mk=1.02, CH=1.12, S1=1.05, S2=.95, S3=1.07, S4=1.08, SP1=1.035)
 # 跳躍組的定位點在腰部；既有跳躍圖的基準點在腳下，腰部離基準點這麼高（邏輯單位）
 WAIST = 82
 # 騰空格的定位點已含離地高度，遊戲另由模擬移動角色，這裡扣回避免重複：(圖, 格) → 定位點往上移的像素
@@ -58,7 +60,7 @@ def build(base, idle, pack, out):
     """base：這一頁第一格的影格編號；idle：既有站姿高度（邏輯單位）"""
     src = load(); use = sorted({(k, i) for k, *p in SEQ.values() for l in p for i in l} | {('SP2', i) for i in range(9)}); ix = {u: base + j for j, u in enumerate(use)}
     assert use == sorted(src) and len(use) == 117, '有取圖框沒有用到'
-    px = lambda k: STAND(k) / idle / SCALE[k]      # 每邏輯單位的像素數
+    px = lambda k: STAND(k) / idle / SCALE[k] * HEAD.get(k, 1)      # 每邏輯單位的像素數
     lift = lambda u: round(WAIST * px(u[0]), 1) if u[0].startswith('jump') else 0
     pos, size = pack([src[u][0].size for u in use], 4096); tex = {}
     for pal in ('p1', 'p2'):
