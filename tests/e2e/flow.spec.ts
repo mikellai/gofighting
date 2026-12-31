@@ -21,7 +21,7 @@ async function winRound(p: Page): Promise<void> {
     await battle(p, '(s.f[1].hp = 10, s.f[0].hp = 1000, s.f[0].x = s.f[1].x + (s.f[0].x < s.f[1].x ? -45 : 45), 1)');
     // CPU 會格擋，因此輕拳與低段踢交替
     if (i % 2) await p.keyboard.down('KeyS');
-    await p.keyboard.press(i % 2 ? 'KeyH' : 'KeyF', { delay: 50 }); await p.keyboard.up('KeyS'); await p.waitForTimeout(320);
+    await p.keyboard.press(i % 2 ? 'KeyU' : 'KeyJ', { delay: 50 }); await p.keyboard.up('KeyS'); await p.waitForTimeout(320);
   }
   await p.waitForFunction((w) => { const s = __bw.game.scene.getScene('Battle').state; return s.wins[0] > w; }, wins);
 }
@@ -30,8 +30,8 @@ test('標題 → 選角 → CPU 對戰 → 過關 → 下一關', async ({ page:
   await expect(p).toHaveTitle('GoFighting'); expect(await p.getByAltText('GO FIGHTING').evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true); expect(await p.evaluate(() => document.fonts.check('20px GoFighting'))).toBe(true);
   await p.screenshot({ path: 'docs/screenshots/01-title.png' });
   await press(p, 'Enter'); await waitScene(p, 'Select');
-  await press(p, 'KeyD'); await expect(p.getByText('流派　剛柔空手')).toBeVisible(); expect(await p.locator('.cell img').count()).toBe(12);
-  await press(p, 'KeyA', 'KeyF'); await p.screenshot({ path: 'docs/screenshots/02-select.png' });
+  await press(p, 'KeyD'); await expect(p.getByText('流派　雷鳴空手道')).toBeVisible(); expect(await p.locator('.cell img').count()).toBe(12);
+  await press(p, 'KeyA', 'KeyJ'); await p.screenshot({ path: 'docs/screenshots/02-select.png' });
   await press(p, 'Enter'); await waitScene(p, 'Battle');
   await winRound(p); await winRound(p); await waitScene(p, 'Results'); await p.waitForTimeout(400);
   await p.screenshot({ path: 'docs/screenshots/04-results.png' });
@@ -44,7 +44,7 @@ test('標題 → 選角 → CPU 對戰 → 過關 → 下一關', async ({ page:
 // 每人都要能選、能打；VS 立繪、HUD 名稱頭像與圖集須對應實際選擇
 for (const [a, b, ka, kb] of [['kenji', 'victor', ['KeyD'], ['ArrowRight']], ['luna', 'diego', ['KeyD', 'KeyD', 'KeyD', 'KeyD'], ['ArrowRight', 'ArrowRight', 'ArrowRight']],
   ['nagi', 'akane', ['KeyS'], ['ArrowDown', 'ArrowLeft']], ['ganzo', 'sumire', ['KeyS', 'KeyD', 'KeyD'], ['ArrowDown', 'ArrowRight']], ['hayate', 'nera', ['KeyS', 'KeyD', 'KeyD', 'KeyD', 'KeyD'], ['ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight']]] as const) test(`新角色對戰：${a} 對 ${b}`, async ({ page: p }) => {
-  await press(p, 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, ...ka, ...kb, 'KeyK', 'KeyF'); await waitScene(p, 'Battle');
+  await press(p, 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, ...ka, ...kb, 'Numpad4', 'KeyJ'); await waitScene(p, 'Battle');
   const src = (c: string): Promise<string | null> => p.locator(c).getAttribute('src');
   expect(await src('.vs-l img')).toContain(`/${a}.webp`); expect(await src('.vs-r img')).toContain(`/${b}.webp`);
   expect(await p.locator('.vs-l img, .vs-r img').evaluateAll((l) => Promise.all(l.map((i) => (i as HTMLImageElement).decode().then(() => (i as HTMLImageElement).naturalHeight > 850))))).toEqual([true, true]);
@@ -52,20 +52,20 @@ for (const [a, b, ka, kb] of [['kenji', 'victor', ['KeyD'], ['ArrowRight']], ['l
   expect(await p.locator('.hud .name').allTextContents()).toEqual([a.toUpperCase(), b.toUpperCase()]);
   const view = 'b.views.map(v => [v.sprite.flipX, v.sprite.y, v.sprite.texture.key.split("_")[1]])';
   expect(await battle(p, view)).toEqual([[false, expect.any(Number), a], [true, expect.any(Number), b]]);
-  await battle(p, '(s.f[0].x = 354, s.f[1].x = 414, 1)'); await p.keyboard.press('KeyG', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp < 1000);
+  await battle(p, '(s.f[0].x = 354, s.f[1].x = 414, 1)'); await p.keyboard.press('KeyL', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp < 1000);
   // 換邊後雙方都轉向，腳底高度不變
   const y = await battle<number>(p, 'b.views[0].sprite.y'); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f.every((f: any) => f.state === 'idle'));
   await battle(p, '(s.f[0].x = 440, s.f[1].x = 340, 1)'); await expect.poll(() => battle(p, view)).toEqual([[true, y, a], [false, y, b]]);
 });
 
 test('雙人：各自選角、同角換色、兩組鍵位、暫停不補跑', async ({ page: p }) => {
-  await press(p, 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, 'ArrowLeft', 'ArrowLeft', 'KeyK', 'KeyF'); await waitScene(p, 'Battle');
+  await press(p, 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, 'ArrowLeft', 'ArrowLeft', 'Numpad4', 'KeyJ'); await waitScene(p, 'Battle');
   expect(await battle(p, 'b.views.map(v => v.pal)')).toEqual(['p1', 'p2']);
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'fight', null, { timeout: 15_000 });
   await battle(p, '(s.f[0].x = 354, s.f[1].x = 414, 1)');
-  await p.keyboard.press('KeyG', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp < 1000);
+  await p.keyboard.press('KeyL', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp < 1000);
   await p.screenshot({ path: 'docs/screenshots/03-hit.png' });
-  await p.waitForTimeout(700); await p.keyboard.press('KeyO', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].hp < 1000);
+  await p.waitForTimeout(700); await p.keyboard.press('Numpad3', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].hp < 1000);
   await press(p, 'Escape'); const t = await battle<number>(p, 's.tick'); await p.waitForTimeout(2500); expect(await battle(p, 's.tick')).toBe(t);
   await press(p, 'Escape'); await p.waitForTimeout(200); expect(await battle<number>(p, 's.tick') - t).toBeLessThan(60);
   // 失焦自動暫停並釋放按鍵
@@ -76,22 +76,22 @@ test('雙人：各自選角、同角換色、兩組鍵位、暫停不補跑', as
 });
 
 test('訓練：實際鍵盤指令、R 重置、假人切換', async ({ page: p }) => {
-  await press(p, 'ArrowDown', 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, 'KeyF', 'KeyF'); await waitScene(p, 'Battle'); await p.waitForTimeout(200);
+  await press(p, 'ArrowDown', 'ArrowDown', 'Enter'); await waitScene(p, 'Select'); await press(p, 'KeyJ', 'KeyJ'); await waitScene(p, 'Battle'); await p.waitForTimeout(200);
   const k = p.keyboard;
   const dir = (d: number): Promise<unknown> => p.waitForFunction((n) => __bw.game.scene.getScene('Battle').state.f[0].hist.at(-1)?.dir === n, d);
-  await k.down('KeyS'); await dir(2); await k.down('KeyD'); await dir(3); await k.up('KeyS'); await dir(6); await k.down('KeyF');
+  await k.down('KeyS'); await dir(2); await k.down('KeyD'); await dir(3); await k.up('KeyS'); await dir(6); await k.down('KeyJ');
   // 只等「開始出招」，出現其他招式即失敗
   expect(await (await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move, null, { timeout: 2000 })).jsonValue()).toBe('rex_special1');
-  await k.up('KeyF'); await k.up('KeyD'); await p.waitForTimeout(900);
+  await k.up('KeyJ'); await k.up('KeyD'); await p.waitForTimeout(900);
   // 掉幀：整段 236+LP 都發生在同一個卡住的畫面內，仍須依序辨識
   expect(await p.evaluate(async () => {
     const f = (): any => __bw.game.scene.getScene('Battle').state.f[0];
     const key = (t: string, code: string): void => { window.dispatchEvent(new KeyboardEvent(t, { code })); };
     const block = (ms: number): void => { const e = performance.now() + ms; while (performance.now() < e); };
     await new Promise(requestAnimationFrame);
-    key('keydown', 'KeyS'); block(30); key('keydown', 'KeyD'); block(30); key('keyup', 'KeyS'); block(25); key('keydown', 'KeyF'); block(5);
+    key('keydown', 'KeyS'); block(30); key('keydown', 'KeyD'); block(30); key('keyup', 'KeyS'); block(25); key('keydown', 'KeyJ'); block(5);
     for (let i = 0; i < 60 && !f().move; i++) await new Promise(requestAnimationFrame);
-    key('keyup', 'KeyF'); key('keyup', 'KeyD'); return f().move;
+    key('keyup', 'KeyJ'); key('keyup', 'KeyD'); return f().move;
   })).toBe('rex_special1'); await p.waitForTimeout(900);
   await p.getByText('假人：靜止').waitFor();
   const box = (await p.locator('#frame').boundingBox())!; const u = box.width / 480;
@@ -100,7 +100,7 @@ test('訓練：實際鍵盤指令、R 重置、假人切換', async ({ page: p }
 });
 
 test('招式指令表：十二位角色的四招都列出，文字不超出畫面，可切換雙方並逐層返回', async ({ page: p }) => {
-  const names = { rex: ['破浪拳', '升潮擊', '掃岸踢', '蒼雷・破音拳'], rin: ['潮影步', '回風架', '月弧踢', '滄龍・迴天舞'], kenji: ['赤雷氣功波', '破空肘', '斷岩足', '赤雷・天轟波'], victor: ['鋼肩突進', '重錘落', '鐵靴衝', '斷層・翡翠崩城'], luna: ['旋風側踢', '星落踵', '疾風膝', '星蝕・三日月'], diego: ['赤焰肘', '騰龍膝', '裂風脛', '焚天・鳳凰膝'],
+  const names = { rex: ['破浪拳', '升潮擊', '掃岸踢', '蒼雷・破音拳'], rin: ['潮影步', '回風架', '月弧踢', '滄龍・迴天舞'], kenji: ['蒼雷彈', '雷牙昇擊', '疾風雷旋踢', '震地雷掌', '蒼雷轟滅砲', '天雷極限拳'], victor: ['鋼肩突進', '重錘落', '鐵靴衝', '斷層・翡翠崩城'], luna: ['旋風側踢', '星落踵', '疾風膝', '星蝕・三日月'], diego: ['赤焰肘', '騰龍膝', '裂風脛', '焚天・鳳凰膝'],
     nagi: ['霧切', '斂潮', '逆浪', '海天一線'], akane: ['赤帆突', '掃潮', '燕回', '朱潮千輪'], ganzo: ['鳴砧', '爐火', '鐵塔', '熔港落星'], sumire: ['藤風', '返花', '蝶返', '千藤夜宴'], hayate: ['牽錨', '潛礁', '風車', '碎潮風暴'], nera: ['船首撞', '逆舵', '破浪靴', '藍灣封鎖'] };
   const click = async (l: Locator): Promise<void> => { const r = (await l.boundingBox())!; await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(120); };
   const inside = async (): Promise<void> => { const right = await p.evaluate(() => { const f = document.getElementById('frame')!.getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#ui .t')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => (e.getBoundingClientRect().right - f.left) / f.width)); }); expect(right).toBeLessThan(0.98); };
@@ -119,13 +119,13 @@ test('招式指令表：十二位角色的四招都列出，文字不超出畫�
 
 test('設定：改鍵保存、已使用的鍵互換、壞資料回復', async ({ page: p }) => {
   await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const capturing = (): Promise<unknown> => p.waitForFunction(() => __bw.input.capturing);
-  for (let i = 0; i < 8; i++) await press(p, 'ArrowDown');
-  await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'KeyK'); await expect(p.getByText('已設定為 K，並與 P2 的「輕拳 LP」互換')).toBeVisible(); expect(await p.evaluate(() => __bw.settings.value.keys.map((k: any) => k.LP))).toEqual(['KeyK', 'KeyF']);
+  for (let i = 0; i < 6; i++) await press(p, 'ArrowDown');
+  await press(p, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); await capturing(); await press(p, 'Numpad4'); await expect(p.getByText('已設定為 數字鍵盤 4，並與 P2 的「輕拳 LP」互換')).toBeVisible(); expect(await p.evaluate(() => __bw.settings.value.keys.map((k: any) => k.LP))).toEqual(['Numpad4', 'KeyJ']);
   await press(p, 'Enter'); await capturing(); await press(p, 'Enter'); await expect(p.getByText(/Enter 為系統保留鍵/)).toBeVisible(); await press(p, 'Enter'); await capturing(); await press(p, 'Escape'); await expect(p.getByText('已取消')).toBeVisible();
   await press(p, 'Enter'); await capturing(); await press(p, 'KeyZ'); await expect(p.getByText('已設定為 Z')).toBeVisible();
   await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyZ');
   await p.evaluate(() => localStorage.setItem('gofighting.settings', '{broken')); await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title'));
-  expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyF');
+  expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyJ');
   // 改名前的設定會沿用
   await p.evaluate(() => { const v = JSON.parse(JSON.stringify(__bw.settings.value)); v.keys[0].LP = 'KeyZ'; localStorage.clear(); localStorage.setItem('breakwater.settings', JSON.stringify(v)); }); await p.reload(); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title'));
   expect(await p.evaluate(() => __bw.settings.value.keys[0].LP)).toBe('KeyZ');
@@ -134,10 +134,10 @@ test('設定：改鍵保存、已使用的鍵互換、壞資料回復', async ({
 test('設定：滑鼠改鍵後在對戰中生效，等待時可點畫面取消或改選', async ({ page: p }) => {
   await press(p, 'ArrowUp', 'Enter'); await waitScene(p, 'Options'); const cap = (): Promise<boolean> => p.evaluate(() => __bw.input.capturing);
   const click = async (t: string): Promise<void> => { const r = (await p.getByText(t, { exact: true }).first().boundingBox())!; await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
-  await click('P1 按鍵設定'); await click('輕拳 LP'); expect(await cap()).toBe(true); await click('輕拳 LP'); expect(await cap()).toBe(false); await click('輕拳 LP'); await p.mouse.click(20, 500); expect(await cap()).toBe(false);
-  await click('輕拳 LP'); await click('重拳 HP'); expect(await cap()).toBe(true); await press(p, 'KeyF'); expect(await p.evaluate(() => { const k = __bw.settings.value.keys[0]; return [k.LP, k.HP]; })).toEqual(['KeyG', 'KeyF']);
+  await click('操作設定'); await click('P1 按鍵設定'); await click('輕拳 LP'); expect(await cap()).toBe(true); await click('輕拳 LP'); expect(await cap()).toBe(false); await click('輕拳 LP'); await p.mouse.click(20, 500); expect(await cap()).toBe(false);
+  await click('輕拳 LP'); await click('重拳 HP'); expect(await cap()).toBe(true); await press(p, 'KeyJ'); expect(await p.evaluate(() => { const k = __bw.settings.value.keys[0]; return [k.LP, k.HP]; })).toEqual(['KeyL', 'KeyJ']);
   await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'rex', p2: 'rin', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await waitScene(p, 'Battle'); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state?.phase === 'fight');
-  await p.keyboard.press('KeyF', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === '5HP');
+  await p.keyboard.press('KeyJ', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === '5HP');
 });
 
 test('重開十場沒有累積物件、監聽或殘留特效', async ({ page: p }) => {

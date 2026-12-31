@@ -25,7 +25,7 @@ let errors: string[] = [];
 test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); });
 test.afterEach(() => expect(errors).toEqual([]));
 
-const HP = 'KeyG', HK = 'KeyJ';
+const HP = 'KeyL', HK = 'KeyO';
 for (const [c, name, btn, gap, dmg, chip, at] of [
   ['rex', '蒼雷・破音拳', HP, 300, 340, 34, 21], ['rin', '滄龍・迴天舞', HK, 150, 310, 32, 16], ['diego', '焚天・鳳凰膝', HK, 130, 330, 33, 17], ['luna', '星蝕・三日月', HK, 240, 310, 32, 17], ['victor', '斷層・翡翠崩城', HP, 300, 350, 35, 34],
 ] as const) test(`${name}：命中、扣氣、恢復場景；面向左被防禦`, async ({ page: p }) => {

@@ -6,14 +6,14 @@ import base64, io, json, os, re, sys
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
-import parts
+import parts, kenji6
 from parts import ROOT, tint
 PACK = os.path.join(ROOT, 'provide_data', 'Breakwater_Specials_PNG'); OUT = os.path.join(ROOT, 'public', 'assets', 'specials'); IDS = ('rex', 'rin', 'kenji', 'victor', 'luna', 'diego'); U = 2.86
 
 # 騰空招式落地後的最後幾步改用基本圖集的落地姿勢
 LAND = {('rex', 'special2'): 6, ('luna', 'special3'): 4}
 # 揮擊弧光沿用 fx.webp 的形狀，依角色識別色重新上色（暗、中、亮）；REX 原色即相符
-ARC = dict(rin=((4, 58, 120), (40, 184, 232), (240, 255, 255)), kenji=((92, 0, 14), (232, 26, 40), (255, 226, 214)), victor=((40, 70, 4), (142, 214, 34), (250, 255, 206)), luna=((120, 0, 62), (255, 62, 128), (255, 238, 170)), diego=((70, 8, 116), (240, 104, 40), (255, 240, 190)))
+ARC = dict(rin=((4, 58, 120), (40, 184, 232), (240, 255, 255)), kenji=((4, 34, 128), (44, 138, 255), (226, 246, 255)), victor=((40, 70, 4), (142, 214, 34), (250, 255, 206)), luna=((120, 0, 62), (255, 62, 128), (255, 238, 170)), diego=((70, 8, 116), (240, 104, 40), (255, 240, 190)))
 ARCS = dict(rex=('rise', 'sweep'), rin=('kick', 'moon', 'sweep'), kenji=('rise', 'sweep'), victor=('kick',), luna=('kick', 'moon', 'rise'), diego=('kick', 'rise'))
 # P2 換色：高過腰帶的大腿範圍，以及拳頭高過頭頂時的頭髮中心
 THIGH = dict(rex={'special3-0': [(150, 108), (283, 90), (283, 248), (150, 248)], 'special3-2': [(95, 118), (198, 100), (198, 255), (95, 255)]},
@@ -26,10 +26,7 @@ THIGH['rex'].update({'mid-05': [(122, 160), (142, 128), (195, 85), (235, 100), (
 THIGH['rin'].update({'mid-05': [(152, 128), (190, 92), (245, 130), (245, 180), (190, 228), (100, 228), (100, 172), (136, 168)], 'mid-08': [(214, 88), (300, 110), (300, 150), (285, 200), (240, 190), (146, 142), (148, 110), (205, 104)]})
 for _c in THIGH: parts.THIGH[_c].update(THIGH[_c])
 
-# KENJI 兩招氣功波：雙掌姿勢與補間格（super-0～5 取自素材包，mid-27～32 取自 Kenji_Super 的展示檔）。(格, 階段, 步數)
-NOVA = os.path.join(ROOT, 'provide_data', 'Kenji_Super', 'preview.html'); MID = [f'mid-{i}' for i in range(27, 33)]
-WAVE = dict(special1=[('super-0', 's', 2), ('mid-27', 's', 1), ('super-1', 's', 3), ('super-2', 's', 1), ('mid-29', 's', 1), ('super-3', 'a', 3), ('mid-30', 'a', 2), ('super-4', 'r', 4), ('mid-31', 'r', 4), ('super-5', 'r', 4), ('mid-32', 'r', 4)],
-            super=[('super-0', 's', 3), ('mid-27', 's', 3), ('super-1', 's', 3), ('mid-28', 's', 3), ('super-2', 's', 2), ('mid-29', 's', 2), ('super-3', 'a', 2), ('mid-30', 'a', 1), ('super-4', 'r', 6), ('mid-31', 'r', 6), ('super-5', 'r', 7), ('mid-32', 'r', 6)])
+MID = [f'mid-{i}' for i in range(27, 33)]
 # 其餘五人：姿勢時間表與補間格取自 Breakwater_Supers；階段界線為 (起效步, 有效步數)，與 src/data/moves.ts 相同
 SUPERS = os.path.join(ROOT, 'provide_data', 'Breakwater_Supers'); AREA = dict(rex=(11, 18), rin=(9, 21), victor=(19, 22), luna=(10, 27), diego=(11, 11))
 def timeline(c, ix):
@@ -85,31 +82,26 @@ def poses(c, left):
         im = Image.open(os.path.join(SUPERS, 'poses', c, n + '.webp')).convert('RGBA'); x, y = piv[n]['x'], piv[n]['y']
         if left: im = im.transpose(Image.FLIP_LEFT_RIGHT); x = im.width - x
         yield n, im, (x, y)
-def mids():
-    t = open(NOVA, encoding='utf-8').read()
-    for n in MID:
-        x, y, b = re.search(r'"kenji' + n + r'":\[([\d.]+),([\d.]+),"([^"]+)"', t).groups(); yield n, Image.open(io.BytesIO(base64.b64decode(b.split(',')[-1]))).convert('RGBA'), (float(x), float(y))
-
 def frames(c):
     man = json.load(open(os.path.join(PACK, c, 'specials.json'))); out = []
     for n, f in sorted(man['frames'].items(), key=lambda q: q[1]['index']):
         im = Image.open(os.path.join(PACK, c, f['file'])).convert('RGBA'); px = f['pivotX']
         if man['nativeFacing'] == 'left': im = im.transpose(Image.FLIP_LEFT_RIGHT); px = f['w'] - px
         out.append((n, im, (px, f['pivotY'])))
-    for n, im, p in (mids() if c == 'kenji' else poses(c, man['nativeFacing'] == 'left')): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
+    if c == 'kenji':       # 只留勝利動作；招式姿勢另見 kenji6.py
+        keep = {a['frame'] for a in man['animations']['victory']}; out = [q for q in out if q[0] in keep]; man['frames'] = {n: dict(index=i) for i, (n, *_) in enumerate(out)}
+    for n, im, p in ([] if c == 'kenji' else poses(c, man['nativeFacing'] == 'left')): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
     if c in SHOOT:
         for n, im, p in duo(c): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
     for n, im, p in grips(c): man['frames']['throw-' + n] = dict(index=len(out)); out.append((n, im, p))
     return man, out
 def anims(c, man):
     ix = lambda n: man['frames'][n]['index']; A = {}
-    for k in ('special1', 'special2', 'special3'):
+    for k in ('special1', 'special2', 'special3') if c != 'kenji' else ():
         fr = [dict(f=ix(a['frame']), phase=p, ticks=a['ticks']) for a, p in zip(man['animations'][k], 'sar')]; e = LAND.get((c, k))
         if e: fr[-1]['ticks'] -= e; fr.append(dict(f=0, base='land', phase='r', ticks=e))
         A[f'{c}_{k}'] = dict(loop=False, exact=True, frames=fr, events=[dict(frame=1, type='active')])
     if c in AREA: fr = timeline(c, ix); A[f'{c}_super'] = dict(loop=False, exact=True, frames=fr, events=[dict(frame=[f['phase'] for f in fr].index('a'), type='active')])
-    if c == 'kenji':
-        for k, L in WAVE.items(): A[f'{c}_{k}'] = dict(loop=False, exact=True, frames=[dict(f=ix(n), phase=p, ticks=t) for n, p, t in L], events=[dict(frame=[p for _, p, _ in L].index('a'), type='active')])
     if c in SHOOT: k, fr = shoot(c, ix); A[f'{c}_{k}'] = dict(loop=False, exact=True, frames=fr, events=[dict(frame=[f['phase'] for f in fr].index('a'), type='active')])
     for n in GRIPS: A['throw-' + n] = dict(loop=False, frames=[dict(f=ix('throw-' + n), phase='-', ticks=1)], events=[])
     for i in range(6): A[f'throw-{i}'] = dict(loop=False, frames=[dict(f=len(man['frames']) + i, phase='-', ticks=1)], events=[])      # 接在必殺圖集之後的一頁
@@ -128,6 +120,7 @@ def effects(c, man):
     fx = json.load(open(os.path.join(ROOT, 'public', 'assets', 'fx', 'fx.json'))); src = Image.open(os.path.join(ROOT, 'public', 'assets', 'fx', 'fx.webp')).convert('RGBA'); F = {}
     for k, ix in man['fx']['animations'].items():
         s = 512 / dict(hit=84, superHit=122)[k]; F[k] = [dict(rect=[i % 3 * 512, i // 3 * 512, 512, 512], pivot=[256, 256], scale=s, ticks=t) for i, t in zip(ix, man['fx']['ticks'][k])]
+    if c == 'kenji': b = a / 255; a[..., :3] = (tint(b[..., :3], np.ones(b.shape[:2]), *ARC[c], .04, .95) * 255).clip(0, 255).round()      # 赤雷改為蒼雷
     L = [(n, i, q) for n in ARCS[c] for i, q in enumerate(fx['frames'][n])]; pos, (W, H) = pack([q['rect'][2:] for *_, q in L], 1536); o = Image.new('RGBA', (1536, 1024 + H)); o.paste(Image.fromarray(a, 'RGBA'), (0, 0))
     for (n, i, q), (x, y) in zip(L, pos):
         rx, ry, w, h = q['rect']; im = src.crop((rx, ry, rx + w, ry + h))
@@ -147,7 +140,10 @@ def build(c):
         ttex[pal] = f'{c}_throw_{pal}.webp'; o.save(os.path.join(OUT, ttex[pal]), quality=92, method=5, alpha_quality=96)
     throws = dict(scale=round(sig[0][3], 4), textures=ttex, rects=[[*p, *im.size] for (_, im, *_), p in zip(sig, tpos)], pivots=[p for _, _, p, _ in sig])
     o, F = effects(c, man); o.save(os.path.join(OUT, f'{c}_fx.webp'), quality=88, method=5, alpha_quality=92)
-    json.dump(dict(name=c, source='tools/art/painted/specials.py', scale=U, textures=tex, rects=[[*p, *im.size] for (_, im, _), p in zip(fr, pos)], pivots=[p for *_, p in fr], anims=anims(c, man), throws=throws, fxTexture=f'{c}_fx.webp', fx=F), open(os.path.join(OUT, c + '.json'), 'w'), ensure_ascii=False, separators=(',', ':')); print(c, size, o.size)
+    A = anims(c, man); extra = {}
+    if c == 'kenji':
+        m = json.load(open(os.path.join(ROOT, 'public', 'assets', 'fighters', 'kenji.json'))); extra['arts'], more = kenji6.build(len(fr) + len(sig), m['pivots'][m['anims']['idle']['frames'][0]['f']][1] / m['scale'], pack, OUT); A.update(more)
+    json.dump(dict(name=c, source='tools/art/painted/specials.py', scale=U, textures=tex, rects=[[*p, *im.size] for (_, im, _), p in zip(fr, pos)], pivots=[p for *_, p in fr], anims=A, throws=throws, **extra, fxTexture=f'{c}_fx.webp', fx=F), open(os.path.join(OUT, c + '.json'), 'w'), ensure_ascii=False, separators=(',', ':')); print(c, size, o.size)
 def sheet(d):
     for c in IDS:
         _, fr = frames(c); W = Image.new('RGB', (9 * 210, -(-len(fr) // 9) * 430), '#56708a')

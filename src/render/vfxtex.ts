@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import type { SuperId } from '../core/supers.mjs';
 import type { WaveId } from '../core/waves.mjs';
-import { NOVA_TEX, superTex, waveTex } from '../services/assets';
+import { superTex, waveTex } from '../services/assets';
 
-/** 氣功波的附屬特效貼圖，進入對戰時烘焙一次。火焰與能量核心直接取自 nova.png，加上柔邊遮罩。 */
-export const VFX = { glow: 'vfx_glow', streak: 'vfx_streak', ring: 'vfx_ring', wave: 'vfx_wave', bolt: 'vfx_bolt', core: 'vfx_core', flame: 'vfx_flame', puff: 'vfx_puff' } as const;
-export const BOLTS = 6, RINGS = 12, FLAMES = 3;
+/** 氣功波的附屬特效貼圖，進入對戰時烘焙一次 */
+export const VFX = { glow: 'vfx_glow', streak: 'vfx_streak', ring: 'vfx_ring', wave: 'vfx_wave', bolt: 'vfx_bolt', arc: 'vfx_arc', beam: 'vfx_beam', puff: 'vfx_puff' } as const;
+export const BOLTS = 6, RINGS = 12, ARC_FRAMES = 6;
 
 type G = CanvasRenderingContext2D;
 export function bakeVfx(scene: Phaser.Scene): void {
@@ -37,71 +37,26 @@ export function bakeVfx(scene: Phaser.Scene): void {
     g.globalCompositeOperation = 'destination-out';
     for (let i = 0; i < 9; i++) { const a = i * 2.399, x = 256 + Math.cos(a) * 236, y = 256 + Math.sin(a) * 236; radial(g, x, y, 60 + (i % 3) * 22, [[0, 'rgba(0,0,0,.7)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, 512, 512); }
   });
-  // 閃電：固定亂數的折線加分岔
-  make(VFX.bolt, 256 * BOLTS, 96, (g) => {
-    let s = 7; const rnd = (): number => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  // 閃電：固定亂數的折線加分岔；arc 為 KENJI 的蒼雷配色
+  const bolts = (seed: number, glow: readonly (readonly [number, string])[]) => (g: G): void => {
+    let s = seed; const rnd = (): number => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     g.lineJoin = 'round'; g.lineCap = 'round';
     for (let i = 0; i < BOLTS; i++) {
       const pts: [number, number][] = [], n = 11; for (let j = 0; j <= n; j++) pts.push([256 * i + 14 + (228 * j) / n, 48 + (j && j < n ? (rnd() - 0.5) * 44 : 0)]);
       const paths = [pts]; for (let b = 0; b < 3; b++) { const o = pts[2 + Math.floor(rnd() * 7)], d = rnd() < 0.5 ? -1 : 1, q: [number, number][] = [o]; for (let j = 1; j < 4; j++) q.push([Math.min(256 * i + 244, o[0] + j * 13), Math.max(8, Math.min(88, o[1] + d * j * (4 + rnd() * 9)))]); paths.push(q); }
-      for (const [w, c] of [[15, 'rgba(255,60,220,.10)'], [8, 'rgba(255,80,235,.28)'], [3.6, 'rgba(255,170,250,.9)'], [1.5, '#fff']] as const) paths.forEach((p, k) => { g.beginPath(); p.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = c; g.lineWidth = k ? w * 0.6 : w; g.stroke(); });
+      for (const [w, c] of glow) paths.forEach((p, k) => { g.beginPath(); p.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.strokeStyle = c; g.lineWidth = k ? w * 0.6 : w; g.stroke(); });
     }
+  };
+  make(VFX.bolt, 256 * BOLTS, 96, bolts(7, [[15, 'rgba(255,60,220,.10)'], [8, 'rgba(255,80,235,.28)'], [3.6, 'rgba(255,170,250,.9)'], [1.5, '#fff']]), 256);
+  make(VFX.arc, 256 * ARC_FRAMES, 96, bolts(19, [[15, 'rgba(30,90,255,.12)'], [8, 'rgba(40,150,255,.32)'], [3.6, 'rgba(150,230,255,.92)'], [1.5, '#fff']]), 256);
+  // 光束：第 0 格為兩端柔化的實心帶，第 1 格為細長條紋
+  make(VFX.beam, 512, 128, (g) => {
+    const band = (x: number, y: number, h: number, a: number): void => { const q = g.createLinearGradient(0, y - h, 0, y + h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.3, `rgba(255,255,255,${a * 0.75})`); q.addColorStop(0.5, `rgba(255,255,255,${a})`); q.addColorStop(0.7, `rgba(255,255,255,${a * 0.75})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x, y - h, 256, h * 2); };
+    band(0, 64, 62, 1); for (const [y, h, a] of [[18, 6, 0.6], [40, 9, 0.9], [66, 5, 0.7], [84, 8, 0.8], [110, 5, 0.6]] as const) band(256, y, h, a);
+    g.globalCompositeOperation = 'destination-in';
+    for (const [x, l, m] of [[0, 0.02, 0.9], [256, 0.3, 0.7]] as const) { g.save(); g.beginPath(); g.rect(x, 0, 256, 128); g.clip(); const q = g.createLinearGradient(x, 0, x + 256, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(l, '#000'); q.addColorStop(m, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x, 0, 256, 128); g.restore(); }
   }, 256);
   make(VFX.puff, 128, 128, (g) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 26 : 0, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r; radial(g, x, y, 34, [[0, 'rgba(255,255,255,.34)'], [1, 'rgba(255,255,255,0)']]); g.fillRect(0, 0, 128, 128); } });
-  if (!tex.exists(NOVA_TEX)) return;
-  const src = tex.get(NOVA_TEX).getSourceImage() as CanvasImageSource;
-  const masked = (g: G, x: number, w: number, h: number, sx: number, sy: number, sw: number, sh: number, inner: number): void => {
-    g.save(); g.beginPath(); g.rect(x, 0, w, h); g.clip(); g.drawImage(src, sx, sy, sw, sh, x, 0, w, h);
-    g.globalCompositeOperation = 'destination-in'; g.translate(x + w / 2, h / 2); g.scale(w / 2, h / 2); radial(g, 0, 0, 1, [[0, '#000'], [inner, '#000'], [1, 'rgba(0,0,0,0)']]); g.fillRect(-1, -1, 2, 2); g.restore();
-  };
-  make(VFX.core, 512, 512, (g) => masked(g, 0, 512, 512, 920, 220, 600, 600, 0.72));
-  make(VFX.flame, 320 * FLAMES, 160, (g) => { ([[250, 420], [430, 660], [560, 130]] as const).forEach(([x, y], i) => masked(g, 320 * i, 320, 160, x, y, 560, 280, 0.3)); }, 320);
-}
-
-const FLOW = 'NovaFlow';
-/** 讓 nova.png 自己流動：核心周圍以旋轉流場、尾焰以向後流場取樣，兩個相位交錯淡入淡出，因此不會累積扭曲。 */
-const FRAG = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform sampler2D uMainSampler;
-uniform float uTime;
-varying vec2 outTexCoord;
-varying vec4 outTint;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-vec4 flow(vec2 uv, float ph){
-  vec2 d = (uv - vec2(0.80, 0.515)) * vec2(1.5, 1.0);
-  float r = length(d), disc = 1.0 - smoothstep(0.16, 0.33, r), a = (ph - 0.5) * 1.5 * disc, c = cos(a), s = sin(a);
-  vec2 q = vec2(c*d.x - s*d.y, s*d.x + c*d.y) / vec2(1.5, 1.0) + vec2(0.80, 0.515);
-  float tail = smoothstep(0.20, 0.75, r);
-  q.x += (ph - 0.5) * 0.12 * tail;
-  float n = noise(vec2(uv.x*7.0 + uTime*3.4, uv.y*9.0)), m = noise(vec2(uv.x*15.0 + uTime*5.2, uv.y*17.0 + 9.0));
-  q += (vec2(n, m) - 0.5) * vec2(0.020, 0.055) * (0.25 + tail);
-  return texture2D(uMainSampler, q) * step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0);
-}
-void main(){
-  vec2 uv = outTexCoord;
-  float p0 = fract(uTime * 1.35), p1 = fract(uTime * 1.35 + 0.5);
-  vec4 c = mix(flow(uv, p1), flow(uv, p0), 1.0 - abs(2.0*p0 - 1.0));
-  c *= smoothstep(0.0, 0.10, uv.x) * smoothstep(1.0, 0.985, uv.x) * smoothstep(0.0, 0.05, uv.y) * smoothstep(1.0, 0.95, uv.y);
-  c.rgb *= 1.06 + 0.10 * sin(uTime * 21.0);
-  gl_FragColor = c * outTint.a;
-}`;
-class FlowPipeline extends Phaser.Renderer.WebGL.Pipelines.SinglePipeline {
-  time = 0;
-  constructor(game: Phaser.Game) { super({ game, name: FLOW, fragShader: FRAG }); }
-  onPreRender(): void { this.set1f('uTime', this.time); }
-}
-/** 套用流動著色器；不支援 WebGL 時維持一般貼圖，由其他圖層提供動態 */
-export function useFlow(scene: Phaser.Scene, im: Phaser.GameObjects.Image): (t: number) => void {
-  const r = scene.renderer;
-  if (!(r instanceof Phaser.Renderer.WebGL.WebGLRenderer)) return () => { /* Canvas 模式 */ };
-  const p = (r.pipelines.has(FLOW) ? r.pipelines.get(FLOW) : r.pipelines.add(FLOW, new FlowPipeline(scene.game))) as FlowPipeline;
-  im.setPipeline(p);
-  return (t) => { p.time = t; };
 }
 
 /** 從各角色特效原圖裁出的碎片（原圖座標：左、上、邊長），柔邊處理後作為粒子 */

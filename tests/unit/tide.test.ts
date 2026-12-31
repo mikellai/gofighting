@@ -121,13 +121,13 @@ describe('SUMIRE', () => {
   });
   const back = (foe: CharId, id: string, lead: number, d = 260): Sim => { const s = new Sim('sumire', foe).gap(d); s.b.meter = 300; const m = moveOf(foe, id); if (m.kind === 'super') s.b.buffer = { super: id, button: 'HP', ttl: 5, crouch: false }; else use(s, 'b', id); s.run(lead); use(s, 'a', 'sumire_special2'); s.run(170); return s; };
   it('返花：四種普通飛行物都能反射一次，傷害歸反射者，且不會再被反射', () => {
-    for (const [c, id] of [['kenji', 'kenji_special1'], ['rex', 'rex_special1'], ['rin', 'rin_special2'], ['ganzo', 'ganzo_special2'], ['sumire', 'sumire_special1']] as const) {
+    for (const [c, id] of [['kenji', 'kenji_s1_m'], ['rex', 'rex_special1'], ['rin', 'rin_special2'], ['ganzo', 'ganzo_special2'], ['sumire', 'sumire_special1']] as const) {
       const d = c === 'ganzo' ? 200 : 260; let ok: Sim | null = null; for (let lead = 1; lead < 70 && !ok; lead++) { const s = back(c, id, lead, d); if (count(s, 'reflect')) ok = s; }
       expect(ok, c).not.toBeNull(); expect(count(ok!, 'reflect')).toBe(1); expect(ok!.a.hp, c).toBe(920); const h = ok!.hits(); expect(h.length).toBeLessThanOrEqual(1); if (h.length) { expect(h[0].attacker).toBe(0); expect(h[0].move).toBe(id); }
     }
-    const q = { owner: 0, kind: 'chi', move: 'kenji_special1', x: 100, y: -86, dir: 1, age: 1, travel: 1, origin: 90 } as const; expect(canReflect({ ...q }, 1, 130, -1, 54)).toBe(true); expect(canReflect({ ...q, reflected: true }, 1, 130, -1, 54)).toBe(false); expect(canReflect({ ...q }, 1, 130, 1, 54)).toBe(false); expect(canReflect({ ...q }, 0, 130, -1, 54)).toBe(false);
+    const q = { owner: 0, kind: 'pulse', move: 'kenji_s1_m', x: 100, y: -86, dir: 1, age: 1, travel: 1, origin: 90 } as const; expect(canReflect({ ...q }, 1, 130, -1, 54)).toBe(true); expect(canReflect({ ...q, reflected: true }, 1, 130, -1, 54)).toBe(false); expect(canReflect({ ...q }, 1, 130, 1, 54)).toBe(false); expect(canReflect({ ...q }, 0, 130, -1, 54)).toBe(false);
   });
-  it('反射不了超必殺', () => { for (let lead = 1; lead < 120; lead += 3) expect(count(back('kenji', 'kenji_super', lead), 'reflect')).toBe(0); });
+  it('反射不了超必殺', () => { for (let lead = 1; lead < 120; lead += 3) expect(count(back('kenji', 'kenji_sp1', lead), 'reflect')).toBe(0); });
 });
 describe('HAYATE', () => {
   it('牽錨命中後拉到面前，不穿越，並保留防抓時間；被防住不拉', () => {
@@ -151,7 +151,7 @@ describe('NERA', () => {
     const t = new Sim('nera', 'rex').gap(60); use(t, 'a', 'nera_special2', 'HP'); t.run(10); t.tick(0, Btn.LP | Btn.LK); t.run(80); expect(count(t, 'slam')).toBe(1);
     const none = solo('nera', 'rex', 'nera_special2', 60); expect(none.hits()).toHaveLength(0); expect(none.b.hp).toBe(1000);
   });
-  it('也能擋下一顆普通氣功波', () => { let n = 0; for (let l = 1; l < 50; l++) { const s = new Sim('nera', 'kenji').gap(240); use(s, 'b', 'kenji_special1'); s.run(l); use(s, 'a', 'nera_special2', 'HP'); s.run(80); if (count(s, 'parry')) { n++; expect(s.a.hp).toBe(1040); } } expect(n).toBeGreaterThan(4); });
+  it('也能擋下一顆普通氣功波', () => { let n = 0; for (let l = 1; l < 50; l++) { const s = new Sim('nera', 'kenji').gap(240); use(s, 'b', 'kenji_s1_m'); s.run(l); use(s, 'a', 'nera_special2', 'HP'); s.run(80); if (count(s, 'parry')) { n++; expect(s.a.hp).toBe(1040); } } expect(n).toBeGreaterThan(4); });
 });
 
 describe('指令、同時命中與回合清理', () => {
@@ -169,6 +169,8 @@ describe('假人與 CPU', () => {
   it('CPU 會用到每個專屬機制', () => {
     const seen = new Set<string>(); let charge = 0;
     for (const [a, b] of [['sumire', 'kenji'], ['nera', 'rex'], ['ganzo', 'rin'], ['hayate', 'luna'], ['nagi', 'ganzo']] as const) for (let g = 0; g < 14; g++) { const s = new Sim(a, b), p = new CpuPlayer(0, 'hard', g + 1), q = new CpuPlayer(1, 'normal', g + 99); for (let i = 0; i < 3500 && s.s.phase === 'fight'; i++) { for (const e of s.tick(p.next(s.s), q.next(s.s))) if ('who' in e ? e.who === 0 : 'attacker' in e && e.attacker === 0) seen.add(`${a}:${e.type === 'hit' && e.counter ? 'counter' : e.type === 'hit' ? e.move : e.type}`); charge = Math.max(charge, s.a.charge); } }
+    // 蒼雷彈依強度速度不同，AI 只在來得及張扇時反射；固定從遠處發射，不依賴亂數剛好遇到
+    for (let g = 0; g < 12; g++) { const s = new Sim('sumire', 'kenji').gap(330), p = new CpuPlayer(0, 'hard', g + 1); for (let i = 0; i < 150; i++) { if (i < 60) s.a.x = 219; const q = i < 20 ? 0 : [k(2, -1), k(3, -1), k(6, -1, 'MP')][i - 20] ?? 0; s.tick(p.next(s.s), q); } if (count(s, 'reflect')) seen.add('sumire:reflect'); }
     for (const q of ['sumire:reflect', 'nera:parry', 'hayate:hayate_special1', 'nagi:counter', 'ganzo:launch']) expect(seen, q).toContain(q); expect(charge).toBeGreaterThan(10);
     let crush = 0; for (let g = 0; g < 6; g++) { const s = new Sim('ganzo', 'rex').gap(80), p = new CpuPlayer(0, 'normal', g + 1); for (let i = 0; i < 1500; i++) { s.b.hp = 1000; s.tick(p.next(s.s), k(1, s.b.facing)); } crush += count(s, 'crush'); } expect(crush).toBeGreaterThan(0);
   });

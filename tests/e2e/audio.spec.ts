@@ -62,7 +62,7 @@ test('暫停與切換分頁停住音訊並從原處接續；回合之間不中�
   await hide(true); await p.waitForFunction(() => __bw.game.sound.context.state === 'suspended'); await hide(false); await p.waitForFunction(() => __bw.game.sound.context.state === 'running');
   expect(await get(p, 'b.paused')).toBe(true); await expect.poll(() => live(p)).toEqual([]); await p.keyboard.press('Escape'); await expect.poll(() => live(p)).toEqual(both(id));
   // KO：壓低音樂；下一回合恢復，且音樂沒有重新開始
-  const n = await p.evaluate(() => __au.nodes.filter((q) => q.loop).length); await get(p, '(s.f[0].x = 360, s.f[1].x = 410, s.f[1].hp = 1, 1)'); await p.keyboard.press('KeyF', { delay: 60 });
+  const n = await p.evaluate(() => __au.nodes.filter((q) => q.loop).length); await get(p, '(s.f[0].x = 360, s.f[1].x = 410, s.f[1].hp = 1, 1)'); await p.keyboard.press('KeyJ', { delay: 60 });
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'roundEnd'); await expect.poll(() => p.evaluate(() => __bw.audio.ducked)).toBeCloseTo(0.3, 5);
   await p.waitForFunction(() => { const s = __bw.game.scene.getScene('Battle').state; return s.round === 2 && s.phase === 'fight'; }, null, { timeout: 20_000 });
   expect(await p.evaluate(() => __bw.audio.ducked)).toBe(1); expect(await p.evaluate(() => __au.nodes.filter((q) => q.loop).length)).toBe(n); expect(await live(p)).toEqual(both(id));
@@ -71,7 +71,7 @@ test('暫停與切換分頁停住音訊並從原處接續；回合之間不中�
 test('超必殺期間音樂降到設定的 40%，結束後平滑恢復', async ({ page: p }) => {
   await open(p); await get(p, '(b.__min = 1, b.__up = [], b.__old = b.tick.bind(b), b.tick = () => { const a = __bw.audio.ducked; b.__old(); const c = __bw.audio.ducked; b.__min = Math.min(b.__min, c); if (c > a) b.__up.push(c - a); }, 1)');
   const k = p.keyboard, dir = (d: number): Promise<unknown> => p.waitForFunction((n) => __bw.game.scene.getScene('Battle').state.f[0].hist.at(-1)?.dir === n, d);
-  for (let i = 0; i < 2; i++) { await k.down('KeyS'); await dir(2); await k.down('KeyD'); await dir(3); await k.up('KeyS'); await dir(6); if (i) await k.press('KeyG', { delay: 60 }); else { await k.up('KeyD'); await dir(5); } }
+  for (let i = 0; i < 2; i++) { await k.down('KeyS'); await dir(2); await k.down('KeyD'); await dir(3); await k.up('KeyS'); await dir(6); if (i) await k.press('KeyL', { delay: 60 }); else { await k.up('KeyD'); await dir(5); } }
   await k.up('KeyD'); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').__min < 1, null, { timeout: 4000 });
   await expect.poll(() => get(p, 'b.__min')).toBeCloseTo(0.4, 5); await expect.poll(() => p.evaluate(() => __bw.audio.ducked), { timeout: 8000 }).toBe(1);
   expect(await get<number>(p, 'Math.max(...b.__up)')).toBeLessThan(0.013);

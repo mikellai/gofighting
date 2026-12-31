@@ -54,3 +54,12 @@ export const COMBO_STEP = 0.1;
 export const COMBO_MIN = 0.5;
 export const CHIP_RATE = 0.1;
 export const METER = { hitNormal: 25, hitSpecial: 35, blocked: 10, hurt: 15, guard: 8 } as const;
+
+/** 兩個同類攻擊鍵相差幾步內算 EX；只在方向指令成立時才等待 */
+export const EX_TICKS = 3;
+/** 觸控長按超必殺時，按住期間最多保留幾步等待取消窗 */
+export const HOLD_BUFFER = 45;
+/** 被牆壁反彈後的速度與可再追打的招數 */
+export const BOUNCE = { vx: 0.7, vy: -4.8, juggle: 2 } as const;
+/** 雷氣強化的傷害倍率 */
+export const BOOST_RATE = 1.2;

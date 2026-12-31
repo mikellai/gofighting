@@ -72,6 +72,14 @@ def alt4(char, name, im):
     hx, hy = HEAD.get((char, name), (hx, hy))
     head = np.hypot(xx - hx, yy - hy) < (36 if char == 'kenji' else 50); red = near(h, 354, 13) * np.clip((s - .62) / .1, 0, 1); cloth = region((char, name), (W, H)) if (char, name) in CLOTH else None
     if char == 'kenji' and cloth is not None: head = cloth > .5
+    if char == 'kenji' and name.startswith('art-'):      # 六鍵招式圖：電弧與光球維持原色，不當成道服
+        seed = (h > 158) & (h < 232) & (s > .34) & (v > .5) & op; glow = np.clip((gaussian_filter(seed.astype(float), 4) - .22) / .2, 0, 1) * np.clip((v - .62) / .16, 0, 1); keep_rgb = rgb.copy()
+        # 電光的白色核心：與光暈相連的近白像素
+        L, n = label((v > .86) & ((s < .07) | ((h > 165) & (h < 238))) & op); hit = np.bincount(L.ravel(), (glow > .5).ravel(), n + 1); size = np.bincount(L.ravel(), minlength=n + 1); ok = (hit > size * .25) & (size > 6); ok[0] = False; glow = np.maximum(glow, soft(ok[L])) * (1 - red)
+        # 舉手或俯身時最高點不是頭：改用最上方的一大塊深色頭髮定位
+        L, n = label((v < .3) & op); size = np.bincount(L.ravel(), minlength=n + 1); top = [(ys_.mean(), xs_.mean(), ys_.min()) for i in range(1, n + 1) if size[i] > 320 for ys_, xs_ in [np.where(L == i)]]
+        if top: cy, cx, ty = min(top); head = np.hypot(xx - cx, yy - (ty + 30)) < 36
+    else: glow = None
     if char == 'kenji':        # 深藍道服、藍色綁帶、紅腰帶
         m = ((s < .34) & (v > .34) & op & ~head) | ((s < .22) & (v > .2) & op & ~head & near(h, 300, 70).astype(bool)); L, n = label(m); size = np.bincount(L.ravel()); keep = (size > 60); keep[0] = False; w = soft(keep[L])
         belt = (v < .36) & op & ~head & (s < .45); L, n = label(belt); size = np.bincount(L.ravel()); keep = size > 260; keep[0] = False
@@ -84,6 +92,7 @@ def alt4(char, name, im):
         w = near(h, 42, 13, 6) * np.clip((s - .72) / .08, 0, 1) * np.clip((v - .3) / .1, 0, 1) * (1 - soft(head & ((yy < ys.min() + 58) | (name in ('recoil', 'fall', 'down'))) & ((s < .86) | (yy < ys.min() + 40)))); out = tint(rgb, w, (40, 2, 16), (176, 22, 50), (246, 116, 104), .26, .88)
     else:                      # 藍色拳褲、臂繩與護踝
         out = tint(rgb, red, (4, 10, 44), (22, 74, 190), (138, 204, 255), .02, .5)
+    if glow is not None: out = out * (1 - glow[..., None]) + keep_rgb * glow[..., None]
     o = np.dstack([out, a[..., 3]]); return Image.fromarray((o * 255).clip(0, 255).round().astype(np.uint8), 'RGBA')
 def alt(char, name, im):
     """P2 配色；膚色、綁帶與夕陽輪廓光維持原色"""

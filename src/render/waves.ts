@@ -156,7 +156,7 @@ export class WaveView {
   private thunder(q: Projectile): void {
     const T = TONE.thunder, x = q.x, y = GROUND_Y + q.y, d = q.dir, quiet = this.fx.quiet, tex = waveBody('rex');
     // 離手後由拳面大小迅速拉長；箭頭尖端對準判定前緣
-    const w = Math.min(152, 44 + q.travel), h = w * (quiet ? 0.66 : 0.66 + 0.04 * Math.sin(q.age * 0.57)), tip = x + d * shotSkill('thunder').r, ox = 0.99;
+    const w = Math.min(152, 44 + q.travel), h = w * (quiet ? 0.66 : 0.66 + 0.04 * Math.sin(q.age * 0.57)), tip = x + d * shotSkill({ kind: 'thunder', move: '' }).r, ox = 0.99;
     this.put({ tex: VFX.glow, x: x - d * w * 0.4, y, w: w * 1.5, h: h * 1.5, tint: T.deep, alpha: quiet ? 0.4 : 0.7, add: true });
     this.put({ tex: VFX.glow, x: x - d * w * 0.3, y: GROUND_Y + 3, w: w * 1.2, h: 13, tint: T.main, alpha: 0.45, add: true });
     // 高速拖尾：兩層拉長的殘影

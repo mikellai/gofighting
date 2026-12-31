@@ -1,15 +1,23 @@
 import { Btn } from '../core/types';
 import { layout } from '../services/layout';
 import { input } from './manager';
+import { SimplePad, type SimpleKey } from './simple';
+import type { TouchMode } from '../services/settings';
 
-export type PadKind = 'dir' | 'atk' | 'throw';
+export type PadKind = 'dir' | 'atk' | 'six' | 'throw';
+/** 右側面板：四鍵、六鍵經典、六鍵簡易 */
+export type Panel = 'four' | TouchMode;
 /** 摔技鍵等同輕拳＋輕腳同按；拉著後方向再按即為背摔 */
 export const THROW_BITS = Btn.LP | Btn.LK;
 
-/** 依觸點相對中心的位置換算按鍵。dir：八方向；atk：2×2 四鍵。 */
+/** 依觸點相對中心的位置換算按鍵。dir：八方向；atk：2×2 四鍵；six：3×2 六鍵。滑出面板外就放開。 */
 export function touchBits(kind: PadKind, x: number, y: number, w: number, h: number): number {
   const dx = x / w - 0.5, dy = y / h - 0.5;
   if (kind === 'throw') return THROW_BITS;
+  if (kind === 'six') {
+    if (Math.abs(dx) > 0.62 || Math.abs(dy) > 0.68) return 0;
+    const c = dx < -1 / 6 ? 0 : dx < 1 / 6 ? 1 : 2; return (dy < 0 ? [Btn.LP, Btn.MP, Btn.HP] : [Btn.LK, Btn.MK, Btn.HK])[c];
+  }
   if (kind === 'atk') return dy < 0 ? (dx < 0 ? Btn.LP : Btn.HP) : dx < 0 ? Btn.LK : Btn.HK;
   if (Math.hypot(dx, dy) < 0.08) return 0;
   const s = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
@@ -72,7 +80,7 @@ export function installTouch(): void {
   stick.addEventListener('pointermove', (e) => { if (e.pointerId === holder) steer(e); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) stick.addEventListener(n, (e) => { if (e.pointerId === holder) { t.end(e.pointerId, e.timeStamp); home(); } });
   stick.addEventListener('contextmenu', (e) => e.preventDefault());
-  for (const kind of ['atk', 'throw'] as const) {
+  for (const kind of ['atk', 'six', 'throw'] as const) {
     const el = root.querySelector<HTMLElement>(`.pad-${kind}`)!;
     const upd = (e: PointerEvent): void => {
       const q = layout.local(el, e.clientX, e.clientY);
@@ -83,7 +91,28 @@ export function installTouch(): void {
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) el.addEventListener(n, (e) => t.end(e.pointerId, e.timeStamp));
     el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
+  installEasy(root.querySelector<HTMLElement>('.pad-easy')!);
   const p = root.querySelector<HTMLElement>('.pad-pause')!;
   p.addEventListener('pointerdown', (e) => { e.preventDefault(); input.pushNav({ a: 'pause', src: -1 }); });
 }
-export const releaseTouch = (): void => { tracker?.clear(); home(); };
+/** 簡易模式：每根手指只操作按下時的那一顆，位移換成畫面方向後交給 SimplePad 辨識 */
+const easy = new SimplePad();
+function installEasy(el: HTMLElement): void {
+  const from = new Map<number, [number, number]>();
+  const at = (e: PointerEvent): [number, number] => { const q = layout.local(el, e.clientX, e.clientY); return [q.x, q.y]; };
+  const paint = (): void => { const on = easy.active; el.querySelectorAll<HTMLElement>('[data-key]').forEach((k) => k.classList.toggle('on', on.includes(k.dataset.key as SimpleKey))); };
+  for (const k of el.querySelectorAll<HTMLElement>('[data-key]')) {
+    k.addEventListener('pointerdown', (e) => { e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch { /* 合成事件沒有可捕捉的指標 */ } from.set(e.pointerId, at(e)); easy.down(e.pointerId, k.dataset.key as SimpleKey); paint(); });
+    k.addEventListener('pointermove', (e) => { const o = from.get(e.pointerId); if (o) { const q = at(e); easy.move(e.pointerId, q[0] - o[0], q[1] - o[1]); } });
+    k.addEventListener('pointerup', (e) => { if (from.delete(e.pointerId)) { easy.end(e.pointerId); k.classList.remove('on'); } });
+    for (const n of ['pointercancel', 'lostpointercapture'] as const) k.addEventListener(n, (e) => { if (from.delete(e.pointerId)) { easy.cancel(e.pointerId); k.classList.remove('on'); } });
+    k.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+}
+export const releaseTouch = (): void => { tracker?.clear(); home(); easy.clear(); root?.querySelectorAll('.pad-easy .on').forEach((k) => k.classList.remove('on')); };
+/** 依 P1 角色與玩家偏好切換右側面板；左側搖桿位置不變 */
+export function setPanel(panel: Panel): void {
+  releaseTouch(); input.simple = panel === 'simple' ? easy : null;
+  for (const [cls, on] of [['.pad-atk', panel === 'four'], ['.pad-six', panel === 'classic'], ['.pad-easy', panel === 'simple']] as const) { const e = root?.querySelector<HTMLElement>(cls); if (e) e.hidden = !on; }
+  document.body.classList.toggle('wide-pad', panel !== 'four');
+}

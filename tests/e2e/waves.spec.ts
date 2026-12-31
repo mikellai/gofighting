@@ -19,8 +19,8 @@ const place = (p: Page, a: number, b: number): Promise<unknown> => get(p, `(s.f[
 const cast = async (p: Page, id: string, left = false, expected = MOVE[id]): Promise<void> => {
   const k = p.keyboard, side = (id === 'rex') !== left ? 'KeyD' : 'KeyA', d = id === 'rex' ? [2, 3, 6] : [2, 1, 4];
   const dir = (n: number): Promise<unknown> => p.waitForFunction((x) => __bw.game.scene.getScene('Battle').state.f[0].hist.at(-1)?.dir === x, n);
-  await k.down('KeyS'); await dir(d[0]); await k.down(side); await dir(d[1]); await k.up('KeyS'); await dir(d[2]); await k.down('KeyF');
-  await p.waitForFunction((m) => __bw.game.scene.getScene('Battle').state.f[0].move === m, expected, { timeout: 2000 }); await k.up('KeyF'); await k.up(side);
+  await k.down('KeyS'); await dir(d[0]); await k.down(side); await dir(d[1]); await k.up('KeyS'); await dir(d[2]); await k.down('KeyJ');
+  await p.waitForFunction((m) => __bw.game.scene.getScene('Battle').state.f[0].move === m, expected, { timeout: 2000 }); await k.up('KeyJ'); await k.up(side);
 };
 const MOVE: Record<string, string> = { rex: 'rex_special1', rin: 'rin_special2' };
 const CASE = [{ id: 'rex', foe: 'kenji', dmg: 85, chip: 8, name: '破浪拳・蒼雷穿波' }, { id: 'rin', foe: 'kenji', dmg: 75, chip: 7, name: '回風架・碧潮輪' }];

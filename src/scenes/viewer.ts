@@ -10,7 +10,7 @@ import type { CharId } from '../core/types';
 import type { NavEvent } from '../input/manager';
 import type { UiText } from '../render/ui';
 
-/** 開發用角色檢視器：/?viewer。方向鍵切換動作與影格，F/G 切換播放與角色，按鈕可切換方向、配色、判定框。 */
+/** 開發用角色檢視器：/?viewer。方向鍵切換動作與影格，P1 的 LP／HP 切換播放與角色，按鈕可切換方向、配色、判定框。 */
 export class ViewerScene extends BaseScene {
   private v!: FighterView; private c: CharId = 'rex'; private pal: Pal = 'p1'; private ai = 0; private fi = 0; private t = 0; private play = true; private face: 1 | -1 = 1; private boxes = true;
   private g!: Phaser.GameObjects.Graphics; private info!: UiText;

@@ -1,3 +1,4 @@
+import { isSix } from '../../src/core/arts';
 import { describe, expect, it } from 'vitest';
 import { CpuPlayer, TUNING, type Difficulty } from '../../src/ai/cpu';
 import { createMatch, step } from '../../src/core/sim';
@@ -29,7 +30,7 @@ describe('AI 難度', () => {
     for (const k of ['block', 'antiAir', 'punish', 'combo', 'attack'] as const) { expect(easy[k]).toBeLessThan(normal[k]); expect(normal[k]).toBeLessThan(hard[k]); }
   });
   it('十二位角色的打法都指向自己的招式', () => {
-    for (const c of CHAR_IDS) for (const m of [PLANS[c].rush, PLANS[c].mix, PLANS[c].antiAir, PLANS[c].zone, ...PLANS[c].skills.map(([id]) => id)]) if (m) expect(CHARS[c].specials.map((x) => x.move)).toContain(m);
+    for (const c of CHAR_IDS) for (const m of [PLANS[c].rush, PLANS[c].mix, PLANS[c].antiAir, PLANS[c].zone, ...PLANS[c].skills.map(([id]) => id)]) if (m) expect(isSix(c) ? Object.keys(CHARS[c].moves) : CHARS[c].specials.map((x) => x.move)).toContain(m);
   });
   it.each(CHAR_IDS)('%s 看到對手被打飛時不出招，只靠近', (c) => {
     for (let seed = 1; seed <= 20; seed++) for (const d of [50, 100, 170]) {

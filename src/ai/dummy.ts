@@ -51,9 +51,9 @@ export class TrainingDummy {
       if (foe.state === 'grab' && me.y === 0 && Math.abs(me.x - foe.x) < 110) return toMask({ dir: 8 }, me.facing);
       // 讓氣功波在跳到最高點附近時從腳下通過：起跳 4 步加上升約 20 步
       const q = s.shots.find((x) => x.owner !== who && (me.x - x.x) * x.dir > 0), m = foe.state === 'attack' && foe.move && !foe.emitted ? moveOf(foe.char, foe.move) : null;
-      let eta = q ? Math.abs(me.x - q.x) / shotSkill(q.kind).speed : Infinity;
+      let eta = q ? Math.abs(me.x - q.x) / shotSkill(q).speed : Infinity;
       // 高速波離手後才跳會來不及，看到起手就先算好
-      if (!q && m?.projectile) { const k = shotSkill(m.projectile); eta = Math.max(0, m.startup - foe.moveT) + Math.max(0, Math.abs(me.x - foe.x) - k.offset) / k.speed; }
+      if (!q && m?.projectile) { const k = shotSkill({ kind: m.projectile, move: m.id }); eta = Math.max(0, m.startup - foe.moveT) + Math.max(0, Math.abs(me.x - foe.x) - k.offset) / k.speed; }
       return eta <= 26 && me.y === 0 ? toMask({ dir: 8 }, me.facing) : 0;
     }
     if (this.mode === 'stand' || (this.mode === 'afterHit' && this.armed === 0)) return 0;

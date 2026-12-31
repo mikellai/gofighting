@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GROUND_Y } from '../data/constants';
 import type { CharId, FighterState } from '../core/types';
 import { fighterTex, manifestOf, SHADOW_RES, type Pal } from '../services/assets';
+import { moveOf } from '../data/moves';
 import { isLow, poseOf } from './anim';
 
 export class FighterView {
@@ -21,16 +22,17 @@ export class FighterView {
     this.sprite.setTexture(fighterTex(this.char, this.pal, r[4] ?? 0), `f${i}`).setFlipX(facing === -1).setScale(m.scales?.[i] ?? 1 / (m.pageScale?.[r[4] ?? 0] ?? m.scale ?? 1))
       .setOrigin(facing === 1 ? p[0] / r[2] : 1 - p[0] / r[2], p[1] / r[3]).setPosition(x, y);
   }
-  update(f: FighterState, cam: number, clock: number, stopped = false): void {
+  update(f: FighterState, cam: number, clock: number, stopped = false, freeze = 0): void {
     const m = manifestOf(this.char);
-    const pose = poseOf(f, m, clock, stopped);
+    const pose = poseOf(f, m, clock, stopped, freeze);
     if (pose.anim === 'crouchIn' && isLow(this.lastAnim)) { pose.anim = 'crouch'; pose.index = 0; }
     this.lastAnim = pose.anim;
     // 同一次出招的影格只前進不倒退，避免停頓結束後閃回拖影格
     if (f.state !== 'attack') this.shown = null;
     else {
       const p = this.shown;
-      if (p && p.id === f.attackId && p.anim === pose.anim) pose.index = Math.max(pose.index, p.index);
+      // 連打演出會重複使用同一格，由關鍵格表指定
+      if (p && p.id === f.attackId && p.anim === pose.anim && !(f.move && moveOf(f.char, f.move).rush)) pose.index = Math.max(pose.index, p.index);
       this.shown = { id: f.attackId, anim: pose.anim, index: pose.index };
     }
     const x = f.x - cam;

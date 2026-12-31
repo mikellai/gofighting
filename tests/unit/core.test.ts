@@ -5,12 +5,13 @@ import { NORMAL_TABLE, CHARS, moveOf, totalTicks, CHAR_IDS } from '../../src/dat
 import { CpuPlayer } from '../../src/ai/cpu';
 import { TrainingDummy } from '../../src/ai/dummy';
 import { FixedStepper } from '../../src/core/stepper';
+import { isSix } from '../../src/core/arts';
 import { Btn, Sim, k } from './helpers';
 
 describe('招式資料', () => {
   it('普通技攻擊框前端等於規格距離', () => {
-    // 兵器角色的普通技另有自己的規格，見 tide.test.ts
-    for (const c of Object.values(CHARS)) if (!isTide(c.id)) for (const pre of ['5', '2', 'j']) for (const b of ['LP', 'HP', 'LK', 'HK'] as const) {
+    // 兵器角色與六鍵角色的普通技另有自己的規格，見 tide.test.ts、kenji.test.ts
+    for (const c of Object.values(CHARS)) if (!isTide(c.id) && !isSix(c.id)) for (const pre of ['5', '2', 'j']) for (const b of ['LP', 'HP', 'LK', 'HK'] as const) {
       const m = moveOf(c.id, pre + b);
       expect(m.box![0] + m.box![2]).toBe(NORMAL_TABLE[b][4]);
       expect([m.startup, m.active, m.recovery, m.hits[0].damage]).toEqual(NORMAL_TABLE[b].slice(0, 4));
@@ -59,20 +60,20 @@ describe('指令', () => {
   for (const side of ['左', '右']) for (const [id, c, seq, b] of cases) {
     it(`${side}側 ${id}`, () => {
       const t = new Sim(c, 'rex'); if (side === '右') { t.swap(140); expect(t.a.facing).toBe(-1); }
-      t.seq([...seq], b); t.run(2);
+      t.seq([...seq], b); t.run(isSix(c) ? 5 : 2);      // 六鍵角色指令成立後會等 3 步看是否為 EX
       expect(t.a.move).toBe(id);
     });
   }
   for (const side of ['左', '右']) for (const [c, id, b] of CHAR_IDS.map((x) => [x, CHARS[x].supers[0].move, CHARS[x].supers[0].button] as const)) {
     it(`${side}側 雙 236 ${id}`, () => {
       const t = new Sim(c, 'rex'); if (side === '右') t.swap(140);
-      t.a.meter = 300; t.seq([2, 3, 6, 2, 3, 6], b); t.run(1);
-      expect(t.a.move).toBe(id); expect(t.a.meter).toBe(0);
+      const cost = moveOf(c, id).cost ?? 300; t.a.meter = 300; t.seq([2, 3, 6, 2, 3, 6], b); t.run(isSix(c) ? 5 : 1);
+      expect(t.a.move).toBe(id); expect(t.a.meter).toBe(300 - cost);
     });
     it(`${side}側 能量不足不放 ${id}`, () => {
       const t = new Sim(c, 'rex'); if (side === '右') t.swap(140);
-      t.a.meter = 299; t.seq([2, 3, 6, 2, 3, 6], b); t.run(1);
-      expect(t.a.move).not.toBe(id); expect(t.a.meter).toBe(299);
+      const cost = moveOf(c, id).cost ?? 300; t.a.meter = cost - 1; t.seq([2, 3, 6, 2, 3, 6], b); t.run(isSix(c) ? 5 : 1);
+      expect(t.a.move).not.toBe(id); expect(t.a.meter).toBe(cost - 1);
     });
   }
   it('缺方向不成立', () => { const t = new Sim(); t.seq([2, 6], 'LP'); expect(t.a.move).toBe('5LP'); });
@@ -96,7 +97,7 @@ describe('指令', () => {
 });
 
 describe('專屬必殺的判定', () => {
-  const all = CHAR_IDS.flatMap((c) => [...CHARS[c].specials, ...CHARS[c].supers].filter((x) => moveOf(c, x.move).box).map((x) => [x.move, c, x] as const));
+  const all = CHAR_IDS.filter((c) => !isSix(c)).flatMap((c) => [...CHARS[c].specials, ...CHARS[c].supers].filter((x) => moveOf(c, x.move).box).map((x) => [x.move, c, x] as const));
   const shoot = (c: (typeof all)[number][1], x: (typeof all)[number][2], gap: number, foe = 0, side = 1): Sim => {
     const t = new Sim(c, 'rex'); t.a.meter = 300; if (side < 0) t.swap(gap); else t.gap(gap); t.run(2, 0, foe);
     t.a.hist = x.motion.map((dir) => ({ dir, pressed: 0 })); t.tick(Btn[x.button], foe); expect(t.a.move).toBe(x.move); return t;

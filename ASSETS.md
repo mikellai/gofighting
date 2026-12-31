@@ -37,8 +37,9 @@ python3 tools/art/build.py
 | `specials/{角色}_{p1,p2}.webp`＋`.json` | 2.86 倍（原圖解析度，未縮放） | 六人的三招必殺、超必殺、勝利動畫與摔技的 13 個起手、受身、倒地、起身姿勢，兩配色 | 正式（取自 `provide_data/Breakwater_Specials_PNG/`；摔技姿勢取自 `provide_data/1228/Breakwater_Throw/preview.html`） |
 | `specials/{角色}_throw_{p1,p2}.webp` | 每單位 3.1～3.8 像素（原圖解析度，未縮放） | 六人專屬摔技 `throw-0～5`，兩配色 | 正式（取自 `provide_data/1229/Breakwater_Signature_Throws/frames/`，錨點與倍率依 `frames.json`） |
 | `specials/{角色}_fx.webp` | 原圖解析度 | 專屬打擊特效 hit／superHit；揮擊弧光由 `fx.webp` 依角色重新上色 | 正式；弧光為暫代 |
-| `fx/chi.png` | 1536×1024，3×2 格，每格 512×512，透明 | KENJI 赤雷氣功波：0～2 飛行、3 集氣、4～5 命中爆炸 | 正式（原檔取自 `provide_data/Kenji_Chi_Wave/chi.png`，未重新壓縮） |
-| `fx/nova.png` | 1536×1024，透明 | KENJI 超必殺「赤雷・天轟波」主體；流動效果由 `src/render/vfxtex.ts` 的著色器產生，蓄力核心與火焰粒子也由此圖裁出 | 正式（原檔取自 `provide_data/Kenji_Super/nova.png`） |
+| `specials/kenji_arts_{p1,p2}.webp` | 4096×3435，117 格 | KENJI 六組中攻擊、四招特殊技、雷氣凝聚與兩招超必殺，兩配色；每格倍率與素材 ID 記於 `kenji.json` 的 `arts` | 正式（取自 `provide_data/1231_2/KENJI_Claude_Kit.zip`） |
+| `specials/kenji_pulse.webp` | 透明 | 蒼雷彈本體 | 正式（同上） |
+| `fx/chi.png`、`fx/nova.png` | 1536×1024 | 舊版 KENJI 飛行物，遊戲已不使用；與 `provide_data` 內原檔相同，可刪除 | 停用 |
 | `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
 | `fx/waves/rex.png`、`rin.png` | 1536×1024、1254×1254，透明 | REX 蒼雷穿波、RIN 碧潮輪的主體；進入對戰時由程式縮成顯示用貼圖，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Duo/`，未重新壓縮） |
 | `icon/{48,180,192,512}.png` | 方形 | 網頁與手機主畫面圖示，由 `tools/art/hd/icon.py` 從主選單原圖裁出 | 正式 |
@@ -46,6 +47,18 @@ python3 tools/art/build.py
 | `ui/gofighting.woff` | 向量 | 原創介面字型（大寫英數）：選單與 HUD | 暫代 |
 | `audio/*.wav` | 單聲道 | 17 個音效（`parry.wav` 已不使用）＋`bgm.wav` | 暫代（程式合成） |
 | `fighters/{kenji,victor,luna,diego}_{p1,p2}_{頁}.webp`＋`.json` | 每頁最大 4096×4096，2.86 倍（原圖解析度，未放大），1～2 頁 | 各角色基本動作，兩配色 | 正式；缺的姿勢為組合 |
+
+## KENJI 待補素材
+
+目前都有替代圖，可直接遊玩。補上時高度比照現有 KENJI 全身圖（約 390 px，透明背景、腳底對齊、面向右）。
+
+| 項目 | 目前替代 | 建議格數 | 接入位置 |
+|---|---|---|---|
+| 空中疾風雷旋踢 | 沿用地面版 | 8 格 | `tools/art/painted/kenji6.py` 的 `SEQ` |
+| 天雷極限拳收招 | 沿用落地格 | 4 格 | 同上 |
+| 蒼雷轟滅砲光束、地面裂電 | 程式繪製 | 光束 512×128，4～6 格 | `src/render/vfxtex.ts`、`chi.ts` |
+| 天雷極限拳的守方受擊 | 沿用摔技與受擊姿勢 | 每角色 4～6 格 | `src/data/kenji.ts` 的 `RUSH.track` |
+| KENJI 專屬語音與雷電音效 | 沿用共用音效 | 約 10 個短音檔 | `public/assets/audio/`、`src/scenes/battle.ts` |
 
 ## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
 

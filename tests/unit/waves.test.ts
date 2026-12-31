@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { advance, launch, skills, type Wave, type WaveId } from '../../src/core/waves.mjs';
-import type { ShotTarget } from '../../src/core/chi.mjs';
+import type { ShotTarget } from '../../src/core/shot';
 import { canFire, shotCore, shotOf } from '../../src/core/projectiles';
 import { CpuPlayer } from '../../src/ai/cpu';
 import { TrainingDummy } from '../../src/ai/dummy';

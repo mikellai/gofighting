@@ -1,11 +1,10 @@
-import { STAGE_W } from '../data/constants';
+import { GROUND_Y, STAGE_W } from '../data/constants';
 import { moveOf } from '../data/moves';
-import * as chi from './chi.mjs';
-import * as nova from './nova.mjs';
+import { advancePulse, clashPulses, pulseSkill } from './pulse';
 import * as waves from './waves.mjs';
 import * as tide from './tideshots';
-import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './chi.mjs';
-import type { MatchState, MoveDef, Projectile, ProjectileKind } from './types';
+import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './shot';
+import type { CharId, MatchState, MoveDef, Projectile, ProjectileKind, SimEvent } from './types';
 
 interface Engine {
   skill: Readonly<ShotSkill>;
@@ -17,9 +16,11 @@ const wave = (id: waves.WaveId): Engine => ({
   advance: (q, e, a, b) => waves.advance(q as Projectile & waves.Wave, e, a, b),
 });
 const plain = (k: Readonly<ShotSkill>): Engine => ({ skill: k, launch: (o, x, y, d) => tide.launch(k, o, x, y, d), advance: (q, e, a, b) => tide.advance(k, q, e, a, b) });
+/** 由招式資料決定速度與段數的飛行物；同一種類有多個版本，因此一律以 move 查 */
+const moveOfShot = (q: Pick<Projectile, 'move'>): MoveDef => moveOf(q.move.split('_')[0] as CharId, q.move);
 /** 飛行物的種類與規則；飛行與掃掠碰撞在各自的 .mjs，傷害結算統一在 sim.ts。 */
-const ENGINE: Record<ProjectileKind, Engine> = { chi, nova, thunder: wave('rex'), tide: wave('rin'), fan: plain(tide.FAN), quake: plain(tide.QUAKE) };
-export const shotSkill = (k: ProjectileKind): Readonly<ShotSkill> => ENGINE[k].skill;
+const ENGINE: Record<Exclude<ProjectileKind, 'pulse'>, Engine> = { thunder: wave('rex'), tide: wave('rin'), fan: plain(tide.FAN), quake: plain(tide.QUAKE) };
+export const shotSkill = (q: Pick<Projectile, 'kind' | 'move'>): Readonly<ShotSkill> => (q.kind === 'pulse' ? pulseSkill(moveOfShot(q)) : ENGINE[q.kind].skill);
 export const shotOf = (s: MatchState, who: 0 | 1, kind: ProjectileKind): Projectile | undefined => s.shots.find((q) => q.owner === who && q.kind === kind);
 /** 同一位玩家的同一種飛行物最多一顆 */
 export const canFire = (s: MatchState, who: 0 | 1, m: MoveDef): boolean => !m.projectile || !shotOf(s, who, m.projectile);
@@ -27,38 +28,41 @@ export const canFire = (s: MatchState, who: 0 | 1, m: MoveDef): boolean => !m.pr
 export function fire(s: MatchState, who: 0 | 1, m: MoveDef): Projectile | null {
   const f = s.f[who], kind = m.projectile;
   if (!kind) return null;
-  const shot: Projectile = { ...ENGINE[kind].launch(who, f.x, f.y, f.facing), kind, move: m.id };
+  const shot: Projectile = kind === 'pulse'
+    ? { ...tide.launch(pulseSkill(m), who, f.x, f.y, f.facing), kind, move: m.id, seg: 0, atk: f.attackId }
+    : { ...ENGINE[kind].launch(who, f.x, f.y, f.facing), kind, move: m.id };
   s.shots.push(shot);
   return shot;
 }
 
 /** 飛行物目前的判定範圍（中心與半徑），供除錯圖層使用 */
 export function shotCore(q: Projectile): { x: number; y: number; rx: number; ry: number } {
-  if (q.kind === 'nova') return { x: q.x, y: q.y + nova.skill.drop, rx: nova.skill.rx, ry: nova.skill.ry };
-  const { r } = shotSkill(q.kind), low = q.kind === 'tide' ? waves.skills.rin.drop : 0;
+  const r = q.wait ? moveOfShot(q).pulse!.burst : shotSkill(q).r, low = q.kind === 'tide' ? waves.skills.rin.drop : 0;
   return { x: q.x, y: q.y + low, rx: r, ry: r };
 }
 
 /**
- * 反射：把飛行物打回去，歸屬、方向與射程都重新起算。每顆只能被反射一次；超必殺的飛行物不能反射。
+ * 反射：把飛行物打回去，歸屬、方向與射程都重新起算。每顆只能被反射一次；已經命中、正在爆開的不能反射。
  * 下一步就會碰到的也算，高速波才不會越過判定。
  */
 export function canReflect(q: Projectile, who: 0 | 1, x: number, facing: 1 | -1, range: number): boolean {
   const d = (q.x - x) * facing;
-  return q.owner !== who && q.kind !== 'nova' && !q.reflected && q.dir === -facing && d > -12 && d <= range + shotSkill(q.kind).speed;
+  return q.owner !== who && !q.wait && !q.reflected && q.dir === -facing && d > -12 && d <= range + shotSkill(q).speed;
 }
 export function reflect(q: Projectile, who: 0 | 1): void {
   Object.assign(q, { owner: who, dir: -q.dir, age: 0, travel: 0, origin: q.x, reflected: true });
 }
 
 /** 全部飛行物各推進一步。先以同一時刻的狀態算完，結果才交由呼叫端一起結算，因此可以互相命中。 */
-export function advanceShots(s: MatchState, target: (q: Projectile, m: MoveDef) => ShotTarget): { event: ShotEvent; shot: Projectile }[] {
+export function advanceShots(s: MatchState, target: (q: Projectile, m: MoveDef) => ShotTarget, ev: SimEvent[] = []): { event: ShotEvent; shot: Projectile }[] {
   const hits: { event: ShotEvent; shot: Projectile }[] = [], left: Projectile[] = [];
   for (const q of s.shots) {
-    const r = ENGINE[q.kind].advance(q, target(q, moveOf(s.f[q.owner].char, q.move)), 0, STAGE_W);
+    const m = moveOf(s.f[q.owner].char, q.move), foe = target(q, m), r = q.kind === 'pulse' ? advancePulse(m, q, foe, 0, STAGE_W) : ENGINE[q.kind].advance(q, foe, 0, STAGE_W);
     if (r.shot) left.push(r.shot);
     if (r.event) hits.push({ event: r.event, shot: q });
   }
-  s.shots = left;
+  const c = clashPulses(left, (q) => moveOfShot(q).hits.length - (q.seg ?? 0), (q) => moveOfShot(q).pulse!.r);
+  for (const p of c.at) ev.push({ type: 'clash', x: p.x, y: p.y + GROUND_Y });
+  s.shots = c.shots;
   return hits;
 }

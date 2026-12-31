@@ -1,0 +1,44 @@
+import { STAGE_MARGIN, STAGE_W } from '../data/constants';
+import { moveOf } from '../data/moves';
+import type { FighterState, MatchState, RushKey, RushSpec } from './types';
+
+/**
+ * 命中後鎖定雙方的連打演出（天雷極限拳）。攻方維持 attack，守方為 thrown，位置與姿勢都由 track 指定。
+ * 任何一方離開這個狀態（KO、時間到、重置）就立刻解除，不會留下鎖定。
+ */
+const MIN = STAGE_MARGIN, MAX = STAGE_W - STAGE_MARGIN;
+export const rushOf = (f: FighterState): RushSpec | undefined => (f.state === 'attack' && f.move ? moveOf(f.char, f.move).rush : undefined);
+/** 目前的關鍵格，以及兩格之間的位置 */
+export function rushAt(r: RushSpec, t: number): { key: RushKey; lift: number; gap: number; foeLift: number } {
+  let i = r.track.length - 1; while (i > 0 && r.track[i][0] > t) i--;
+  const k = r.track[i], n = r.track[Math.min(i + 1, r.track.length - 1)], u = n[0] > k[0] ? Math.min(1, (t - k[0]) / (n[0] - k[0])) : 0, mix = (a: number, b: number): number => a + (b - a) * u;
+  return { key: k, lift: mix(k[2], n[2]), gap: mix(k[4], n[4]), foeLift: mix(k[5], n[5]) };
+}
+
+export function runRush(s: MatchState, hit: (who: 0 | 1, move: string, index: number) => void): void {
+  for (const who of [0, 1] as const) {
+    const a = s.f[who], d = s.f[1 - who], r = rushOf(a);
+    if (!r) {
+      // 攻方已不在演出中：放開沒有摔技配對的守方
+      if (d.state === 'thrown' && !s.grips[who] && !s.grips[1 - who]) free(d);
+      continue;
+    }
+    const q = rushAt(r, a.moveT);
+    if (d.state !== 'thrown') continue;
+    a.y = q.lift > 0 ? -q.lift : 0;
+    const want = a.x + q.gap * a.facing; d.x = Math.max(MIN, Math.min(MAX, want));
+    if (d.x !== want) a.x = Math.max(MIN, Math.min(MAX, d.x - q.gap * a.facing));
+    d.facing = a.facing === 1 ? -1 : 1; d.y = q.foeLift > 0 ? -q.foeLift : 0; d.throwPose = q.key[3];
+    const i = r.beats.indexOf(a.moveT);
+    if (i < 0) continue;
+    if (i === r.beats.length - 1) { d.throwPose = null; d.state = 'down'; d.t = 0; d.y = 0; d.vx = d.vy = 0; d.crouching = false; }
+    hit(who, a.move!, i);
+  }
+}
+/** 守方已不在演出中（KO、時間到）：攻方落回地面並直接收招 */
+export function settle(a: FighterState, r: RushSpec): void { a.y = Math.min(0, a.y + 6); a.moveT = Math.max(a.moveT, r.free); }
+/** 解除鎖定；懸空者自然落下 */
+export function free(f: FighterState): void {
+  f.throwPose = null; f.t = 0; f.vx = 0; f.vy = 0;
+  f.state = f.y < 0 ? 'airhit' : 'idle';
+}

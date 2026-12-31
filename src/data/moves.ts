@@ -1,10 +1,9 @@
-import { skill as CHI } from '../core/chi.mjs';
-import { skill as NOVA } from '../core/nova.mjs';
 import { skills as WAVE, type WaveId } from '../core/waves.mjs';
 import { moves as AREA, type SuperId } from '../core/supers.mjs';
+import { KENJI } from './kenji';
 import { TIDE } from './tide';
 import { MAX_HP } from './constants';
-import type { AttackButton, CancelRule, CharDef, CharId, GuardClass, HitSegment, MoveDef, Rect, Stance } from '../core/types';
+import type { CancelRule, CharDef, CharId, GuardClass, HitSegment, LegacyButton, MoveDef, Rect, Stance } from '../core/types';
 
 const seg = (from: number, to: number, damage: number, push: number, knockdown = false): HitSegment =>
   ({ from, to, damage, push, knockdown });
@@ -72,7 +71,7 @@ type Spec = Omit<Parameters<typeof special>[0], 'id'>;
  * 範圍型超必殺：名稱、起手、段數與傷害取自 core/supers.mjs，本體沒有攻擊框也不前移。
  * active 為第一段打出到最後一段結束的步數；開始時定格 20 步。
  */
-const area = (id: SuperId, en: string, button: AttackButton, active: number, total: number, note: string, limb: Rect, lift?: MoveDef['lift']): Spec => {
+const area = (id: SuperId, en: string, button: LegacyButton, active: number, total: number, note: string, limb: Rect, lift?: MoveDef['lift']): Spec => {
   const q = AREA[id];
   return {
     name: q.name, en, command: `236236+${button}`, startup: q.start, active, recovery: total - q.start - active, guard: 'mid', box: null, limb, lift, area: id, freeze: { at: 0, ticks: 20 }, note,
@@ -84,7 +83,7 @@ const wave = (id: WaveId, en: string, active: number, limb: Rect, note: string):
   const q = WAVE[id];
   return { name: q.name, en, command: q.command, startup: q.release, active, recovery: q.duration - q.release - active, guard: 'mid', box: null, limb, hits: [seg(1, active, q.damage, 12)], projectile: id === 'rex' ? 'thunder' : 'tide', note };
 };
-interface Kit { motions: readonly [readonly number[], AttackButton][]; sup: AttackButton; s1: Spec; s2: Spec; s3: Spec; super: Spec }
+interface Kit { motions: readonly [readonly number[], LegacyButton][]; sup: LegacyButton; s1: Spec; s2: Spec; s3: Spec; super: Spec }
 /**
  * 每人三招必殺與一招超必殺，編號對應 Breakwater_Specials 素材包的 special1～3 與 super。
  * 起手／有效／收招與素材包 phaseTicks 相同；攻擊框前緣依該格畫面中拳腳的位置個別設定。
@@ -137,32 +136,6 @@ export const RIN: CharDef = {
       motion: { from: 6, to: 15, dx: 36 }, invuln: 10, note: '出招無敵，高踢對空，擊倒',
     },
     super: area('rin', 'Azure Dragon Cyclone', 'HK', 21, 49, '滿能量，水龍環身四段，後退可避', [8, -74, 46, 40], { from: 7, to: 36, height: 58 }),
-  }),
-};
-
-export const KENJI: CharDef = {
-  id: 'kenji', name: 'KENJI', style: '剛柔空手', walkF: 1.55, walkB: 1.2, normals: NORMAL_IDS,
-  ...kit('kenji', {
-    motions: [[QCF, 'LP'], [DP, 'HP'], [QCB, 'HK']], sup: 'HP',
-    s1: {
-      // 傷害只由飛行物造成，本體沒有攻擊框；數值集中在 core/chi.mjs
-      name: CHI.name, en: 'Crimson Thunder Wave', command: CHI.command, startup: CHI.release, active: 5, recovery: CHI.duration - CHI.release - 5, guard: 'mid',
-      box: null, limb: [12, -112, 36, 28], hits: [seg(1, 5, CHI.damage, 12)], projectile: 'chi', note: '飛行氣功波，場上限一顆',
-    },
-    s2: {
-      name: '破空肘', command: '623+HP', startup: 7, active: 6, recovery: 21, guard: 'mid',
-      box: [2, -146, 38, 82], limb: [4, -136, 26, 44], hits: [{ ...seg(1, 6, 115, 12, true), tip: [33, -118] }],
-      motion: { from: 5, to: 13, dx: 42 }, invuln: 9, note: '出招無敵，上肘對空，擊倒',
-    },
-    s3: {
-      name: '斷岩足', command: '214+HK', startup: 13, active: 5, recovery: 20, guard: 'low',
-      box: [14, -34, 66, 34], limb: [14, -30, 52, 26], hits: [{ ...seg(1, 5, 95, 12, true), tip: [78, -14] }],
-      motion: { from: 10, to: 18, dx: 16 }, note: '低段擊倒，起手較慢',
-    },
-    super: {
-      name: NOVA.name, en: 'Crimson Thunder Overdrive', command: NOVA.command, startup: NOVA.release, active: 3, recovery: NOVA.duration - NOVA.release - 3, guard: 'mid', hitstop: 16,
-      box: null, limb: [12, -112, 42, 28], hits: [seg(1, 3, NOVA.damage, 36)], projectile: 'nova', freeze: { at: 11, ticks: 32 }, note: '滿能量，橫越全場的巨大氣功波',
-    },
   }),
 };
 
@@ -237,6 +210,7 @@ export const DIEGO: CharDef = {
 
 /** 順序即選角畫面的排列（桌機六欄兩列，手機三欄四列） */
 export const CHARS: Record<CharId, CharDef> = { rex: REX, kenji: KENJI, rin: RIN, victor: VICTOR, luna: LUNA, diego: DIEGO, ...TIDE };
+export { KENJI };
 export const CHAR_IDS = Object.keys(CHARS) as CharId[];
 export const moveOf = (c: CharId, id: string): MoveDef => {
   // 被反射的飛行物仍帶著原本發射者的招式

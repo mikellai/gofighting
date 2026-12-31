@@ -23,18 +23,18 @@ const seen = (p: Page, text: string): Promise<unknown> => p.waitForFunction((t) 
 
 test('鍵盤：F+H 前摔、後方向＋F+H 背摔換邊，各扣一次血', async ({ page: p }) => {
   await open(p, 'rex', 'rin'); await place(p); await record(p); const k = p.keyboard, notice = seen(p, '雷霆過肩摔（前摔）　−120');
-  await k.down('KeyF'); await k.down('KeyH'); await p.waitForTimeout(60); await k.up('KeyF'); await k.up('KeyH');
+  await k.down('KeyJ'); await k.down('KeyU'); await p.waitForTimeout(60); await k.up('KeyJ'); await k.up('KeyU');
   await expect.poll(() => get(p, 's.f[1].hp')).toBe(880); await notice;
   await expect.poll(() => get(p, 's.f[1].state')).toBe('idle'); expect(await get(p, 's.f[1].x > s.f[0].x')).toBe(true);
-  await place(p); await k.down('KeyA'); await k.down('KeyF'); await k.down('KeyH'); await p.waitForTimeout(60); for (const c of ['KeyF', 'KeyH', 'KeyA']) await k.up(c);
+  await place(p); await k.down('KeyA'); await k.down('KeyJ'); await k.down('KeyU'); await p.waitForTimeout(60); for (const c of ['KeyJ', 'KeyU', 'KeyA']) await k.up(c);
   await expect.poll(() => get(p, 's.f[1].hp')).toBe(880); await expect.poll(() => get(p, 's.f[1].state')).toBe('idle'); expect(await get(p, '[s.f[1].x < s.f[0].x, s.f[0].facing, s.f[1].facing]')).toEqual([true, -1, 1]);
   const l = await log(p); expect(l.filter((e) => e === 'slam')).toHaveLength(2); expect(l).not.toContain('hit');
   // 單鍵與必殺照舊
-  await p.waitForTimeout(300); await k.press('KeyF', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === '5LP');
+  await p.waitForTimeout(300); await k.press('KeyJ', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === '5LP');
 });
 
 test('訓練假人：蹲防被摔、自動拆摔、跳躍閃避、使用摔技；暫停時定格', async ({ page: p }) => {
-  const go = async (d: string): Promise<void> => { await open(p, 'kenji', 'victor', d); await place(p, 50); await p.waitForTimeout(80); await record(p); await p.keyboard.down('KeyF'); await p.keyboard.down('KeyH'); await p.waitForTimeout(60); await p.keyboard.up('KeyF'); await p.keyboard.up('KeyH'); };
+  const go = async (d: string): Promise<void> => { await open(p, 'kenji', 'victor', d); await place(p, 50); await p.waitForTimeout(80); await record(p); await p.keyboard.down('KeyJ'); await p.keyboard.down('KeyU'); await p.waitForTimeout(60); await p.keyboard.up('KeyJ'); await p.keyboard.up('KeyU'); };
   await go('crouchGuard'); await expect.poll(() => log(p)).toContain('slam'); await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title'));
   const teched = seen(p, '拆摔！'); await go('tech'); await expect.poll(() => log(p)).toContain('tech'); await teched; expect(await get(p, 's.f[1].hp')).toBe(1000); await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title'));
   await go('jump'); await expect.poll(() => log(p)).toContain('throwMiss'); await expect.poll(() => get(p, 's.f[0].state')).toBe('idle'); expect(await get(p, 's.f[1].hp')).toBe(1000); await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title'));
@@ -45,7 +45,7 @@ test('訓練假人：蹲防被摔、自動拆摔、跳躍閃避、使用摔技�
 
 test('重置與離場時清除摔技；六人都有專屬姿勢圖', async ({ page: p }) => {
   for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego']]) {
-    await open(p, a, b); expect(await get(p, `b.views.map((v, i) => ['throw-0','throw-1','throw-2','throw-3','throw-4','throw-5','punch-load','punch-return','crouch','block','recoil','fall','down','mid-04','mid-05','mid-07','mid-08','mid-09','mid-11'].filter((n) => { s.f[i].throwPose = n; v.update(s.f[i], 0, 0); s.f[i].throwPose = null; const own = n.startsWith('throw-'), a = __bw.game.cache.json.get('sp_' + v.char).anims[own ? n : 'throw-' + n]; return !a || !v.sprite.texture.key.endsWith('_' + (b.textures.getTextureKeys().filter((k) => k.startsWith('fighter_' + v.char + '_' + v.pal)).length - (own ? 1 : 2))); }))`)).toEqual([[], []]);
+    await open(p, a, b); expect(await get(p, `b.views.map((v, i) => ['throw-0','throw-1','throw-2','throw-3','throw-4','throw-5','punch-load','punch-return','crouch','block','recoil','fall','down','mid-04','mid-05','mid-07','mid-08','mid-09','mid-11'].filter((n) => { s.f[i].throwPose = n; v.update(s.f[i], 0, 0); s.f[i].throwPose = null; const own = n.startsWith('throw-'), a = __bw.game.cache.json.get('sp_' + v.char).anims[own ? n : 'throw-' + n]; return !a || !v.sprite.texture.key.endsWith('_' + (b.textures.getTextureKeys().filter((k) => k.startsWith('fighter_' + v.char + '_' + v.pal)).length - (own ? 1 : 2) - (v.char === 'kenji' ? 1 : 0))); }))`)).toEqual([[], []]);
     await place(p); await p.evaluate(() => { const q = __bw.game.scene.getScene('Battle'); q.scene.pause(); __bw.input.touch.replace(80); q.tick(); __bw.input.touch.replace(0); for (let i = 0; i < 18; i++) q.tick(); });
     expect(await get(p, 's.f[1].state')).toBe('thrown'); await get(p, '(b.resetTraining(), b.scene.resume(), 1)');
     expect(await get(p, '[s.grips, s.f.map(f => [f.state, f.y, f.throwPose])]')).toEqual([[null, null], [['idle', 0, null], ['idle', 0, null]]]);
@@ -66,7 +66,8 @@ for (const a of IDS) test(`36 種配對：${a} 對六人的前摔與背摔，畫
           if (s.f[1].hp < hp) drops++; hp = s.f[1].hp;
           s.f.forEach((f: any, j: number) => {
             const v = q.views[j], P = f.throwPose; if (!P) return;
-            const page = own.filter((k: string) => k.startsWith(`fighter_${v.char}_${v.pal}_`)).length - (P.startsWith('throw-') ? 1 : 2);
+            // KENJI 的指令技圖集排在摔技之後，多一頁
+            const page = own.filter((k: string) => k.startsWith(`fighter_${v.char}_${v.pal}_`)).length - (P.startsWith('throw-') ? 1 : 2) - (v.char === 'kenji' ? 1 : 0);
             if (v.sprite.texture.key !== `fighter_${v.char}_${v.pal}_${page}` || v.sprite.frame.name === '__BASE') bad.push(`${v.char} ${P} ${v.sprite.texture.key}`);
             if (j === 0 && f.state === 'throw' && P.startsWith('throw-')) cels.add(P);
           });

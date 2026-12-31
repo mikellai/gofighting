@@ -11,7 +11,7 @@ export function isCrouched(f: FighterState): boolean {
 }
 
 export function invulnerable(f: FighterState): boolean {
-  return f.state === 'down' || f.state === 'wakeup' || f.state === 'ko' || f.state === 'win' || f.state === 'throw' || f.state === 'thrown';
+  return f.state === 'down' || f.state === 'wakeup' || f.state === 'ko' || f.state === 'win' || f.state === 'throw' || f.state === 'thrown' || (f.state === 'attack' && f.move !== null && moveOf(f.char, f.move).rush !== undefined);
 }
 
 export function pushBox(f: FighterState): WorldRect | null {

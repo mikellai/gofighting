@@ -1,4 +1,4 @@
-import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './chi.mjs';
+import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './shot';
 
 /**
  * 兵器角色的兩種普通飛行物，規則與 KENJI 的氣功波相同（圓形判定、掃掠碰撞、只命中一次）。

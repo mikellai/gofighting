@@ -1,4 +1,4 @@
-import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './chi.mjs';
+import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './shot';
 export type WaveId = 'rex' | 'rin';
 export interface Wave extends Shot { id: WaveId }
 /** drop：判定中心比畫面低多少 */

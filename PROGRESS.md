@@ -74,14 +74,15 @@
 - 影格數、播放速度與生成位置不變；格反光圈與塵土未改。
 - REX 的砲焰、升潮擊與掃岸踢弧光（金橘），RIN 的踢擊弧光（青藍）改為同樣的層次：白熱核心、拖絲、柔光與火星（`effects.py` 的 `BLAST`、`ARC`）。砲焰之後已由專屬打擊特效取代。
 
-## KENJI 赤雷氣功波與赤雷・天轟波
+## 六鍵系統與 KENJI 蒼雷武者
 
-- `kenji_special1`（Crimson Thunder Wave，236+LP）與 `kenji_super`（Crimson Thunder Overdrive，236236+HP）都是飛行物，本體沒有攻擊框也不前移，傷害只由飛行物造成。
-- 規則：`src/core/chi.mjs`、`nova.mjs`（素材包提供的飛行與掃掠碰撞）→ `projectiles.ts`（發射、限制、推進）→ `sim.ts` 的 `applyShots`（沿用原本的傷害、連段、能量與擊退）。超必殺停頓是 `MatchState.freeze`，由招式資料的 `freeze` 觸發。
-- 演出：`src/render/chi.ts`（五個階段）、`vfxtex.ts`（貼圖烘焙與流動著色器）、`particles.ts`（物件池，上限 400）、`shake.ts`（震動與推近）。素材包的 Canvas 2D `novaFX` 沒有使用，改以 WebGL 重做。
-- 施放姿勢共用雙掌的 12 張圖，其中 6 張補間格由 `tools/art/painted/specials.py` 從 `Kenji_Super/preview.html` 取出。
-- 與素材包不同的數值（原值在本作的跳躍高度下無法跳過）：普通波球心高 92→88、半徑 13→10；天轟波判定由半徑 73 的圓改為 60×40、中心低 40 的橢圓，畫面大小不受影響。
-- AI：遠距離較常發射、中距離看對手動作、對手在空中時不發射，兩次牽制至少間隔 70 步；能量滿時會用天轟波，看到對手蓄力會準備防禦。
+- 規格：`provide_data/1231_2/KENJI_Claude_Implementation_Prompt.md`。取代原本的赤雷氣功波、破空肘、斷岩足、天轟波。
+- 角色以 `CharDef.layout` 宣告 `sixKey`；未宣告者為四鍵，`src/core/arts.ts` 將 MP→LP、MK→LK 合併後才進入原有邏輯。其他角色要升級：在角色資料加 `layout`、補齊 MP／MK 普通技，指令技放進 `arts`，取消路線放進 `cancels`，格式照 `src/data/kenji.ts`。
+- 規則：`arts.ts`（指令辨識、EX）、`pulse.ts`（蒼雷彈）、`rush.ts`（天雷極限拳鎖定演出）、`shot.ts`（掃掠碰撞）。四鍵角色的模擬結果由 `tests/unit/sixkey.test.ts` 與改版前的紀錄逐步比對。
+- 設定為第 3 版（`src/services/settings.ts`），由舊版轉換並備份；無法寫入時使用暫時設定。觸控簡易模式的手勢在 `src/input/simple.ts`。
+- 素材：`python3 tools/art/painted/specials.py kenji` 依 `provide_data/1231_2/KENJI_Claude_Kit.zip` 的 `kenji_manifest.json` 取 13 組 117 格（對應表在 `kenji6.py` 的 `SEQ`），`tests/unit/kenjiart.test.ts` 逐格核對。
+- 雷氣凝聚每張圖 8 步，第 72 步完成後立即恢復行動；放開也立即恢復。
+- AI 普通難度十二人互打（每人 264 場）KENJI 49%。
 - 「閃光減弱」會關閉白閃並將粒子減到約三成；「畫面震動：關閉」時鏡頭完全不動。
 
 ## 五位角色的超必殺

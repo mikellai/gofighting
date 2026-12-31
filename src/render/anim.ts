@@ -1,6 +1,7 @@
 import { moveOf } from '../data/moves';
 import { JUMP_VY } from '../data/constants';
 import type { GrapplePose } from '../core/grapple.mjs';
+import { rushAt } from '../core/rush';
 import type { FighterState } from '../core/types';
 import type { AnimDef, FighterManifest } from '../services/assets';
 
@@ -31,7 +32,7 @@ export const isLow = (anim: string): boolean => /^(2|crouch$|crouchGuard|hitCrou
 const THROW_ALT: Partial<Record<GrapplePose, string>> = { 'throw-0': 'guard', 'throw-1': 'crouch', 'throw-2': 'crouch', 'throw-3': 'guard', 'throw-4': '5HP', 'throw-5': 'crouch', recoil: 'hitHigh', fall: 'airhit', 'mid-07': 'airhit', 'mid-08': 'airhit', down: 'down', crouch: 'crouch', 'mid-04': 'crouch', 'mid-05': 'crouch' };
 
 /** 由核心狀態決定動畫與影格，純查表，不影響模擬。 */
-export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopped = false): { anim: string; index: number } {
+export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopped = false, freeze = 0): { anim: string; index: number } {
   const A = m.anims;
   const at = (n: string, t: number): { anim: string; index: number } => {
     const k = A[n] ? n : 'idle';
@@ -47,11 +48,17 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
   switch (f.state) {
     case 'attack': {
       const mv = moveOf(f.char, f.move!);
-      const a = A[mv.id];
-      if (!a) return at('idle', clock);
+      const key = A[mv.id] ? mv.id : mv.anim ?? mv.id, a = A[key];
+      // 缺圖時普通技退回同姿勢的輕攻擊，指令技退回架勢，仍可看出正在出招
+      if (!a) return at(mv.kind === 'normal' && A[mv.id.replace(/[MH]/, 'L')] ? mv.id.replace(/[MH]/, 'L') : A.guard ? 'guard' : 'idle', mv.kind === 'normal' ? f.moveT : clock);
+      if (mv.rush) return { anim: key, index: Math.min(a.frames.length - 1, rushAt(mv.rush, f.moveT).key[1]) };
+      if (a.wind && mv.freeze && f.moveT <= mv.startup) {
+        const n = a.frames.filter((x) => x.phase === 's').length, t = mv.freeze.ticks - (f.moveT === 1 ? Math.min(freeze, mv.freeze.ticks) : 0) + f.moveT - 1;
+        return { anim: key, index: Math.min(n - 1, Math.floor((t * n) / (mv.freeze.ticks + mv.startup))) };
+      }
       const i = attackFrame(a, mv.startup, mv.active, mv.recovery, f.moveT);
       // 打擊停頓時跳過拖影格，停在乾淨的命中姿勢
-      return { anim: mv.id, index: stopped && !a.exact && a.frames[i].phase === 'a' && a.frames[i + 1]?.phase === 'a' ? i + 1 : i };
+      return { anim: key, index: stopped && !a.exact && a.frames[i].phase === 'a' && a.frames[i + 1]?.phase === 'a' ? i + 1 : i };
     }
     case 'walkF': return at('walkF', f.t);
     case 'walkB': return f.guarding ? at('guard', f.t) : at('walkB', f.t);

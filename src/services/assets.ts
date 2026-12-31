@@ -9,7 +9,7 @@ import { tideFx, tideFxNames, tideManifest, type TideMotion } from './tide';
 export type Pal = 'p1' | 'p2';
 export interface AnimFrame { f: number; phase: 's' | 'a' | 'r' | '-'; ticks: number }
 /** exact：影格步數與出招時間逐步對應，不再按階段平均分配 */
-export interface AnimDef { loop: boolean; exact?: boolean; frames: AnimFrame[]; events: { frame: number; type: string }[] }
+export interface AnimDef { loop: boolean; exact?: boolean; /** 開場停頓也算進起手 */ wind?: boolean; frames: AnimFrame[]; events: { frame: number; type: string }[] }
 export interface FighterManifest {
   name: string; status: string; cell: number; pivot: [number, number];
   /** 圖集每個邏輯單位的像素數；省略為 1 */
@@ -28,10 +28,14 @@ export interface FighterManifest {
   anims: Record<string, AnimDef>;
 }
 export type FxFrames = Record<string, { rect: [number, number, number, number]; pivot: [number, number] }[]>;
+export interface SpecialSheet { scale: number; textures: Record<Pal, string>; rects: [number, number, number, number][]; pivots: [number, number][]; /** 每格各自的倍率（邏輯單位／像素）；省略時整頁用 scale */ scales?: number[]; /** 每格對應的素材識別碼 */ ids?: string[] }
 /** 必殺、超必殺、勝利動畫與專屬特效；格式見 tools/art/painted/specials.py */
 export interface SpecialsManifest {
+  scales?: number[];
   /** 專屬摔技 throw-0～5：影格編號接在 rects 之後 */
-  throws?: { scale: number; textures: Record<Pal, string>; rects: [number, number, number, number][]; pivots: [number, number][] };
+  throws?: SpecialSheet;
+  /** 六鍵角色的指令技姿勢（tools/art/painted/kenji6.py），再接在 throws 之後 */
+  arts?: SpecialSheet;
   scale: number; textures: Record<Pal, string>;
   rects: [number, number, number, number][]; pivots: [number, number][];
   /** base：改用基本圖集同名動作的第一格 */
@@ -50,10 +54,8 @@ export const missing: string[] = [];
 let fighters: Partial<Record<CharId, FighterManifest>> = {};
 let fx: FxManifest = { scale: 1, frames: {} };
 const specials: Partial<Record<CharId, SpecialsManifest>> = {};
-/** KENJI 氣功波圖集（3×2 格，每格 512）：0～2 飛行、3 集氣、4～5 命中 */
-export const CHI_TEX = 'chi';
-/** KENJI 超必殺「赤雷・天轟波」主體 */
-export const NOVA_TEX = 'nova';
+/** KENJI 蒼雷彈本體，取自招式圖 */
+export const PULSE_TEX = 'pulse';
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
 /** REX 蒼雷穿波、RIN 碧潮輪的主體（素材包原圖） */
@@ -135,17 +137,14 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
   for (const [c] of need) if (hasWave(c) && !scene.textures.exists(waveTex(c))) scene.load.image(waveTex(c), `fx/waves/${c}.png`);
-  if (!need.some(([c]) => c === 'kenji')) { for (const k of scene.textures.getTextureKeys()) if (k === CHI_TEX || k === NOVA_TEX) scene.textures.remove(k); }
-  else {
-    if (!scene.textures.exists(CHI_TEX)) scene.load.spritesheet(CHI_TEX, 'fx/chi.png', { frameWidth: 512, frameHeight: 512 });
-    if (!scene.textures.exists(NOVA_TEX)) scene.load.image(NOVA_TEX, 'fx/nova.png');
-  }
+  if (!need.some(([c]) => c === 'kenji')) { if (scene.textures.exists(PULSE_TEX)) scene.textures.remove(PULSE_TEX); }
+  else if (!scene.textures.exists(PULSE_TEX)) scene.load.image(PULSE_TEX, 'specials/kenji_pulse.webp');
   for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
 }
 /** 圖集載入後切出影格；缺檔時改用替代圖。 */
 export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
   const tex = scene.textures;
-  for (const k of [CHI_TEX, NOVA_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c), ...(isTide(c) ? tideFxNames(c).map(tideFx) : [])])]) if (tex.exists(k)) sample(tex.get(k));
+  for (const k of [PULSE_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c), ...(isTide(c) ? tideFxNames(c).map(tideFx) : [])])]) if (tex.exists(k)) sample(tex.get(k));
   for (const [c, p] of need) {
     let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
     // 只缺必殺圖集時退回基本圖集，仍可對戰

@@ -1,69 +1,91 @@
 import Phaser from 'phaser';
-import { anchor } from '../core/chi.mjs';
-import type { FighterState, MatchState, Projectile, ShotTag, SimEvent } from '../core/types';
+import { rushAt } from '../core/rush';
+import type { FighterState, MatchState, SimEvent } from '../core/types';
 import { GROUND_Y } from '../data/constants';
 import { moveOf } from '../data/moves';
-import { CHI_TEX, NOVA_TEX } from '../services/assets';
+import { PULSE_TEX } from '../services/assets';
 import { settings } from '../services/settings';
 import { ParticlePool } from './particles';
 import type { ScreenShake } from './shake';
-import { bakeVfx, BOLTS, FLAMES, RINGS, useFlow, VFX } from './vfxtex';
+import { ARC_FRAMES, bakeVfx, BOLTS, RINGS, VFX } from './vfxtex';
 
-const FLY = 63, BURST = { hit: 83, block: 43 }, TAU = Math.PI * 2;
-/** nova.png 中球體的中心與直徑（像素），換算成 170 邏輯單位＝人物身高 142 的 1.2 倍 */
-const NOVA = { cx: 1160 / 1536, cy: 522 / 1024, scale: 170 / 790 };
-/** 雙掌中心位置：[出招後第幾步起, x, y]，相對腳底、面向右；中間值以線性補間 */
-const PALMS: Record<string, readonly (readonly [number, number, number])[]> = {
-  chi: [[0, 25, -100], [3, 36, -84], [5, 37, -84], [7, 57, -98], [8, 62, -99]],
-  nova: [[0, 25, -100], [6, 36, -84], [11, 36, -84], [14, 56, -98], [16, 62, -99]],
-};
-const RED = 0xff3514, ORANGE = 0xff7a22, GOLD = 0xffc64a, PALE = 0xfff0c4, PINK = 0xff8cf0, BLUE = 0x2f9cff, ICE = 0xb8f2ff;
+const TAU = Math.PI * 2;
+/** 蒼雷彈圖的球心與每單位像素（來源圖放大兩倍，倍率同招式圖集） */
+const ORB = { cx: 76.5 / 114, cy: 45 / 92, scale: 1 / (2.757 * 2) };
+/** 蒼雷轟滅砲的掌心位置與長度 */
+const CANNON = { x: 66, y: -80, len: 400, h: 66 };
+const BLUE = 0x2f9cff, SKY = 0x5cc8ff, ICE = 0xb8f2ff, DEEP = 0x1c4cff;
 const rnd = Phaser.Math.FloatBetween;
-/** 這裡只負責 KENJI 的兩種；其餘普通氣功波在 waves.ts */
-const mine = (k: string | undefined): k is 'chi' | 'nova' => k === 'chi' || k === 'nova';
-interface Burst { x: number; y: number; dir: 1 | -1; size: number; t: number }
-type Put = { tex: string; frame?: string | number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; ox?: number; add?: boolean; /** 畫在角色後方 */ behind?: boolean };
+type Put = { tex: string; frame?: string | number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; ox?: number; oy?: number; add?: boolean };
 
-/** KENJI 兩招氣功波的全部演出，並提供粒子、氣流與防禦光環給其他超必殺共用。本體位置取自模擬狀態，暫停與停頓時一起停住；粒子與爆炸不參與任何傷害判定。 */
+/** KENJI 的蒼雷演出（蒼雷彈、雷氣凝聚、震地雷掌、兩招超必殺），並提供粒子、氣流與防禦光環給其他超必殺共用。本體位置取自模擬狀態，暫停與停頓時一起停住；粒子不參與任何傷害判定。 */
 export class ChiView {
-  /** 角色後方：超大氣功球與全身氣焰，雙掌與受擊動作才看得到；前方：煙塵、普通波、火花 */
+  /** 角色後方：全身雷氣；前方：煙塵、飛行物、光束、火花 */
   readonly back: Phaser.GameObjects.Container; readonly front: Phaser.GameObjects.Container;
   readonly parts: ParticlePool;
   /** 舞台壓暗程度 0～1 */
   dark = 0;
-  private readonly bodies: Phaser.GameObjects.Container; private readonly lights: Phaser.GameObjects.Container; private readonly backBodies: Phaser.GameObjects.Container; private readonly backLights: Phaser.GameObjects.Container;
-  private readonly pool: Phaser.GameObjects.Image[] = []; private readonly auras: Phaser.GameObjects.Image[]; private readonly balls: Phaser.GameObjects.Image[];
-  private readonly setTime: (t: number) => void;
-  private bursts: Burst[] = []; private used = 0; private t = 0;
+  private readonly bodies: Phaser.GameObjects.Container; private readonly lights: Phaser.GameObjects.Container; private readonly backLights: Phaser.GameObjects.Container;
+  private readonly pool: Phaser.GameObjects.Image[] = [];
+  private used = 0; private t = 0; private cam = 0; private behind = false;
 
   constructor(private readonly scene: Phaser.Scene, private readonly shake: ScreenShake) {
     bakeVfx(scene);
     const c = (...k: Phaser.GameObjects.GameObject[]): Phaser.GameObjects.Container => scene.add.container(0, 0, k);
-    const smoke = c(), sparks = c(); this.bodies = c(); this.lights = c(); this.backBodies = c(); this.backLights = c();
-    this.auras = scene.textures.exists(NOVA_TEX) ? [0, 1, 2, 3].map(() => scene.add.image(0, 0, VFX.glow).setVisible(false).setBlendMode(Phaser.BlendModes.ADD)) : [];
-    this.balls = scene.textures.exists(NOVA_TEX) ? [0, 1].map(() => scene.add.image(0, 0, NOVA_TEX).setVisible(false)) : [];
-    this.setTime = this.balls.length ? useFlow(scene, this.balls[0]) : () => { /* 沒有素材 */ };
-    if (this.balls[1]) useFlow(scene, this.balls[1]);
-    this.back = c(this.backBodies, ...this.balls, this.backLights, ...this.auras); this.front = c(smoke, this.bodies, this.lights, sparks);
+    const smoke = c(), sparks = c(); this.bodies = c(); this.lights = c(); this.backLights = c();
+    this.back = c(this.backLights); this.front = c(smoke, this.bodies, this.lights, sparks);
     this.parts = new ParticlePool(scene, smoke, sparks);
   }
-  get count(): number { return this.bursts.length + this.parts.count; }
+  get count(): number { return this.parts.count; }
   get quiet(): boolean { return settings.value.reduceFlash; }
   /** 依設定減量後的粒子數 */
   n(k: number): number { return this.quiet ? Math.ceil(k * 0.3) : k; }
-  clear(): void { this.bursts = []; this.parts.clear(); this.dark = 0; }
+  clear(): void { this.parts.clear(); this.dark = 0; }
 
   // ── 事件 ──
-  react(e: SimEvent): void {
-    if (e.type === 'launch') { if (e.kind === 'nova') this.novaLaunch(e.x, e.y, e.dir); else if (e.kind === 'chi') this.sparkle(e.x - e.dir * 6, e.y, 12, 3.2, [GOLD, PALE, RED], 13); }
-    else if ((e.type === 'hit' || e.type === 'block') && mine(e.shot?.kind)) this.impact(e.type, e.x, e.y, e.shot!);
-    else if (e.type === 'roundStart') this.clear();
+  react(e: SimEvent, s: MatchState): void {
+    switch (e.type) {
+      case 'launch': if (e.kind === 'pulse') { this.sparkle(e.x, e.y, 12, 3.4, [ICE, SKY, 0xffffff], 13); this.wave(e.x, e.y, 14, 44, 12, SKY); } break;
+      case 'hit': case 'block': this.strike(e, s); break;
+      case 'clash': this.wave(e.x, e.y, 24, 150, 18, ICE); this.wave(e.x, e.y, 10, 90, 14, 0xffffff); this.sparkle(e.x, e.y, 26, 6, [0xffffff, ICE, SKY], 18); this.arcs(e.x, e.y, 4, 60); this.shake.hit(2.4, 8); break;
+      case 'crush': if (s.f[e.attacker].char === 'kenji') this.quake(e.x, 1.2); break;
+      case 'bounce': { const d = s.f[e.who].x > 300 ? 1 : -1; this.parts.emit({ tex: VFX.wave, x: e.x + d * 14, y: e.y, life: 18, size: 20, to: 78, ratio: 2, tint: ICE }); this.sparkle(e.x + d * 14, e.y, 20, 5, [0xffffff, ICE, 0xffd8b0], 18); this.arcs(e.x, e.y, 3, 60); this.shake.hit(5, 12); break; }
+      case 'boost': {
+        const f = s.f[e.who], y = GROUND_Y + f.y - 78;
+        this.wave(f.x, y, 30, e.used ? 110 : 210, 20, SKY); this.sparkle(f.x, y, e.used ? 12 : 30, e.used ? 4 : 7, [0xffffff, ICE, SKY], 20); this.arcs(f.x, y, e.used ? 3 : 6, 74);
+        if (!e.used) { this.gust(f.x, 12, 3.6); this.shake.hit(2.4, 9); }
+        break;
+      }
+      case 'moveStart': {
+        const f = s.f[e.who]; if (f.char !== 'kenji') break;
+        if (e.move.startsWith('kenji_s4_')) this.gust(f.x, 6, 2);
+        break;
+      }
+      case 'roundStart': this.clear(); break;
+      default: break;
+    }
   }
-  private impact(type: 'hit' | 'block', x: number, y: number, { kind, dir }: ShotTag): void {
-    if (kind === 'nova') { if (type === 'hit') this.novaHit(x + dir * 34, y, dir); else this.novaBlock(x + dir * 30, y, dir); return; }
-    this.bursts.push({ x, y, dir, size: BURST[type], t: 0 });
-    this.parts.emit({ tex: VFX.wave, x, y, life: 14, size: 20, to: type === 'hit' ? 120 : 66, tint: type === 'hit' ? GOLD : ICE, alpha: 0.7 });
-    this.sparkle(x, y, type === 'hit' ? 20 : 9, type === 'hit' ? 5 : 3.4, type === 'hit' ? [GOLD, PALE, ORANGE] : [ICE, PALE, BLUE], 16);
+  private wave(x: number, y: number, size: number, to: number, life: number, tint: number, ratio = 1): void { this.parts.emit({ tex: VFX.wave, x, y, life, size, to, ratio, tint, alpha: 0.8 }); }
+  private arcs(x: number, y: number, n: number, size: number): void { for (let i = 0; i < this.n(n); i++) { const a = rnd(0, TAU); this.arc(x + Math.cos(a) * size * 0.4, y + Math.sin(a) * size * 0.4, size * rnd(0.6, 1.1), a, rnd(5, 11)); } }
+  private arc(x: number, y: number, size: number, rot: number, life: number): void { this.parts.emit({ tex: VFX.arc, frame: Math.floor(rnd(0, ARC_FRAMES)), x, y, rot, life, size, alpha: this.quiet ? 0.4 : 0.95, flip: rnd(0, 1) < 0.5 }); }
+  /** 命中與防禦：飛行物、EX、超必殺與震地雷掌各有加成；普通技沿用共用特效 */
+  private strike(e: Extract<SimEvent, { type: 'hit' | 'block' }>, s: MatchState): void {
+    const a = s.f[e.attacker]; if (a.char !== 'kenji' || e.area) return;
+    const m = moveOf(a.char, e.move); if (m.kind === 'normal') return;
+    const block = e.type === 'block', sup = m.kind === 'super', last = e.type === 'hit' && e.last, big = last && (sup || m.art?.ver === 'EX');
+    if (block) { this.wave(e.x, e.y, 18, 62, 13, ICE); this.sparkle(e.x, e.y, 9, 3.4, [ICE, 0xffffff, BLUE], 15); return; }
+    this.wave(e.x, e.y, 18, big ? 230 : last ? 120 : 70, big ? 22 : 13, SKY); this.sparkle(e.x, e.y, big ? 40 : last ? 20 : 9, big ? 8 : 4.6, [0xffffff, ICE, SKY], big ? 24 : 15); this.arcs(e.x, e.y, big ? 7 : 2, big ? 110 : 54);
+    if (m.art?.id === 's4') this.quake(e.x, m.id.includes('_2') || big ? 1.1 : 0.7);
+    if (sup) this.shake.hit(last ? 8 : 2.6, last ? 18 : 6);
+    if (m.rush && last) this.quake(e.x, 1.7);
+  }
+  /** 掌擊與落雷打在地面：貼地光環、裂電與塵土 */
+  private quake(x: number, k: number): void {
+    const y = GROUND_Y + 2;
+    this.parts.emit({ tex: VFX.wave, x, y, life: 22, size: 30, to: 190 * k, ratio: 0.14, tint: ICE, alpha: 0.9 }); this.parts.emit({ tex: VFX.glow, x, y: y - 6, life: 14, size: 130 * k, to: 60, ratio: 0.5, tint: BLUE, alpha: this.quiet ? 0.35 : 0.8 });
+    for (let i = 0; i < this.n(5); i++) this.arc(x + rnd(-60, 60) * k, y - rnd(0, 10), rnd(50, 96) * k, rnd(-0.25, 0.25), rnd(8, 16));
+    for (let i = 0; i < this.n(10); i++) { const v = (i % 2 ? 1 : -1) * rnd(0.6, 2.6); this.parts.emit({ tex: VFX.puff, x: x + v * 8, y: y - 3, vx: v, vy: -rnd(2, 4.4), ay: 0.26, life: rnd(18, 28), size: 6, to: 3, ratio: 1, tint: i % 3 ? 0x7f86a0 : 0xb8c8e0, alpha: 0.95, smoke: true }); }
+    this.gust(x, 10, 3.6 * k); this.shake.hit(4.6 * k, 12);
   }
   sparkle(x: number, y: number, n: number, v: number, tints: number[], life: number): void {
     for (let i = 0; i < this.n(n); i++) { const a = rnd(0, TAU), s = rnd(0.35, 1) * v; this.parts.emit({ tex: VFX.streak, x: x + Math.cos(a) * 6, y: y + Math.sin(a) * 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s, ay: 0.07, drag: 0.95, life: life * rnd(0.6, 1.3), size: rnd(8, 20) * (0.7 + v / 14), to: 4, ratio: 0.12, along: true, tint: tints[i % tints.length] }); }
@@ -79,31 +101,6 @@ export class ChiView {
       if (i % 2) this.parts.emit({ tex: VFX.streak, x: x + s * 12, y: GROUND_Y + rnd(-4, 5), vx: s * rnd(1, 1.8) * v, drag: 0.93, life: 14, size: rnd(26, 52), ratio: 0.07, along: true, tint: 0xffd8b0, alpha: 0.5 });
     }
   }
-  private novaLaunch(x: number, y: number, dir: 1 | -1): void {
-    const hx = x - dir * 29;
-    this.parts.emit({ tex: VFX.glow, x: hx, y, life: 9, size: this.quiet ? 120 : 250, to: 60, tint: PALE, alpha: this.quiet ? 0.45 : 1 });
-    this.parts.emit({ tex: VFX.wave, x: hx, y, life: 16, size: 24, to: 110, ratio: 1.8, tint: GOLD, alpha: 0.8 });
-    this.parts.emit({ tex: VFX.wave, x: hx, y, life: 20, size: 14, to: 70, ratio: 2.3, tint: RED, alpha: 0.8 });
-    this.sparkle(hx, y, 34, 7.5, [PALE, GOLD, ORANGE], 18); this.gust(x, 14, 4.6);
-    this.shake.hit(4, 10);
-  }
-  private novaHit(x: number, y: number, dir: 1 | -1): void {
-    const P = this.parts, q = this.quiet;
-    P.emit({ tex: VFX.glow, x, y, life: 8, size: q ? 180 : 380, to: 80, tint: PALE, alpha: q ? 0.4 : 0.9 });
-    P.emit({ tex: VFX.glow, x, y, life: 34, size: 240, to: 360, tint: RED, alpha: q ? 0.3 : 0.55 });
-    // 爆裂核心：chi 圖集的爆炸與 nova 的能量核心交疊
-    for (const [i, s, e, r] of [[0, 90, 300, 0.2], [1, 60, 230, 1.1], [2, 40, 180, 2.3]] as const) P.emit({ tex: CHI_TEX, frame: 4, x, y, life: 20 + i * 4, size: s, to: e, ratio: 1, rot: r * dir, spin: 0.012 * (i % 2 ? -1 : 1), tint: i ? 0xffffff : 0xffd0a0, smoke: i < 2, alpha: i < 2 ? 1 : 0.5 });
-    P.emit({ tex: VFX.core, x, y, life: 14, size: 100, to: 190, spin: 0.2 * dir, smoke: true });
-    P.emit({ tex: CHI_TEX, frame: 5, x, y, life: 34, size: 120, to: 340, ratio: 1, spin: 0.01, alpha: 0.9 });
-    // 環形衝擊波：正面兩道、斜切一道、貼地一道
-    P.emit({ tex: VFX.wave, x, y, life: 22, size: 50, to: 400, tint: PALE, alpha: 0.85 }); P.emit({ tex: VFX.wave, x, y, life: 30, size: 20, to: 330, tint: ORANGE });
-    P.emit({ tex: VFX.wave, x, y, life: 26, size: 60, to: 470, ratio: 0.16, rot: -0.2 * dir, tint: GOLD }); P.emit({ tex: VFX.wave, x, y: GROUND_Y + 2, life: 30, size: 60, to: 460, ratio: 0.12, tint: ORANGE, alpha: 0.8 });
-    for (let i = 0; i < this.n(26); i++) { const a = (i / 26) * TAU + rnd(-0.1, 0.1), v = rnd(2.4, 6.4); P.emit({ tex: VFX.flame, frame: i % FLAMES, x: x + Math.cos(a) * 24, y: y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ay: -0.04, drag: 0.9, life: rnd(20, 34), size: rnd(50, 92), to: rnd(20, 46), rot: a + Math.PI }); }
-    for (let i = 0; i < this.n(12); i++) { const a = rnd(0, TAU); this.bolt(x + Math.cos(a) * 56, y + Math.sin(a) * 56, rnd(70, 130), a, i % 3 ? PINK : 0xffffff, rnd(7, 16), 4); }
-    for (let i = 0; i < this.n(10); i++) { const a = rnd(0, TAU); P.emit({ tex: VFX.puff, x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 30, vx: Math.cos(a) * 1.2, vy: -rnd(0.3, 1), life: rnd(30, 44), size: 40, to: 100, tint: 0x4a2238, alpha: 0.5, fadeIn: 8, smoke: true }); }
-    this.sparkle(x, y, 80, 10, [PALE, GOLD, ORANGE, RED], 26); this.gust(x, 22, 6);
-    this.shake.hit(9, 18);
-  }
   novaBlock(x: number, y: number, dir: 1 | -1): void {
     const P = this.parts, q = this.quiet;
     P.emit({ tex: VFX.glow, x, y, life: 14, size: q ? 110 : 230, to: 70, tint: ICE, alpha: q ? 0.4 : 0.95 }); P.emit({ tex: VFX.glow, x, y, life: 32, size: 190, to: 240, tint: BLUE, alpha: q ? 0.35 : 0.75 });
@@ -117,117 +114,101 @@ export class ChiView {
   }
 
   // ── 每步 ──
-  private charging(f: FighterState): { kind: 'chi' | 'nova'; e: number; p: number; x: number; y: number } | null {
-    const m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null;
-    if (!m || !mine(m.projectile) || f.emitted || f.moveT > m.startup) return null;
-    const e = f.moveT - 1, L = PALMS[m.projectile]; let i = 0;
-    while (i < L.length - 1 && L[i + 1][0] <= e) i++;
-    const a = L[i], b = L[Math.min(i + 1, L.length - 1)], k = b[0] > a[0] ? (e - a[0]) / (b[0] - a[0]) : 0;
-    // 停頓的 32 步也算進蓄力進度
-    const held = m.freeze ? (e > m.freeze.at ? m.freeze.ticks : e === m.freeze.at ? m.freeze.ticks - this.freeze : 0) : 0;
-    return { kind: m.projectile, e: e + held, p: (e + held) / (m.startup + (m.freeze?.ticks ?? 0)), x: f.x + (a[1] + (b[1] - a[1]) * k) * f.facing, y: GROUND_Y + f.y + a[2] + (b[2] - a[2]) * k };
-  }
-  private freeze = 0;
+  /** 砲擊發射中時回傳經過步數 */
+  private firing(f: FighterState): number { const m = f.state === 'attack' && f.move === 'kenji_sp1' ? moveOf(f.char, f.move) : null; return m && f.moveT > m.startup && f.moveT <= m.startup + m.active ? f.moveT - m.startup : 0; }
   tick(s: MatchState): void {
-    this.t++; this.freeze = s.freeze;
-    for (const b of this.bursts) b.t++; this.bursts = this.bursts.filter((b) => b.t < 14);
-    let want = 0;
+    this.t++; let want = 0; const live = s.hitstop === 0;
     for (const f of s.f) {
-      const c = this.charging(f); if (!c) continue;
-      if (c.kind === 'chi') { if (s.hitstop === 0) this.inhale(c.x, c.y, 1, 16, 44, 9); continue; }
-      want = Math.max(want, 0.45 + 0.33 * c.p);
-      const hx = c.x + f.facing * (4 + 26 * c.p);
-      this.inhale(hx, c.y, 5, 60, 190, 20); this.shake.hit(0.5 + 1.1 * c.p, 3); this.shake.focus(f.x + 40 * f.facing - this.cam, 1 + 0.1 * c.p);
-      if (this.t % 3 === 0) this.bolt(hx + rnd(-1, 1) * 40 * c.p, c.y + rnd(-1, 1) * 40 * c.p, 26 + 54 * c.p, rnd(0, TAU), this.t % 2 ? PINK : 0xffffff, 4);
-      if (this.t % 7 === 0) { this.gust(f.x, 6, 2 + 2 * c.p); this.parts.emit({ tex: VFX.wave, x: f.x, y: GROUND_Y + 2, life: 18, size: 30, to: 150 + 90 * c.p, ratio: 0.14, tint: ORANGE, alpha: 0.6 }); }
-      // 身上竄起的火星
-      for (let i = 0; i < this.n(2); i++) this.parts.emit({ tex: VFX.streak, x: f.x + rnd(-34, 30), y: GROUND_Y - rnd(0, 90), vx: rnd(-0.2, 0.2), vy: -rnd(1.4, 3), life: rnd(12, 22), size: rnd(9, 18), ratio: 0.14, along: true, tint: i ? GOLD : ORANGE });
+      if (f.char !== 'kenji') continue;
+      const y = GROUND_Y + f.y, m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null;
+      // 已凝聚：離開集氣動作後，雙手持續帶著小電弧
+      if (f.boost && !m && f.state !== 'ko' && this.t % 7 === 0) { const low = f.crouching || f.state === 'crouch' ? 30 : 0, lead = this.t % 14 === 0; this.arc(f.x + (lead ? 30 : 4) * f.facing + rnd(-6, 6), y - (lead ? 96 : 84) + low + rnd(-7, 7), rnd(18, 28), rnd(0, TAU), rnd(5, 9)); }
+      if (!m) continue;
+      if (m.focus && f.moveT <= m.startup) {
+        // 電弧已畫在九張專屬圖裡，這裡只補腳下的光圈
+        if (this.t % 18 === 0) this.parts.emit({ tex: VFX.wave, x: f.x, y: GROUND_Y + 2, life: 20, size: 100, to: 30, ratio: 0.14, tint: SKY, alpha: 0.6 });
+      }
+      if (m.charge) { const lv = m.charge[f.boosted ? 'boosted' : 'levels'].filter((q) => f.charge >= q).length; if (this.t % (lv ? 4 : 9) === 0) this.arc(f.x - 30 * f.facing + rnd(-16, 16), y - rnd(96, 130), 30 + 16 * lv, rnd(0, TAU), 5); if (lv && live) this.inhale(f.x - 30 * f.facing, y - 112, lv, 20, 50, 10); }
+      if (m.id === 'kenji_sp1') {
+        want = Math.max(want, 0.62); const x = f.x + CANNON.x * f.facing;
+        if (f.moveT <= m.startup) { this.inhale(f.x + (f.moveT < 6 ? 8 : 40) * f.facing, y - 78, 4, 50, 150, 16); this.shake.hit(1.2, 3); this.shake.focus(f.x + 60 * f.facing - this.cam, 1.08); }
+        else if (this.firing(f)) {
+          this.shake.hit(2, 3); for (let i = 0; i < this.n(4); i++) this.parts.emit({ tex: VFX.streak, x: x + rnd(0, 300) * f.facing, y: y + CANNON.y + rnd(-26, 26), vx: f.facing * rnd(8, 15), life: rnd(8, 15), size: rnd(30, 80), ratio: 0.07, along: true, tint: [0xffffff, ICE, SKY][i % 3] });
+          if (this.t % 3 === 0) this.arc(x + rnd(20, 330) * f.facing, y + CANNON.y + rnd(-24, 24), rnd(60, 110), rnd(-0.4, 0.4), 4);
+          if (this.t % 6 === 0) this.gust(f.x - 20 * f.facing, 4, 2.6);
+        }
+      } else if (m.kind === 'super') {
+        want = Math.max(want, m.rush && f.moveT > m.rush.free ? 0.2 : 0.7);
+        if (m.rush) {
+          this.shake.focus(f.x + 24 * f.facing - this.cam, f.moveT < 66 ? 1.1 : f.moveT < 130 ? 1.04 : 1);
+          const q = rushAt(m.rush, f.moveT); if (live && q.key[1] === 7) for (let i = 0; i < this.n(3); i++) this.parts.emit({ tex: VFX.streak, x: f.x + rnd(-20, 50) * f.facing, y: y - rnd(10, 120), vy: -rnd(3, 7), life: 10, size: rnd(30, 60), ratio: 0.08, along: true, tint: i % 2 ? ICE : SKY });
+        } else if (this.t % 4 === 0) this.arc(f.x + rnd(-30, 30), y - rnd(20, 120), 60, rnd(0, TAU), 5);
+      }
     }
-    if (s.hitstop === 0 && s.freeze === 0) for (const q of s.shots) {
-      if (q.kind === 'nova') { want = Math.max(want, 0.6); this.novaTrail(q); }
-      else if (q.kind === 'chi') this.parts.emit({ tex: VFX.streak, x: q.x - q.dir * rnd(8, 20), y: GROUND_Y + q.y + rnd(-11, 11), vx: q.dir * rnd(0.6, 2.4), vy: rnd(-0.3, 0.3), life: rnd(8, 15), size: rnd(8, 20), to: 4, ratio: 0.13, along: true, tint: this.t % 2 ? GOLD : ORANGE });
+    if (live && s.freeze === 0) for (const q of s.shots) if (q.kind === 'pulse') {
+      this.parts.emit({ tex: VFX.streak, x: q.x - q.dir * rnd(8, 22), y: GROUND_Y + q.y + rnd(-9, 9), vx: q.dir * rnd(0.6, 2.4), vy: rnd(-0.3, 0.3), life: rnd(8, 15), size: rnd(10, 24), to: 4, ratio: 0.13, along: true, tint: this.t % 2 ? ICE : SKY });
+      if (this.t % 5 === 0) this.arc(q.x - q.dir * 10, GROUND_Y + q.y + rnd(-10, 10), 34, rnd(-0.5, 0.5), 4);
     }
     // 瞬間壓暗，之後慢慢恢復
-    this.dark += (want - this.dark) * (want > this.dark ? 0.4 : 0.05); if (this.dark < 0.01 && !want) this.dark = 0;
+    this.dark += (want - this.dark) * (want > this.dark ? 0.4 : 0.06); if (this.dark < 0.01 && !want) this.dark = 0;
     this.parts.tick();
   }
-  private cam = 0;
-  inhale(x: number, y: number, n: number, r0: number, r1: number, life: number, tints: readonly number[] = [GOLD, ORANGE, PALE, PINK]): void {
+  inhale(x: number, y: number, n: number, r0: number, r1: number, life: number, tints: readonly number[] = [SKY, ICE, 0xffffff, BLUE]): void {
     for (let i = 0; i < this.n(n); i++) { const a = rnd(0, TAU), r = rnd(r0, r1), L = life * rnd(0.7, 1.1), vx = (-Math.cos(a) * r) / L, vy = (-Math.sin(a) * r) / L; this.parts.emit({ tex: VFX.streak, x: x + Math.cos(a) * r, y: Math.min(GROUND_Y + 14, y + Math.sin(a) * r), vx: vx * 0.5, vy: vy * 0.5, ax: vx / L, ay: vy / L, life: L, size: rnd(8, 14) + r * 0.08, to: 6, ratio: 0.12, along: true, tint: tints[i % tints.length], fadeIn: 5 }); }
-  }
-  private novaTrail(q: Projectile): void {
-    const y = GROUND_Y + q.y, d = q.dir;
-    for (let i = 0; i < this.n(3); i++) this.parts.emit({ tex: VFX.flame, frame: (this.t + i) % FLAMES, x: q.x - d * rnd(40, 110), y: y + rnd(-54, 54), vx: d * rnd(1, 4), vy: rnd(-0.7, 0.4), life: rnd(13, 24), size: rnd(56, 104), to: 22, flip: d === -1, rot: rnd(-0.18, 0.18), alpha: 0.85 });
-    for (let i = 0; i < this.n(5); i++) this.parts.emit({ tex: VFX.streak, x: q.x + d * rnd(-90, 50), y: y + rnd(-84, 84), vx: -d * rnd(1, 7), vy: rnd(-0.8, 0.8), life: rnd(8, 18), size: rnd(16, 46), to: 8, ratio: 0.08, along: true, tint: [GOLD, PALE, ORANGE][i % 3] });
-    if (this.t % 2 === 0) { const a = rnd(0, TAU); this.bolt(q.x + Math.cos(a) * 78 + d * 10, y + Math.sin(a) * 78, rnd(50, 96), a + Math.PI / 2 + rnd(-0.5, 0.5), this.t % 4 ? PINK : 0xffffff, 4, 1); }
-    this.gust(q.x - d * 10, 3, 2.8); this.shake.hit(1.1, 3);
   }
 
   // ── 畫面 ──
   draw(s: MatchState, cam: number, sprites: readonly Phaser.GameObjects.Image[]): void {
-    this.cam = cam; this.freeze = s.freeze; this.used = 0; this.setTime(this.t / 60);
-    this.auras.forEach((a) => a.setVisible(false)); this.balls.forEach((b) => b.setVisible(false));
+    this.cam = cam; this.used = 0; const q = this.quiet ? 0.5 : 1;
     s.f.forEach((f, i) => {
-      const c = this.charging(f); if (!c) return;
-      if (c.kind === 'chi') { this.put({ tex: VFX.glow, x: c.x, y: c.y, w: 46 + 5 * c.e, tint: RED, alpha: 0.8, add: true }); this.cell(3, c.x + 3 * f.facing, c.y, f.facing, 36 + 5 * c.e); return; }
-      this.aura(i, sprites[i], c.p); this.behind = true; this.chargeBall(c.x, c.y, f.facing, c.p); this.behind = false;
-      this.put({ tex: VFX.glow, x: c.x, y: c.y, w: 40 + 70 * c.p, tint: ORANGE, alpha: 0.45, add: true });
+      if (f.char !== 'kenji') return;
+      const m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null, y = GROUND_Y + f.y, p = m?.focus && f.moveT <= m.startup ? f.charge / m.focus : 0;
+      if ((f.boost && !m?.focus) || m?.kind === 'super') this.halo(sprites[i], (m?.kind === 'super' ? 0.7 : 0.4 + 0.12 * Math.sin(this.t * 0.16)) * q);
+      if (p) this.put({ tex: VFX.glow, x: f.x, y: GROUND_Y + 2, w: 80 + 70 * p, h: 18, tint: BLUE, alpha: 0.5 * p * q, add: true });
+      const a = this.firing(f); if (a) this.cannon(f, y + CANNON.y, a, q);
     });
-    let ball = 0;
-    for (const q of s.shots) {
-      const x = q.x, y = GROUND_Y + q.y;
-      if (q.kind === 'nova') { this.behind = true; if (this.balls[ball]) this.nova(this.balls[ball++], x, y, q.dir, q.age); this.behind = false; continue; }
-      if (q.kind !== 'chi') continue;
-      this.put({ tex: VFX.glow, x, y, w: 92 + 8 * Math.sin(this.t * 0.5), tint: RED, alpha: 0.6, add: true });
-      this.put({ tex: VFX.glow, x, y: GROUND_Y + 3, w: 84, h: 12, tint: RED, alpha: 0.35, add: true });
-      this.cell(Math.floor(q.age / 3) % 3, x, y, q.dir, FLY);
+    for (const k of s.shots) {
+      if (k.kind !== 'pulse') continue;
+      const y = GROUND_Y + k.y, m = moveOf(s.f[k.owner].char, k.move), g = (m.art?.ver === 'EX' ? 1.3 : 1.05) * (k.wait ? 1.25 : 1) * (1 + 0.05 * Math.sin(this.t * 0.7));
+      this.put({ tex: VFX.glow, x: k.x, y: GROUND_Y + 3, w: 70 * g, h: 11, tint: BLUE, alpha: 0.4 * q, add: true });
+      // 出掌那一格已畫著光球，離手兩步後才換成飛行物本體
+      if (k.age < 2) continue;
+      this.put({ tex: VFX.glow, x: k.x, y, w: 86 * g, tint: DEEP, alpha: 0.7 * q, add: true });
+      this.put({ tex: PULSE_TEX, x: k.x, y, w: 228 * ORB.scale * 1.25 * g, flip: k.dir === -1, ox: k.dir === 1 ? ORB.cx : 1 - ORB.cx, oy: ORB.cy });
+      for (let i = 0; i < (m.hits.length - (k.seg ?? 0) > 1 ? 2 : 1); i++) this.put({ tex: VFX.ring, frame: (Math.floor(this.t / 1.5) + i * 5) % RINGS, x: k.x, y, w: 42 * g, h: 16 * g, rot: k.dir * (this.t * 0.05 + i * 1.5), tint: ICE, alpha: 0.8 * q, add: true });
     }
-    for (const b of this.bursts) this.cell(b.t < 6 ? 4 : 5, b.x, b.y, b.dir, b.size);
     for (let i = this.used; i < this.pool.length; i++) this.pool[i].setVisible(false);
     this.parts.draw(cam);
   }
-  private behind = false;
-  private cell(frame: number, x: number, y: number, dir: 1 | -1, size: number): void { this.put({ tex: CHI_TEX, frame, x, y, w: size, h: size, flip: dir === -1, ox: dir === 1 ? anchor[frame] : 1 - anchor[frame] }); }
+  /** 光束：外層藍光、流動的青色條紋、白色核心，掌心與前端各有光環 */
+  private cannon(f: FighterState, y: number, a: number, q: number): void {
+    const d = f.facing, grow = Math.min(1, a / 5), fade = Math.min(1, (50 - a) / 6), h = CANNON.h * fade * (1 + 0.06 * Math.sin(this.t * 1.3)), x = f.x + CANNON.x * d, w = CANNON.len * grow, mid = x + (w / 2) * d;
+    this.put({ tex: VFX.beam, frame: 0, x: mid, y, w, h: h * 1.7, tint: DEEP, alpha: 0.75 * q, add: true });
+    // 兩段條紋首尾相接並向前流動
+    for (let i = 0; i < 3; i++) { const o = ((this.t * 0.09 + i / 3) % 1), sw = w * 0.42; this.put({ tex: VFX.beam, frame: 1, x: x + d * (sw / 2 + o * (w - sw)), y: y + (i - 1) * h * 0.12, w: sw, h: h * 0.95, tint: i % 2 ? ICE : SKY, alpha: Math.sin(o * Math.PI) * 0.9 * q, flip: d === -1, add: true }); }
+    this.put({ tex: VFX.beam, frame: 0, x: mid, y, w, h: h * 0.8, tint: SKY, alpha: 0.95 }); this.put({ tex: VFX.beam, frame: 0, x: mid, y, w, h: h * 0.42, alpha: 1 });
+    this.put({ tex: VFX.glow, x: x + 4 * d, y, w: 96 * fade, tint: ICE, alpha: 0.8 * q, add: true });
+    for (let i = 0; i < 3; i++) this.put({ tex: VFX.ring, frame: (this.t + i * 4) % RINGS, x: x + d * (14 + i * 34 + ((this.t * 3) % 34)), y, w: 26 * fade, h: (74 + i * 10) * fade, tint: ICE, alpha: 0.75 * q, add: true });
+    this.put({ tex: VFX.glow, x: f.x + 150 * d, y: GROUND_Y + 3, w: 360, h: 26, tint: BLUE, alpha: 0.5 * q, add: true });
+  }
+  /** 沿角色輪廓略為外擴的藍色雷氣 */
+  private halo(sp: Phaser.GameObjects.Image, alpha: number): void {
+    this.behind = true;
+    for (const [g, tint] of [[1.06, DEEP], [1.03, SKY]] as const) {
+      const im = this.image(sp.texture.key, sp.frame.name, true);
+      im.setFlipX(sp.flipX).setOrigin(sp.originX, sp.originY).setRotation(0).setScale(sp.scaleX * g, sp.scaleY * g).setPosition(sp.x - (0.5 - sp.originX) * sp.displayWidth * (g - 1) + rnd(-0.5, 0.5), sp.y - (0.5 - sp.originY) * sp.displayHeight * (g - 1)).setTintFill(tint).setAlpha(alpha);
+    }
+    this.behind = false;
+  }
+  private image(tex: string, frame: string | number | undefined, add: boolean): Phaser.GameObjects.Image {
+    let im = this.pool[this.used++];
+    if (!im) { im = this.scene.add.image(0, 0, tex); this.pool.push(im); }
+    im.setTexture(tex, frame).setVisible(true).setBlendMode(add ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL); (this.behind ? this.backLights : add ? this.lights : this.bodies).add(im);
+    return im;
+  }
   private put(o: Put): void {
     if (!this.scene.textures.exists(o.tex)) return;
-    let im = this.pool[this.used++];
-    if (!im) { im = this.scene.add.image(0, 0, o.tex); this.pool.push(im); }
-    const f = im.setTexture(o.tex, o.frame).frame; (this.behind ? (o.add ? this.backLights : this.backBodies) : o.add ? this.lights : this.bodies).add(im);
-    im.setVisible(true).setBlendMode(o.add ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setFlipX(o.flip ?? false).setOrigin(o.ox ?? 0.5, 0.5).setPosition(o.x - this.cam, o.y)
-      .setScale(o.w / f.width, (o.h ?? (o.w * f.height) / f.width) / f.height).setRotation(o.rot ?? 0).setTint(o.tint ?? 0xffffff).setAlpha(o.alpha ?? 1);
-  }
-  /** 沿角色輪廓、以身體中心外擴的紅金色氣焰 */
-  private aura(who: number, sp: Phaser.GameObjects.Image, p: number): void {
-    [RED, GOLD].forEach((tint, k) => {
-      const a = this.auras[who * 2 + k]; if (!a) return;
-      const g = (k ? 1.03 : 1.075) + 0.018 * Math.sin(this.t * (k ? 0.9 : 0.55)) + 0.03 * p;
-      a.setTexture(sp.texture.key, sp.frame.name).setFlipX(sp.flipX).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX * g, sp.scaleY * g).setPosition(sp.x - (0.5 - sp.originX) * sp.displayWidth * (g - 1) + rnd(-0.6, 0.6), sp.y - (0.5 - sp.originY) * sp.displayHeight * (g - 1)).setTintFill(tint).setAlpha(Math.min(1, 0.35 + 0.65 * p) * (this.quiet ? 0.5 : 0.85)).setVisible(true);
-    });
-  }
-  /** 掌心能量球：nova.png 的核心反向旋轉交疊，白金中心、火焰漩渦與光環 */
-  private chargeBall(x: number, y: number, dir: 1 | -1, p: number): void {
-    const r = 7 + 45 * p * p + 2 * Math.sin(this.t * 0.8), cx = x + dir * (4 + 26 * p), t = this.t;
-    this.put({ tex: VFX.glow, x: cx, y, w: r * 6.4, tint: RED, alpha: 0.75, add: true });
-    this.put({ tex: VFX.glow, x: cx, y: GROUND_Y + 3, w: 90 + 190 * p, h: 14 + 12 * p, tint: ORANGE, alpha: 0.3 + 0.4 * p, add: true });
-    this.put({ tex: VFX.core, x: cx, y, w: r * 2.3, rot: t * 0.21 * dir });
-    this.put({ tex: VFX.core, x: cx, y, w: r * 2.75, rot: -t * 0.13 * dir, alpha: 0.35, add: true });
-    for (let i = 0; i < 5; i++) { const a = t * 0.17 * dir + (i * TAU) / 5; this.put({ tex: VFX.flame, frame: i % FLAMES, x: cx + Math.cos(a) * r * 1.05, y: y + Math.sin(a) * r * 1.05, w: r * 1.9, rot: a + (dir * Math.PI) / 2 + Math.PI, alpha: 0.75, add: true }); }
-    this.rings(cx, y, r * 2.9, dir, 3);
-    this.put({ tex: VFX.glow, x: cx, y, w: r * 2.2, tint: GOLD, alpha: 0.6, add: true }); this.put({ tex: VFX.glow, x: cx, y, w: r * 1.2, alpha: this.quiet ? 0.5 : 0.9, add: true });
-  }
-  private rings(x: number, y: number, w: number, dir: 1 | -1, n: number): void {
-    for (let i = 0; i < n; i++) this.put({ tex: VFX.ring, frame: (Math.floor(this.t / 1.5) + i * 4) % RINGS, x, y, w, h: w * (0.3 + 0.1 * Math.sin(this.t * 0.07 + i)), rot: dir * (this.t * 0.035 + (i * Math.PI) / n), tint: [GOLD, ORANGE, PALE][i % 3], add: true });
-  }
-  private nova(im: Phaser.GameObjects.Image, x: number, y: number, dir: 1 | -1, age: number): void {
-    // 離手後數步內由掌心大小長到全尺寸，之後持續脈動
-    const g = Math.min(1, 0.42 + age * 0.1), k = NOVA.scale * g * (1 + 0.028 * Math.sin(this.t * 0.64)), r = 85 * g;
-    this.put({ tex: VFX.glow, x: x - dir * 20, y, w: r * 5, h: r * 4, tint: RED, alpha: this.quiet ? 0.4 : 0.7, add: true });
-    this.put({ tex: VFX.glow, x, y: GROUND_Y + 4, w: r * 4, h: 30, tint: ORANGE, alpha: 0.65, add: true });
-    im.setVisible(true).setFlipX(dir === -1).setOrigin(dir === 1 ? NOVA.cx : 1 - NOVA.cx, NOVA.cy).setPosition(x - this.cam, y).setScale(k * (1 + 0.02 * Math.sin(this.t * 0.37)), k);
-    // 核心再疊一層旋轉的漩渦與光環
-    this.put({ tex: VFX.core, x: x + dir * 12 * g, y, w: r * 1.75, rot: this.t * 0.16 * dir, alpha: 0.22, add: true });
-    this.rings(x, y, r * 2.5, dir, 2);
-    this.put({ tex: VFX.ring, frame: Math.floor(this.t) % RINGS, x: x + dir * 6, y, w: r * 0.8, h: r * 2.25, rot: 0.15 * dir, tint: GOLD, add: true });
-    this.put({ tex: VFX.glow, x: x + dir * 16 * g, y, w: r * (1.15 + 0.12 * Math.sin(this.t * 0.9)), tint: PALE, alpha: this.quiet ? 0.3 : 0.5, add: true });
+    const im = this.image(o.tex, o.frame, o.add ?? false), f = im.frame;
+    im.setFlipX(o.flip ?? false).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setPosition(o.x - this.cam, o.y).setScale(o.w / f.width, (o.h ?? (o.w * f.height) / f.width) / f.height).setRotation(o.rot ?? 0).setTint(o.tint ?? 0xffffff).setAlpha(o.alpha ?? 1);
   }
 }

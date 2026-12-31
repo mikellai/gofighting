@@ -74,7 +74,7 @@ describe('AI 使用新超必殺', () => {
     for (const c of CHAR_IDS) for (let g = 1; g <= 6; g++) {
       const foe = CHAR_IDS[(CHAR_IDS.indexOf(c) + g) % CHAR_IDS.length], t = new Sim(c, foe), p = [new CpuPlayer(0, 'normal', g), new CpuPlayer(1, 'normal', g + 50)] as const;
       for (let i = 0; i < 9000 && t.s.phase !== 'matchEnd'; i++) { const m = t.s.f.map((f) => f.meter); for (const e of t.tick(p[0].next(t.s), p[1].next(t.s))) {
-        if (e.type === 'moveStart' && e.kind === 'super') { expect(m[e.who]).toBe(300); used[e.move] = (used[e.move] ?? 0) + 1; }
+        if (e.type === 'moveStart' && e.kind === 'super') { expect(m[e.who]).toBeGreaterThanOrEqual(moveOf(t.s.f[e.who].char, e.move).cost ?? 300); used[e.move] = (used[e.move] ?? 0) + 1; }
         if (e.type === 'hit' && e.area?.index === 0) hit[e.move] = (hit[e.move] ?? 0) + 1; if (e.type === 'block' && e.area) blocked++;
       } }
     }

@@ -1,26 +1,42 @@
-import type { Shot } from './chi.mjs';
+import type { Shot } from './shot';
 import type { Grapple, GrapplePose } from './grapple.mjs';
 import type { SuperCast, SuperId } from './supers.mjs';
 
 /** 核心共用型別。此目錄不得依賴 Phaser、DOM 或真實時間。 */
 
-/** 裝置無關的按住遮罩（絕對方向）。 */
+/**
+ * 裝置無關的按住遮罩（絕對方向）。數值不可更動，新增按鍵一律接在後面。
+ * S1～S4、CH、SP 為觸控簡易模式的捷徑：按住時視同已完成該招的方向指令，仍須搭配拳腳鍵；四鍵角色一律忽略。
+ */
 export const Btn = {
   U: 1, D: 2, L: 4, R: 8,
   LP: 16, HP: 32, LK: 64, HK: 128,
+  MP: 256, MK: 512,
+  S1: 1024, S2: 2048, S3: 4096, S4: 8192, CH: 16384, SP: 32768,
 } as const;
 export type InputMask = number;
-export type AttackButton = 'LP' | 'HP' | 'LK' | 'HK';
-export const ATTACK_BUTTONS: readonly AttackButton[] = ['LP', 'HP', 'LK', 'HK'];
+export type LegacyButton = 'LP' | 'HP' | 'LK' | 'HK';
+export type AttackButton = LegacyButton | 'MP' | 'MK';
+export const ATTACK_BUTTONS: readonly AttackButton[] = ['LP', 'MP', 'HP', 'LK', 'MK', 'HK'];
+/** 角色支援的攻擊鍵。legacy4 只認四鍵，中拳視同輕拳、中腳視同輕腳 */
+export type Layout = 'legacy4' | 'sixKey';
 
 /** x、y、寬、高。腳底中心為原點，正 x 朝前、正 y 朝下。 */
 export type Rect = readonly [number, number, number, number];
 export interface WorldRect { x: number; y: number; w: number; h: number }
 
-/** chi、nova 為 KENJI；thunder 為 REX 的蒼雷穿波，tide 為 RIN 的碧潮輪；fan 為 SUMIRE 的飛扇，quake 為 GANZO 的地面震波 */
-export type ProjectileKind = 'chi' | 'nova' | 'thunder' | 'tide' | 'fan' | 'quake';
+/** pulse 為 KENJI 的蒼雷彈；thunder 為 REX 的蒼雷穿波，tide 為 RIN 的碧潮輪；fan 為 SUMIRE 的飛扇，quake 為 GANZO 的地面震波 */
+export type ProjectileKind = 'pulse' | 'thunder' | 'tide' | 'fan' | 'quake';
 /** 場上的飛行物；move 為發射它的招式。被反射後 owner 換成反射者，且不能再被反射 */
-export interface Projectile extends Shot { kind: ProjectileKind; move: string; reflected?: boolean }
+export interface Projectile extends Shot {
+  kind: ProjectileKind; move: string; reflected?: boolean;
+  /** 多段飛行物：已打出的段數、停在原地等下一段的剩餘步數、首次命中前的連擊數 */
+  seg?: number; wait?: number; base?: number;
+  /** 已打出各段的原始傷害、發射它的那次出招編號 */
+  raw?: number; atk?: number;
+}
+/** 由招式資料決定的多段飛行物。r 為飛行中的半徑，burst 為後續各段的爆炸半徑 */
+export interface PulseSpec { speed: number; r: number; burst: number; height: number; offset: number; gap: number }
 
 /** 範圍型超必殺的一次施放。t 與出招步數同步，停頓時不前進 */
 export interface Cast extends SuperCast {
@@ -46,7 +62,15 @@ export interface HitSegment {
   tip?: readonly [number, number];
   /** 這一段的打擊停頓；省略時用招式的 hitstop */
   stop?: number;
+  /** 打飛的初速 [遠離攻方, 向上為負]；省略時依一般擊倒規則 */
+  launch?: readonly [number, number];
 }
+
+/** 按住蓄力的架式：放開時依按住步數改出 strikes[i]，達到最後一個門檻自動施放。boosted 為雷氣強化後的門檻 */
+export interface ChargeSpec { levels: readonly number[]; boosted: readonly number[]; strikes: readonly string[] }
+/** 命中第一段後鎖定雙方的演出。[步數, 攻方動作格, 攻方離地, 守方姿勢, 守方距離, 守方離地] */
+export type RushKey = readonly [at: number, cel: number, lift: number, foe: GrapplePose, gap: number, foeLift: number];
+export interface RushSpec { track: readonly RushKey[]; /** 各段傷害的步數 */ beats: readonly number[]; damage: readonly number[]; free: number }
 
 export interface MoveDef {
   id: string;
@@ -87,7 +111,42 @@ export interface MoveDef {
   parry?: { riposte: string };
   /** 有效期內把前方這個距離內的一顆普通飛行物打回去 */
   reflect?: number;
+  /** 借用另一招的動畫；省略時用自己的 id */
+  anim?: string;
+  /** 消耗的能量；省略時超必殺為全滿，其餘為 0 */
+  cost?: number;
+  /** 所屬指令技與強度版本 */
+  art?: { id: string; ver: ArtVersion };
+  /** 打穿一般防禦 */
+  crush?: boolean;
+  charge?: ChargeSpec;
+  /** 按住集氣的步數；完成後儲存一次雷氣 */
+  focus?: number;
+  /** 命中後把對手撞上場邊再反彈，每套連段一次 */
+  bounce?: boolean;
+  pulse?: PulseSpec;
+  /** 空中招在 from～to 步以固定速度滑行並減輕重力 */
+  glide?: { from: number; to: number; vx: number; gravity: number };
+  /** 空中招落地後的硬直 */
+  landLag?: number;
+  rush?: RushSpec;
+  /** 第一段命中後接續的鎖定演出 */
+  lockTo?: string;
   note: string;
+}
+
+export type ArtVersion = 'L' | 'M' | 'H' | 'EX';
+/** 資料驅動的指令技：拳或腳的任一強度都能發動，兩個不同的同類鍵同按為 EX */
+export interface ArtDef {
+  id: string;
+  /** 指令方向；[2, 5, 2] 為下下 */
+  motion: readonly number[];
+  key: 'P' | 'K';
+  /** 對應的觸控捷徑位元 */
+  shortcut: number;
+  super?: boolean;
+  ground: Partial<Record<ArtVersion, string>>;
+  air?: Partial<Record<ArtVersion, string>>;
 }
 
 export interface SpecialCommand {
@@ -103,7 +162,9 @@ export interface CharDef {
   name: string;
   style: string;
   walkF: number; walkB: number;
-  normals: Record<Stance, Record<AttackButton, string>>;
+  /** 攻擊鍵配置；省略為 legacy4 */
+  layout?: Layout;
+  normals: Record<Stance, Record<LegacyButton, string> & Partial<Record<AttackButton, string>>>;
   specials: SpecialCommand[];
   supers: SpecialCommand[];
   moves: Record<string, MoveDef>;
@@ -111,6 +172,12 @@ export interface CharDef {
   hp?: number;
   /** 取消規則；省略時用共用的 CANCELS */
   cancels?: Record<string, CancelRule>;
+  /** 指令技，依優先順序排列；有此欄位時 specials、supers 只作為電腦與說明的代表指令 */
+  arts?: readonly ArtDef[];
+  /** 命中後可取消的步數；省略為 CANCEL_WINDOW */
+  cancelWindow?: number;
+  /** 每招只折減一次、尾段補足取整差額的連段規則，值為最低百分比 */
+  comboMin?: number;
 }
 
 export type FighterStateName =
@@ -124,6 +191,10 @@ export interface HistEntry { dir: number; pressed: number }
 
 export interface Buffered {
   super?: string; special?: string; button: AttackButton; ttl: number; crouch: boolean;
+  /** 指令技、版本、從最初按下起算的步數、要按住的鍵 */
+  art?: string; ver?: ArtVersion; age?: number; held?: number; released?: boolean;
+  /** 由捷徑長按發動；按住期間最多保留這麼多步 */
+  keep?: number;
   /** 輕拳＋輕腳同按；可行動時優先於單鍵 */
   grab?: 'front' | 'back';
 }
@@ -154,6 +225,20 @@ export interface FighterState {
   emitted: boolean;
   /** 本次出招已蓄力的步數 */
   charge: number;
+  /** 本次出招要按住的攻擊鍵 */
+  holdKey: number;
+  /** 蓄力架式中已放開後方向，可再按後取消 */
+  guardReady: boolean;
+  /** 已儲存一次雷氣強化 */
+  boost: boolean;
+  /** 本次出招使用了雷氣 */
+  boosted: boolean;
+  /** 指令完成後等待第二顆同類鍵，判定是否為 EX */
+  pend: { art: string; button: AttackButton; t: number; released: boolean } | null;
+  /** 被牆壁反彈後還能被追打的招數；wall 為正飛向場邊；bounced 為本套連段已反彈過 */
+  juggle: number; wall: boolean; bounced: boolean;
+  /** 本次出招已打出各段的原始傷害、是否已獲得能量 */
+  raw: number; gained: boolean;
   /** 本次超必殺首次命中前，對手已承受的連擊數；-1 為尚未命中 */
   chainBase: number;
   /** 已命中（或被擋）的段，位元遮罩 */
@@ -187,6 +272,8 @@ export interface MatchConfig {
   p1: CharId; p2: CharId;
   training: boolean;
   infiniteMeter: boolean;
+  /** 關閉所有能量獲得，供測試核對消耗 */
+  noGain?: boolean;
 }
 
 export interface MatchState {
@@ -226,6 +313,16 @@ export type SimEvent =
   | { type: 'charged'; who: 0 | 1 }
   /** 範圍型超必殺的每一段打出 */
   | { type: 'beat'; who: 0 | 1; char: SuperId; index: number; x: number; dir: 1 | -1 }
+  /** 資源不足或條件不符，指令被拒絕 */
+  | { type: 'deny'; who: 0 | 1; reason: 'meter' | 'boost' | 'shot'; need: number }
+  /** 雷氣凝聚完成；used 為強化被消耗 */
+  | { type: 'boost'; who: 0 | 1; used: boolean }
+  /** 撞上場邊反彈 */
+  | { type: 'bounce'; who: 0 | 1; x: number; y: number }
+  /** 雙方飛行物互相抵消 */
+  | { type: 'clash'; x: number; y: number }
+  /** 鎖定演出開始 */
+  | { type: 'lock'; who: 0 | 1 }
   | { type: 'launch'; who: 0 | 1; kind: ProjectileKind; x: number; y: number; dir: 1 | -1 }
   | { type: 'moveStart'; who: 0 | 1; move: string; kind: MoveKind }
   | { type: 'throwStart'; who: 0 | 1; back: boolean }

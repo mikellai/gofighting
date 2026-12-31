@@ -1,17 +1,26 @@
 import { Btn, type InputMask } from '../core/types';
-import { settings, type Action, type DeviceChoice } from '../services/settings';
+import { ATTACK_ACTIONS, defaultPad, PAD_BUTTONS, settings, type Action, type DeviceChoice, type PadMap } from '../services/settings';
+import type { SimplePad } from './simple';
 
 export type NavAction = 'up' | 'down' | 'left' | 'right' | 'ok' | 'back' | 'pause' | 'reset' | 'debug';
 /** src：0/1 為玩家鍵位，-1 為共用鍵（Enter、Esc、觸控）。pad 為手把編號。 */
 export interface NavEvent { a: NavAction; src: 0 | 1 | -1; pad?: number }
 
 export const ACTION_BIT: Record<Action, number> = {
-  up: Btn.U, down: Btn.D, left: Btn.L, right: Btn.R, LP: Btn.LP, HP: Btn.HP, LK: Btn.LK, HK: Btn.HK,
+  up: Btn.U, down: Btn.D, left: Btn.L, right: Btn.R, LP: Btn.LP, MP: Btn.MP, HP: Btn.HP, LK: Btn.LK, MK: Btn.MK, HK: Btn.HK,
 };
 export const DEADZONE = 0.25;
 
-/** 將標準映射手把轉為按鍵遮罩。 */
-export function padMask(p: { axes: readonly number[]; buttons: readonly { pressed: boolean }[] }): InputMask {
+/** 類比扳機的按下與放開門檻；兩者分開才不會在臨界點反覆觸發 */
+export const TRIGGER = { on: 0.55, off: 0.35 } as const;
+interface PadLike { axes: readonly number[]; buttons: readonly { pressed: boolean; value?: number }[] }
+/** 某顆按鈕是否按住；LT、RT 依類比值與先前狀態判斷 */
+const buttonDown = (p: PadLike, i: number, was: boolean): boolean => {
+  const b = p.buttons[i]; if (!b) return false;
+  return (i === 6 || i === 7) && b.value !== undefined ? b.value >= (was ? TRIGGER.off : TRIGGER.on) : b.pressed;
+};
+/** 將標準映射手把轉為按鍵遮罩。prev 為上一次的結果 */
+export function padMask(p: PadLike, map: PadMap = defaultPad(), prev: InputMask = 0): InputMask {
   const b = (i: number): boolean => p.buttons[i]?.pressed ?? false;
   const x = p.axes[0] ?? 0, y = p.axes[1] ?? 0;
   let m = 0;
@@ -24,7 +33,7 @@ export function padMask(p: { axes: readonly number[]; buttons: readonly { presse
     if (s <= -1 && s >= -3) m |= Btn.U;
   }
   if (b(12)) m |= Btn.U; if (b(13)) m |= Btn.D; if (b(14)) m |= Btn.L; if (b(15)) m |= Btn.R;
-  if (b(2)) m |= Btn.LP; if (b(3)) m |= Btn.HP; if (b(0)) m |= Btn.LK; if (b(1)) m |= Btn.HK;
+  for (const a of ATTACK_ACTIONS) if (map[a] >= 0 && buttonDown(p, map[a], (prev & Btn[a]) !== 0)) m |= Btn[a];
   return m;
 }
 
@@ -67,13 +76,22 @@ export function padOwner(pad: number, padCount: number, versus: boolean, dev: re
   return padCount >= 2 ? (pad === 0 ? 0 : 1) : 1;
 }
 
+/** 手把實體按鈕在選單位元中的起點；低 4 位元為方向 */
+const PADBIT = 16;
+
 class InputManager {
   private readonly keys: [Latch, Latch] = [new Latch(), new Latch()];
   private readonly pads = new Map<number, Latch>();
   private readonly padNav = new Map<number, number>();
+  /** 暫停、換裝置或失焦時還按著的手把按鈕：放開之前不算輸入 */
+  private readonly padHeld = new Map<number, number>();
+  private readonly padRaw = new Map<number, number>();
+  /** 簡易模式的手勢辨識；經典模式為 null */
+  simple: SimplePad | null = null;
   readonly touch = new Latch();
   private nav: NavEvent[] = [];
   private capture: ((code: string) => void) | null = null;
+  private padCapture: ((button: number) => void) | null = null;
   versus = false;
   /** 目前模擬步所對應的時間點；只取用這之前的輸入 */
   until = Infinity;
@@ -85,11 +103,14 @@ class InputManager {
   install(): void {
     if (this.installed) return;
     this.installed = true;
+    // 換裝置或改鍵後，原本按住的鍵不再有效
+    let at = settings.value;
+    settings.onChange((v) => { if (v.devices !== at.devices || v.keys !== at.keys || v.pads !== at.pads) this.releaseAll(); at = v; });
     window.addEventListener('keydown', (e) => this.keyDown(e));
     window.addEventListener('keyup', (e) => this.keyUp(e));
     window.addEventListener('blur', () => { this.releaseAll(); this.onBlur?.(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.releaseAll(); this.onBlur?.(); } });
-    window.addEventListener('gamepaddisconnected', (e) => { this.pads.delete(e.gamepad.index); this.padNav.delete(e.gamepad.index); this.onBlur?.(); });
+    window.addEventListener('gamepaddisconnected', (e) => { this.dropPad(e.gamepad.index); this.onBlur?.(); });
   }
 
   private keyDown(e: KeyboardEvent): void {
@@ -100,7 +121,7 @@ class InputManager {
     for (const p of [0, 1] as const) {
       const map = settings.value.keys[p];
       for (const a of Object.keys(map) as Action[]) {
-        if (map[a] !== e.code) continue;
+        if (!e.code || map[a] !== e.code) continue;
         used = true;
         if (e.repeat) continue;
         this.keys[p].set(ACTION_BIT[a], true, e.timeStamp);
@@ -123,7 +144,7 @@ class InputManager {
   private keyUp(e: KeyboardEvent): void {
     for (const p of [0, 1] as const) {
       const map = settings.value.keys[p];
-      for (const a of Object.keys(map) as Action[]) if (map[a] === e.code) this.keys[p].set(ACTION_BIT[a], false, e.timeStamp);
+      for (const a of Object.keys(map) as Action[]) if (e.code && map[a] === e.code) this.keys[p].set(ACTION_BIT[a], false, e.timeStamp);
     }
   }
 
@@ -133,21 +154,24 @@ class InputManager {
     const alive = new Set<number>();
     for (const g of list) {
       alive.add(g.index);
-      const m = padMask(g);
       let l = this.pads.get(g.index);
       if (!l) { l = new Latch(); this.pads.set(g.index, l); }
-      l.replace(m);
-      const start = g.buttons[9]?.pressed ? 256 : 0;
-      const prev = this.padNav.get(g.index) ?? 0;
-      const fresh = (m | start) & ~prev;
-      this.padNav.set(g.index, m | start);
-      const src = this.owner(g.index) ?? -1;
+      const who = this.owner(g.index), raw = padMask(g, settings.value.pads[who ?? 0], this.padRaw.get(g.index)), held = (this.padHeld.get(g.index) ?? 0) & raw;
+      this.padRaw.set(g.index, raw); this.padHeld.set(g.index, held);
+      const m = raw & ~held; l.replace(m);
+      // 選單固定用 A／×確認、B／○返回，不受攻擊鍵改綁影響
+      const down = PAD_BUTTONS.reduce((n, i) => n | (buttonDown(g, i, ((this.padNav.get(g.index) ?? 0) & (PADBIT << i)) !== 0) ? PADBIT << i : 0), 0) | (g.buttons[9]?.pressed ? PADBIT << 9 : 0) | (raw & 15);
+      const fresh = down & ~(this.padNav.get(g.index) ?? 0);
+      this.padNav.set(g.index, down);
+      if (this.padCapture) { const b = PAD_BUTTONS.find((i) => fresh & (PADBIT << i)); if (b !== undefined) { const f = this.padCapture; this.padCapture = null; f(b); continue; } }
+      const src = who ?? -1;
       const push = (bit: number, a: NavAction): void => { if (fresh & bit) this.nav.push({ a, src, pad: g.index }); };
       push(Btn.U, 'up'); push(Btn.D, 'down'); push(Btn.L, 'left'); push(Btn.R, 'right');
-      push(Btn.LK, 'ok'); push(Btn.HK, 'back'); push(256, 'pause');
+      push(PADBIT, 'ok'); push(PADBIT << 1, 'back'); push(PADBIT << 9, 'pause');
     }
-    for (const i of [...this.pads.keys()]) if (!alive.has(i)) { this.pads.delete(i); this.padNav.delete(i); }
+    for (const i of [...this.pads.keys()]) if (!alive.has(i)) this.dropPad(i);
   }
+  private dropPad(i: number): void { for (const m of [this.pads, this.padNav, this.padRaw, this.padHeld]) m.delete(i); }
 
   gamepads(): Gamepad[] {
     try { return (navigator.getGamepads?.() ?? []).filter((g): g is Gamepad => !!g && g.connected); } catch { return []; }
@@ -162,7 +186,7 @@ class InputManager {
     let m = 0;
     const dev = settings.value.devices[player];
     if (dev === 'auto' || dev === 'keyboard') m |= this.keys[player].read(this.until);
-    if (player === 0) m |= this.touch.read(this.until);
+    if (player === 0) m |= this.touch.read(this.until) | (this.simple?.step() ?? 0);
     for (const [i, l] of this.pads) if (this.owner(i) === player) m |= l.read(this.until);
     return m;
   }
@@ -171,8 +195,9 @@ class InputManager {
   pushNav(e: NavEvent): void { this.nav.push(e); }
   /** 切換場景前呼叫：消耗尚未處理的確認事件與按鍵。 */
   flush(): void { this.nav = []; this.keys.forEach((k) => k.read()); this.touch.read(); }
-  releaseAll(): void { this.keys.forEach((k) => k.clear()); this.pads.forEach((p) => p.clear()); this.touch.clear(); this.nav = []; }
+  releaseAll(): void { this.keys.forEach((k) => k.clear()); this.pads.forEach((p) => p.clear()); this.padRaw.forEach((m, i) => this.padHeld.set(i, m)); this.touch.clear(); this.simple?.clear(); this.nav = []; }
   captureKey(fn: ((code: string) => void) | null): void { this.capture = fn; }
-  get capturing(): boolean { return this.capture !== null; }
+  capturePad(fn: ((button: number) => void) | null): void { this.padCapture = fn; }
+  get capturing(): boolean { return this.capture !== null || this.padCapture !== null; }
 }
 export const input = new InputManager();
