@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Projectile, FighterState, MatchState, MoveDef, SimEvent, TideId } from '../core/types';
+import type { CharId, Projectile, FighterState, MatchState, MoveDef, SimEvent, TideId } from '../core/types';
 import { GROUND_Y } from '../data/constants';
 import { moveOf } from '../data/moves';
 import { isTide } from '../data/tide';
@@ -8,6 +8,8 @@ import type { ChiView } from './chi';
 import type { ScreenShake } from './shake';
 import { VFX } from './vfxtex';
 
+/** 這裡負責的四鍵兵器角色；NAGI 由 torrent.ts 繪製 */
+const mine = (c: CharId): c is Exclude<TideId, 'nagi'> => isTide(c) && c !== 'nagi';
 const TAU = Math.PI * 2, rnd = Phaser.Math.FloatBetween;
 /** 主色、深色、亮色、招名筆刷用色 */
 export const TIDE_TONE: Record<TideId, { main: number; deep: number; pale: number; brush: readonly [string, string]; ink: string; glow: string }> = {
@@ -25,7 +27,7 @@ const HAND_BACK = 24;
 interface Swing { id: TideId; f: FighterState; attack: number; x: number; y: number; size: number; rot: number; t: number; life: number; flip: boolean }
 interface Put { tex: string; x: number; y: number; w: number; h?: number; rot?: number; alpha?: number; tint?: number; flip?: boolean; add?: boolean; ox?: number; crop?: number }
 
-/** 六位兵器角色的刀光、飛扇、震波、鎖鏈、反射與招架。主體都是素材包的特效原圖；判定只在核心，這裡不造成傷害。 */
+/** 五位四鍵兵器角色的刀光、飛扇、震波、鎖鏈、反射與招架。主體都是素材包的特效原圖；判定只在核心，這裡不造成傷害。 */
 export class TideView {
   readonly layer: Phaser.GameObjects.Container;
   dark = 0;
@@ -35,7 +37,7 @@ export class TideView {
   get count(): number { return this.swings.length; }
   clear(): void { this.swings = []; this.dark = 0; this.pull = null; }
   /** 超必殺定格與起手期間顯示招名 */
-  naming(s: MatchState): number { return s.f.findIndex((f) => isTide(f.char) && f.state === 'attack' && !!f.move && moveOf(f.char, f.move).kind === 'super' && f.moveT < 9); }
+  naming(s: MatchState): number { return s.f.findIndex((f) => mine(f.char) && f.state === 'attack' && !!f.move && moveOf(f.char, f.move).kind === 'super' && f.moveT < 9); }
 
   // ── 事件 ──
   react(e: SimEvent, s: MatchState): void {
@@ -47,9 +49,11 @@ export class TideView {
       return;
     }
     if (e.type === 'reflect') {
+      if (!mine(s.f[e.who].char)) return;
       const T = TIDE_TONE.sumire; this.burst('guard', e.x, e.y, 60, 118, 16); this.ring(e.x, e.y, 16, 24, 130, 1.5, T.main); this.fx.sparkle(e.x, e.y, 24, 6, [T.pale, T.main, 0xffffff], 18); this.shake.hit(2.4, 8); return;
     }
     if (e.type === 'parry') {
+      if (e.blade) return;
       const T = TIDE_TONE.nera; this.burst('guard', e.x, e.y, 66, 128, 18); this.ring(e.x, e.y, 14, 20, 150, 1, T.pale); this.fx.sparkle(e.x, e.y, 30, 7, [0xffffff, 0xffdc8c, T.main], 20); this.shake.hit(3.4, 9); return;
     }
     if (e.type === 'crush') {
@@ -60,7 +64,7 @@ export class TideView {
     }
     if (e.type !== 'hit' && e.type !== 'block') return;
     const c = s.f[e.attacker].char, k = e.shot?.kind;
-    if (k ? k !== 'fan' && k !== 'quake' : e.area || !isTide(c)) return;
+    if (k ? k !== 'fan' && k !== 'quake' : e.area || !mine(c)) return;
     const id: TideId = k === 'fan' ? 'sumire' : k === 'quake' ? 'ganzo' : c as TideId, T = TIDE_TONE[id];
     if (e.type === 'block') { this.burst('guard', e.x, e.y, 46, 88, 11); this.fx.sparkle(e.x, e.y, 9, 3.6, [0xffffff, 0xffdc8c], 13); return; }
     const m = moveOf(c, e.move), big = m.kind === 'super' && (e.last || e.ko), heavy = e.heavy || m.kind !== 'normal', dir = s.f[e.attacker].facing;
@@ -82,7 +86,7 @@ export class TideView {
   tick(s: MatchState): void {
     const frozen = s.hitstop > 0 || s.freeze > 0; let want = 0;
     for (const f of s.f) {
-      if (!isTide(f.char) || f.state !== 'attack' || !f.move) continue;
+      if (!mine(f.char) || f.state !== 'attack' || !f.move) continue;
       const m = moveOf(f.char, f.move), T = TIDE_TONE[f.char], charging = !!m.hold && f.moveT === m.hold.at + 1 && f.charge > 0;
       if (m.kind === 'super' && f.moveT <= m.startup) { want = 0.62; if (s.hitstop === 0) this.fx.inhale(f.x, GROUND_Y + f.y - 76, 4, 46, 150, 15, [T.pale, T.main, T.deep]); }
       if (charging && s.hitstop === 0) { const k = f.charge / m.hold!.max; this.fx.inhale(f.x + 16 * f.facing, GROUND_Y - 78, 1 + Math.round(k * 2), 24, 60 + 40 * k, 10, [T.pale, T.main]); if (f.charge % 8 === 0) this.fx.gust(f.x, 4, 1.4 + k * 1.6); }
@@ -106,10 +110,9 @@ export class TideView {
     if (seg < 0 || m.projectile || m.parry || m.reflect || !m.box) return;
     const z = m.kind === 'super', light = m.kind === 'normal' && !/H.$/.test(m.id), air = m.stance === 'air', rising = !!m.lift && !z || m.id === '2HP';
     const [bx, by, bw, bh] = m.hits[seg].box ?? m.box, low = by > -60;
-    let size = z ? 186 : light ? 74 : 112, rot = id === 'nagi' ? -0.09 : id === 'nera' ? 0.1 : -0.5, x = (bx + bw) * (z ? 0.56 : 0.6), y = by + bh / 2;
-    if (id === 'nagi') size *= 1.3;
+    let size = z ? 186 : light ? 74 : 112, rot = id === 'nera' ? 0.1 : -0.5, x = (bx + bw) * (z ? 0.56 : 0.6), y = by + bh / 2;
     if (id === 'ganzo') { rot = 0; if (z || (!light && !rising && !air && m.kind === 'normal')) { y = -size * 0.36; x = bx + bw * 0.72; } }
-    if (rising) { rot = id === 'nagi' ? -0.95 : -0.8; y = -118; }
+    if (rising) { rot = -0.8; y = -118; }
     if (low && id !== 'ganzo') { y = -30; rot *= 0.3; }
     if (z) rot += (seg % 2 ? 0.7 : 0) - (seg === m.hits.length - 1 ? 0.15 : 0);
     if (id === 'hayate' && m.pull && !z) return;      // 牽錨畫的是鎖鏈
@@ -125,7 +128,7 @@ export class TideView {
     this.cam = cam; this.used = 0;
     for (const w of this.swings) {
       const q = w.t / w.life, dir = w.flip ? -1 : 1, k = 0.8 + 0.31 * Math.sin(q * Math.PI);
-      this.put({ tex: tideFx(w.id), x: w.f.x + w.x * dir, y: GROUND_Y + w.f.y + w.y, w: w.size * k, rot: (w.rot + (w.id === 'nagi' || w.id === 'ganzo' ? 0 : q * 0.9)) * dir, alpha: Math.min(1, 2 - 2 * q), flip: w.flip });
+      this.put({ tex: tideFx(w.id), x: w.f.x + w.x * dir, y: GROUND_Y + w.f.y + w.y, w: w.size * k, rot: (w.rot + (w.id === 'ganzo' ? 0 : q * 0.9)) * dir, alpha: Math.min(1, 2 - 2 * q), flip: w.flip });
     }
     for (const q of s.shots) this.shot(q);
     s.f.forEach((f, i) => { this.stance(f); this.chain(f, s.f[1 - i], i as 0 | 1); });
@@ -146,7 +149,7 @@ export class TideView {
   }
   /** 反射與招架有效期間的護光 */
   private stance(f: FighterState): void {
-    if (f.state !== 'attack' || !f.move) return;
+    if (!mine(f.char) || f.state !== 'attack' || !f.move) return;
     const m = moveOf(f.char, f.move), e = f.moveT - m.startup;
     if (!(m.reflect || m.parry) || e < 1 || e > m.active || f.segHit) return;
     const T = TIDE_TONE[f.char as TideId], x = f.x + 42 * f.facing, y = GROUND_Y - 84;

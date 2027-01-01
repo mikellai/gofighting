@@ -1,0 +1,6550 @@
+[
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mp",
+    "file": "sprites/NAGI_stand_mp.png",
+    "title": "水平拔刀斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.1048,
+    "frames": [
+      {
+        "x": 74,
+        "y": 11,
+        "w": 277,
+        "h": 377,
+        "pivotX": 102,
+        "pivotY": 365,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 146,
+          "y": 157
+        },
+        "bladeTip": {
+          "x": 260,
+          "y": 144
+        },
+        "fxAnchor": {
+          "x": 233,
+          "y": 147
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 458,
+        "y": 28,
+        "w": 342,
+        "h": 360,
+        "pivotX": 122,
+        "pivotY": 348,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 214,
+          "y": 137
+        },
+        "bladeTip": {
+          "x": 325,
+          "y": 124
+        },
+        "fxAnchor": {
+          "x": 298,
+          "y": 127
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 877,
+        "y": 34,
+        "w": 377,
+        "h": 355,
+        "pivotX": 118,
+        "pivotY": 343,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 244,
+          "y": 122
+        },
+        "bladeTip": {
+          "x": 362,
+          "y": 112
+        },
+        "fxAnchor": {
+          "x": 334,
+          "y": 114
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 32,
+        "y": 457,
+        "w": 398,
+        "h": 349,
+        "pivotX": 130,
+        "pivotY": 337,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 273,
+          "y": 109
+        },
+        "bladeTip": {
+          "x": 380,
+          "y": 100
+        },
+        "fxAnchor": {
+          "x": 354,
+          "y": 102
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 438,
+        "y": 453,
+        "w": 389,
+        "h": 353,
+        "pivotX": 143,
+        "pivotY": 341,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 242,
+          "y": 155
+        },
+        "bladeTip": {
+          "x": 370,
+          "y": 184
+        },
+        "fxAnchor": {
+          "x": 339,
+          "y": 177
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 852,
+        "y": 462,
+        "w": 369,
+        "h": 343,
+        "pivotX": 137,
+        "pivotY": 331,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 216,
+          "y": 191
+        },
+        "bladeTip": {
+          "x": 352,
+          "y": 253
+        },
+        "fxAnchor": {
+          "x": 319,
+          "y": 238
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 34,
+        "y": 876,
+        "w": 330,
+        "h": 373,
+        "pivotX": 112,
+        "pivotY": 361,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 205,
+          "y": 156
+        },
+        "bladeTip": {
+          "x": 312,
+          "y": 123
+        },
+        "fxAnchor": {
+          "x": 286,
+          "y": 131
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 469,
+        "y": 871,
+        "w": 316,
+        "h": 378,
+        "pivotX": 115,
+        "pivotY": 366,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 195,
+          "y": 163
+        },
+        "bladeTip": {
+          "x": 298,
+          "y": 138
+        },
+        "fxAnchor": {
+          "x": 273,
+          "y": 144
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 909,
+        "y": 869,
+        "w": 285,
+        "h": 381,
+        "pivotX": 103,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 167,
+          "y": 169
+        },
+        "bladeTip": {
+          "x": 268,
+          "y": 148
+        },
+        "fxAnchor": {
+          "x": 244,
+          "y": 153
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mk",
+    "file": "sprites/NAGI_stand_mk.png",
+    "title": "站立中段側踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0955,
+    "frames": [
+      {
+        "x": 69,
+        "y": 18,
+        "w": 255,
+        "h": 382,
+        "pivotX": 108,
+        "pivotY": 370,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 122,
+          "y": 122
+        },
+        "bladeTip": {
+          "x": 238,
+          "y": 43
+        },
+        "fxAnchor": {
+          "x": 210,
+          "y": 62
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 468,
+        "y": 22,
+        "w": 278,
+        "h": 378,
+        "pivotX": 107,
+        "pivotY": 366,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 150,
+          "y": 94
+        },
+        "bladeTip": {
+          "x": 262,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 235,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 887,
+        "y": 10,
+        "w": 280,
+        "h": 390,
+        "pivotX": 125,
+        "pivotY": 378,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 153,
+          "y": 90
+        },
+        "bladeTip": {
+          "x": 264,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 237,
+          "y": 34
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 52,
+        "y": 423,
+        "w": 274,
+        "h": 396,
+        "pivotX": 130,
+        "pivotY": 384,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 148,
+          "y": 93
+        },
+        "bladeTip": {
+          "x": 258,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 232,
+          "y": 34
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 447,
+        "y": 418,
+        "w": 341,
+        "h": 400,
+        "pivotX": 136,
+        "pivotY": 388,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 147,
+          "y": 94
+        },
+        "bladeTip": {
+          "x": 256,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 230,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 849,
+        "y": 412,
+        "w": 365,
+        "h": 406,
+        "pivotX": 145,
+        "pivotY": 394,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 147,
+          "y": 99
+        },
+        "bladeTip": {
+          "x": 260,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 233,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 40,
+        "y": 840,
+        "w": 341,
+        "h": 396,
+        "pivotX": 179,
+        "pivotY": 384,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 147,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 252,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 227,
+          "y": 34
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 458,
+        "y": 840,
+        "w": 270,
+        "h": 397,
+        "pivotX": 139,
+        "pivotY": 385,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 140,
+          "y": 98
+        },
+        "bladeTip": {
+          "x": 254,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 227,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 873,
+        "y": 857,
+        "w": 264,
+        "h": 380,
+        "pivotX": 117,
+        "pivotY": 368,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 136,
+          "y": 99
+        },
+        "bladeTip": {
+          "x": 249,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 222,
+          "y": 37
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mp",
+    "file": "sprites/NAGI_crouch_mp.png",
+    "title": "蹲下橫斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.11,
+    "frames": [
+      {
+        "x": 62,
+        "y": 12,
+        "w": 327,
+        "h": 384,
+        "pivotX": 108,
+        "pivotY": 372,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 186,
+          "y": 142
+        },
+        "bladeTip": {
+          "x": 310,
+          "y": 107
+        },
+        "fxAnchor": {
+          "x": 280,
+          "y": 115
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 457,
+        "y": 39,
+        "w": 344,
+        "h": 357,
+        "pivotX": 115,
+        "pivotY": 345,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 200,
+          "y": 155
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 135
+        },
+        "fxAnchor": {
+          "x": 296,
+          "y": 140
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 864,
+        "y": 64,
+        "w": 354,
+        "h": 332,
+        "pivotX": 147,
+        "pivotY": 320,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 217,
+          "y": 170
+        },
+        "bladeTip": {
+          "x": 336,
+          "y": 188
+        },
+        "fxAnchor": {
+          "x": 307,
+          "y": 184
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 35,
+        "y": 484,
+        "w": 365,
+        "h": 324,
+        "pivotX": 126,
+        "pivotY": 312,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 240,
+          "y": 189
+        },
+        "bladeTip": {
+          "x": 348,
+          "y": 225
+        },
+        "fxAnchor": {
+          "x": 322,
+          "y": 216
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 442,
+        "y": 504,
+        "w": 375,
+        "h": 303,
+        "pivotX": 143,
+        "pivotY": 291,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 248,
+          "y": 194
+        },
+        "bladeTip": {
+          "x": 358,
+          "y": 237
+        },
+        "fxAnchor": {
+          "x": 332,
+          "y": 227
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 846,
+        "y": 525,
+        "w": 396,
+        "h": 281,
+        "pivotX": 150,
+        "pivotY": 269,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 248,
+          "y": 203
+        },
+        "bladeTip": {
+          "x": 378,
+          "y": 246
+        },
+        "fxAnchor": {
+          "x": 347,
+          "y": 236
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 14,
+        "y": 941,
+        "w": 407,
+        "h": 282,
+        "pivotX": 150,
+        "pivotY": 270,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 266,
+          "y": 208
+        },
+        "bladeTip": {
+          "x": 389,
+          "y": 242
+        },
+        "fxAnchor": {
+          "x": 359,
+          "y": 234
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 424,
+        "y": 960,
+        "w": 410,
+        "h": 263,
+        "pivotX": 151,
+        "pivotY": 251,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 262,
+          "y": 204
+        },
+        "bladeTip": {
+          "x": 392,
+          "y": 224
+        },
+        "fxAnchor": {
+          "x": 361,
+          "y": 219
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 833,
+        "y": 971,
+        "w": 415,
+        "h": 252,
+        "pivotX": 156,
+        "pivotY": 240,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 264,
+          "y": 211
+        },
+        "bladeTip": {
+          "x": 397,
+          "y": 219
+        },
+        "fxAnchor": {
+          "x": 365,
+          "y": 217
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mk",
+    "file": "sprites/NAGI_crouch_mk.png",
+    "title": "蹲下掃踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.14,
+    "frames": [
+      {
+        "x": 79,
+        "y": 15,
+        "w": 243,
+        "h": 372,
+        "pivotX": 100,
+        "pivotY": 360,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 134,
+          "y": 115
+        },
+        "bladeTip": {
+          "x": 226,
+          "y": 40
+        },
+        "fxAnchor": {
+          "x": 204,
+          "y": 58
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 465,
+        "y": 37,
+        "w": 299,
+        "h": 349,
+        "pivotX": 110,
+        "pivotY": 337,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 174,
+          "y": 100
+        },
+        "bladeTip": {
+          "x": 281,
+          "y": 31
+        },
+        "fxAnchor": {
+          "x": 255,
+          "y": 48
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 874,
+        "y": 58,
+        "w": 328,
+        "h": 329,
+        "pivotX": 116,
+        "pivotY": 317,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 185,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 303,
+          "y": 29
+        },
+        "fxAnchor": {
+          "x": 275,
+          "y": 47
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 22,
+        "y": 474,
+        "w": 363,
+        "h": 322,
+        "pivotX": 129,
+        "pivotY": 310,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 197,
+          "y": 102
+        },
+        "bladeTip": {
+          "x": 310,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 283,
+          "y": 37
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 415,
+        "y": 501,
+        "w": 386,
+        "h": 295,
+        "pivotX": 139,
+        "pivotY": 283,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 212,
+          "y": 98
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 24
+        },
+        "fxAnchor": {
+          "x": 299,
+          "y": 42
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 825,
+        "y": 509,
+        "w": 411,
+        "h": 287,
+        "pivotX": 134,
+        "pivotY": 275,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 225,
+          "y": 105
+        },
+        "bladeTip": {
+          "x": 342,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 314,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 24,
+        "y": 910,
+        "w": 358,
+        "h": 335,
+        "pivotX": 139,
+        "pivotY": 323,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 204,
+          "y": 110
+        },
+        "bladeTip": {
+          "x": 308,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 283,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 454,
+        "y": 889,
+        "w": 323,
+        "h": 356,
+        "pivotX": 111,
+        "pivotY": 344,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 173,
+          "y": 112
+        },
+        "bladeTip": {
+          "x": 277,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 252,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 903,
+        "y": 864,
+        "w": 264,
+        "h": 382,
+        "pivotX": 110,
+        "pivotY": 370,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 146,
+          "y": 112
+        },
+        "bladeTip": {
+          "x": 247,
+          "y": 20
+        },
+        "fxAnchor": {
+          "x": 223,
+          "y": 42
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mp",
+    "file": "sprites/NAGI_jump_mp.png",
+    "title": "空中橫斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.12,
+    "frames": [
+      {
+        "x": 24,
+        "y": 70,
+        "w": 378,
+        "h": 329,
+        "pivotX": 151,
+        "pivotY": 317,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 227,
+          "y": 138
+        },
+        "bladeTip": {
+          "x": 360,
+          "y": 104
+        },
+        "fxAnchor": {
+          "x": 328,
+          "y": 112
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 438,
+        "y": 41,
+        "w": 383,
+        "h": 351,
+        "pivotX": 142,
+        "pivotY": 189,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 254,
+          "y": 111
+        },
+        "bladeTip": {
+          "x": 365,
+          "y": 85
+        },
+        "fxAnchor": {
+          "x": 338,
+          "y": 91
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 859,
+        "y": 22,
+        "w": 382,
+        "h": 302,
+        "pivotX": 142,
+        "pivotY": 162,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 240,
+          "y": 113
+        },
+        "bladeTip": {
+          "x": 364,
+          "y": 82
+        },
+        "fxAnchor": {
+          "x": 334,
+          "y": 89
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 38,
+        "y": 438,
+        "w": 390,
+        "h": 298,
+        "pivotX": 131,
+        "pivotY": 160,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 248,
+          "y": 88
+        },
+        "bladeTip": {
+          "x": 370,
+          "y": 78
+        },
+        "fxAnchor": {
+          "x": 341,
+          "y": 80
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 439,
+        "y": 440,
+        "w": 431,
+        "h": 286,
+        "pivotX": 123,
+        "pivotY": 153,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 284,
+          "y": 85
+        },
+        "bladeTip": {
+          "x": 418,
+          "y": 79
+        },
+        "fxAnchor": {
+          "x": 386,
+          "y": 80
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 870,
+        "y": 438,
+        "w": 352,
+        "h": 299,
+        "pivotX": 122,
+        "pivotY": 160,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 214,
+          "y": 119
+        },
+        "bladeTip": {
+          "x": 334,
+          "y": 82
+        },
+        "fxAnchor": {
+          "x": 305,
+          "y": 91
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 50,
+        "y": 855,
+        "w": 324,
+        "h": 342,
+        "pivotX": 146,
+        "pivotY": 184,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 198,
+          "y": 123
+        },
+        "bladeTip": {
+          "x": 306,
+          "y": 74
+        },
+        "fxAnchor": {
+          "x": 280,
+          "y": 86
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 440,
+        "y": 865,
+        "w": 318,
+        "h": 353,
+        "pivotX": 142,
+        "pivotY": 190,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 189,
+          "y": 131
+        },
+        "bladeTip": {
+          "x": 301,
+          "y": 74
+        },
+        "fxAnchor": {
+          "x": 274,
+          "y": 88
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 855,
+        "y": 885,
+        "w": 342,
+        "h": 356,
+        "pivotX": 153,
+        "pivotY": 344,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 200,
+          "y": 142
+        },
+        "bladeTip": {
+          "x": 325,
+          "y": 93
+        },
+        "fxAnchor": {
+          "x": 295,
+          "y": 105
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mk",
+    "file": "sprites/NAGI_jump_mk.png",
+    "title": "空中側踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.12,
+    "frames": [
+      {
+        "x": 83,
+        "y": 20,
+        "w": 248,
+        "h": 369,
+        "pivotX": 100,
+        "pivotY": 357,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 152,
+          "y": 117
+        },
+        "bladeTip": {
+          "x": 233,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 214,
+          "y": 41
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 463,
+        "y": 15,
+        "w": 283,
+        "h": 374,
+        "pivotX": 104,
+        "pivotY": 201,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 182,
+          "y": 110
+        },
+        "bladeTip": {
+          "x": 268,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 247,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 876,
+        "y": 3,
+        "w": 289,
+        "h": 379,
+        "pivotX": 124,
+        "pivotY": 204,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 197,
+          "y": 104
+        },
+        "bladeTip": {
+          "x": 274,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 256,
+          "y": 37
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 50,
+        "y": 418,
+        "w": 273,
+        "h": 377,
+        "pivotX": 134,
+        "pivotY": 203,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 191,
+          "y": 97
+        },
+        "bladeTip": {
+          "x": 259,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 243,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 463,
+        "y": 414,
+        "w": 276,
+        "h": 369,
+        "pivotX": 137,
+        "pivotY": 198,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 186,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 261,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 243,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 856,
+        "y": 400,
+        "w": 361,
+        "h": 347,
+        "pivotX": 191,
+        "pivotY": 186,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 212,
+          "y": 101
+        },
+        "bladeTip": {
+          "x": 294,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 274,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 34,
+        "y": 839,
+        "w": 352,
+        "h": 361,
+        "pivotX": 161,
+        "pivotY": 194,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 206,
+          "y": 105
+        },
+        "bladeTip": {
+          "x": 290,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 270,
+          "y": 37
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 458,
+        "y": 857,
+        "w": 291,
+        "h": 391,
+        "pivotX": 141,
+        "pivotY": 210,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 188,
+          "y": 101
+        },
+        "bladeTip": {
+          "x": 276,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 255,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 862,
+        "y": 867,
+        "w": 307,
+        "h": 381,
+        "pivotX": 118,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 196,
+          "y": 117
+        },
+        "bladeTip": {
+          "x": 289,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 267,
+          "y": 39
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_hp",
+    "file": "sprites/NAGI_stand_hp.png",
+    "title": "雙手重劈斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.1404,
+    "frames": [
+      {
+        "x": 88,
+        "y": 21,
+        "w": 298,
+        "h": 366,
+        "pivotX": 97,
+        "pivotY": 354,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 165,
+          "y": 162
+        },
+        "bladeTip": {
+          "x": 282,
+          "y": 149
+        },
+        "fxAnchor": {
+          "x": 254,
+          "y": 152
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 472,
+        "y": 32,
+        "w": 331,
+        "h": 355,
+        "pivotX": 115,
+        "pivotY": 343,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 228,
+          "y": 90
+        },
+        "bladeTip": {
+          "x": 315,
+          "y": 30
+        },
+        "fxAnchor": {
+          "x": 294,
+          "y": 44
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 885,
+        "y": 2,
+        "w": 265,
+        "h": 385,
+        "pivotX": 105,
+        "pivotY": 373,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 181,
+          "y": 87
+        },
+        "bladeTip": {
+          "x": 247,
+          "y": 15
+        },
+        "fxAnchor": {
+          "x": 231,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 45,
+        "y": 427,
+        "w": 300,
+        "h": 381,
+        "pivotX": 134,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 111,
+          "y": 30
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 78
+        },
+        "fxAnchor": {
+          "x": 39,
+          "y": 66
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 454,
+        "y": 466,
+        "w": 338,
+        "h": 343,
+        "pivotX": 141,
+        "pivotY": 331,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 223,
+          "y": 175
+        },
+        "bladeTip": {
+          "x": 320,
+          "y": 263
+        },
+        "fxAnchor": {
+          "x": 297,
+          "y": 242
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 862,
+        "y": 498,
+        "w": 363,
+        "h": 311,
+        "pivotX": 158,
+        "pivotY": 299,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 209
+        },
+        "bladeTip": {
+          "x": 345,
+          "y": 266
+        },
+        "fxAnchor": {
+          "x": 316,
+          "y": 252
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 63,
+        "y": 866,
+        "w": 310,
+        "h": 373,
+        "pivotX": 120,
+        "pivotY": 361,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 210,
+          "y": 137
+        },
+        "bladeTip": {
+          "x": 294,
+          "y": 81
+        },
+        "fxAnchor": {
+          "x": 274,
+          "y": 94
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 469,
+        "y": 864,
+        "w": 331,
+        "h": 375,
+        "pivotX": 122,
+        "pivotY": 363,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 206,
+          "y": 142
+        },
+        "bladeTip": {
+          "x": 313,
+          "y": 114
+        },
+        "fxAnchor": {
+          "x": 287,
+          "y": 121
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 900,
+        "y": 863,
+        "w": 322,
+        "h": 376,
+        "pivotX": 116,
+        "pivotY": 364,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 188,
+          "y": 164
+        },
+        "bladeTip": {
+          "x": 305,
+          "y": 150
+        },
+        "fxAnchor": {
+          "x": 277,
+          "y": 153
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_hp",
+    "file": "sprites/NAGI_crouch_hp.png",
+    "title": "蹲下逆向重斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.03,
+    "frames": [
+      {
+        "x": 42,
+        "y": 79,
+        "w": 346,
+        "h": 301,
+        "pivotX": 155,
+        "pivotY": 289,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 213,
+          "y": 220
+        },
+        "bladeTip": {
+          "x": 328,
+          "y": 250
+        },
+        "fxAnchor": {
+          "x": 300,
+          "y": 243
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 463,
+        "y": 74,
+        "w": 354,
+        "h": 306,
+        "pivotX": 152,
+        "pivotY": 294,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 212,
+          "y": 196
+        },
+        "bladeTip": {
+          "x": 336,
+          "y": 230
+        },
+        "fxAnchor": {
+          "x": 306,
+          "y": 222
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 885,
+        "y": 70,
+        "w": 341,
+        "h": 310,
+        "pivotX": 152,
+        "pivotY": 298,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 206,
+          "y": 162
+        },
+        "bladeTip": {
+          "x": 324,
+          "y": 103
+        },
+        "fxAnchor": {
+          "x": 296,
+          "y": 117
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 51,
+        "y": 484,
+        "w": 348,
+        "h": 318,
+        "pivotX": 165,
+        "pivotY": 306,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 224,
+          "y": 135
+        },
+        "bladeTip": {
+          "x": 332,
+          "y": 72
+        },
+        "fxAnchor": {
+          "x": 306,
+          "y": 87
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 466,
+        "y": 478,
+        "w": 347,
+        "h": 324,
+        "pivotX": 172,
+        "pivotY": 312,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 240,
+          "y": 105
+        },
+        "bladeTip": {
+          "x": 331,
+          "y": 41
+        },
+        "fxAnchor": {
+          "x": 309,
+          "y": 56
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 884,
+        "y": 460,
+        "w": 329,
+        "h": 342,
+        "pivotX": 160,
+        "pivotY": 330,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 240,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 314,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 296,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 44,
+        "y": 869,
+        "w": 340,
+        "h": 368,
+        "pivotX": 158,
+        "pivotY": 356,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 256,
+          "y": 81
+        },
+        "bladeTip": {
+          "x": 324,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 308,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 445,
+        "y": 859,
+        "w": 357,
+        "h": 378,
+        "pivotX": 145,
+        "pivotY": 366,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 258,
+          "y": 64
+        },
+        "bladeTip": {
+          "x": 340,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 320,
+          "y": 26
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 871,
+        "y": 842,
+        "w": 357,
+        "h": 395,
+        "pivotX": 125,
+        "pivotY": 383,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 248,
+          "y": 63
+        },
+        "bladeTip": {
+          "x": 337,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 316,
+          "y": 26
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_hp",
+    "file": "sprites/NAGI_jump_hp.png",
+    "title": "空中重劈斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.16,
+    "frames": [
+      {
+        "x": 49,
+        "y": 35,
+        "w": 317,
+        "h": 358,
+        "pivotX": 110,
+        "pivotY": 346,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 179,
+          "y": 154
+        },
+        "bladeTip": {
+          "x": 299,
+          "y": 111
+        },
+        "fxAnchor": {
+          "x": 270,
+          "y": 121
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 451,
+        "y": 53,
+        "w": 339,
+        "h": 339,
+        "pivotX": 121,
+        "pivotY": 182,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 207,
+          "y": 101
+        },
+        "bladeTip": {
+          "x": 321,
+          "y": 47
+        },
+        "fxAnchor": {
+          "x": 294,
+          "y": 60
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 882,
+        "y": 24,
+        "w": 313,
+        "h": 360,
+        "pivotX": 118,
+        "pivotY": 193,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 194,
+          "y": 120
+        },
+        "bladeTip": {
+          "x": 294,
+          "y": 56
+        },
+        "fxAnchor": {
+          "x": 270,
+          "y": 71
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 51,
+        "y": 439,
+        "w": 309,
+        "h": 330,
+        "pivotX": 126,
+        "pivotY": 177,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 200,
+          "y": 70
+        },
+        "bladeTip": {
+          "x": 291,
+          "y": 18
+        },
+        "fxAnchor": {
+          "x": 269,
+          "y": 30
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 447,
+        "y": 417,
+        "w": 295,
+        "h": 349,
+        "pivotX": 146,
+        "pivotY": 187,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 115,
+          "y": 24
+        },
+        "bladeTip": {
+          "x": 17,
+          "y": 54
+        },
+        "fxAnchor": {
+          "x": 41,
+          "y": 47
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 878,
+        "y": 421,
+        "w": 263,
+        "h": 368,
+        "pivotX": 126,
+        "pivotY": 198,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 175,
+          "y": 56
+        },
+        "bladeTip": {
+          "x": 63,
+          "y": 13
+        },
+        "fxAnchor": {
+          "x": 90,
+          "y": 23
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 34,
+        "y": 853,
+        "w": 366,
+        "h": 368,
+        "pivotX": 126,
+        "pivotY": 198,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 244,
+          "y": 189
+        },
+        "bladeTip": {
+          "x": 348,
+          "y": 252
+        },
+        "fxAnchor": {
+          "x": 323,
+          "y": 237
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 439,
+        "y": 874,
+        "w": 365,
+        "h": 348,
+        "pivotX": 135,
+        "pivotY": 336,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 234,
+          "y": 216
+        },
+        "bladeTip": {
+          "x": 346,
+          "y": 300
+        },
+        "fxAnchor": {
+          "x": 319,
+          "y": 280
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 834,
+        "y": 906,
+        "w": 384,
+        "h": 315,
+        "pivotX": 159,
+        "pivotY": 303,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 215,
+          "y": 228
+        },
+        "bladeTip": {
+          "x": 363,
+          "y": 295
+        },
+        "fxAnchor": {
+          "x": 327,
+          "y": 279
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S1",
+    "file": "sprites/NAGI_S1.png",
+    "title": "蒼嵐裂海斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.12,
+    "frames": [
+      {
+        "x": 75,
+        "y": 5,
+        "w": 295,
+        "h": 382,
+        "pivotX": 105,
+        "pivotY": 370,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 132,
+          "y": 209
+        },
+        "bladeTip": {
+          "x": 276,
+          "y": 270
+        },
+        "fxAnchor": {
+          "x": 241,
+          "y": 255
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 445,
+        "y": 19,
+        "w": 386,
+        "h": 368,
+        "pivotX": 121,
+        "pivotY": 356,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 264,
+          "y": 95
+        },
+        "bladeTip": {
+          "x": 368,
+          "y": 69
+        },
+        "fxAnchor": {
+          "x": 343,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 865,
+        "y": 12,
+        "w": 293,
+        "h": 375,
+        "pivotX": 117,
+        "pivotY": 363,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 132,
+          "y": 67
+        },
+        "bladeTip": {
+          "x": 276,
+          "y": 84
+        },
+        "fxAnchor": {
+          "x": 241,
+          "y": 80
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 24,
+        "y": 401,
+        "w": 324,
+        "h": 408,
+        "pivotX": 151,
+        "pivotY": 396,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 122,
+          "y": 38
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 94
+        },
+        "fxAnchor": {
+          "x": 41,
+          "y": 81
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 434,
+        "y": 458,
+        "w": 373,
+        "h": 351,
+        "pivotX": 140,
+        "pivotY": 339,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 230,
+          "y": 196
+        },
+        "bladeTip": {
+          "x": 355,
+          "y": 279
+        },
+        "fxAnchor": {
+          "x": 325,
+          "y": 259
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 845,
+        "y": 506,
+        "w": 396,
+        "h": 303,
+        "pivotX": 181,
+        "pivotY": 291,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 239,
+          "y": 218
+        },
+        "bladeTip": {
+          "x": 376,
+          "y": 263
+        },
+        "fxAnchor": {
+          "x": 343,
+          "y": 252
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 25,
+        "y": 817,
+        "w": 379,
+        "h": 414,
+        "pivotX": 139,
+        "pivotY": 402,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 309,
+          "y": 78
+        },
+        "bladeTip": {
+          "x": 364,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 351,
+          "y": 31
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 428,
+        "y": 823,
+        "w": 365,
+        "h": 408,
+        "pivotX": 165,
+        "pivotY": 396,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 62
+        },
+        "bladeTip": {
+          "x": 347,
+          "y": 22
+        },
+        "fxAnchor": {
+          "x": 318,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 841,
+        "y": 895,
+        "w": 411,
+        "h": 337,
+        "pivotX": 179,
+        "pivotY": 325,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 348,
+          "y": 222
+        },
+        "bladeTip": {
+          "x": 392,
+          "y": 249
+        },
+        "fxAnchor": {
+          "x": 381,
+          "y": 243
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S2",
+    "file": "sprites/NAGI_S2.png",
+    "title": "逆浪昇月斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 86,
+        "y": 15,
+        "w": 260,
+        "h": 364,
+        "pivotX": 107,
+        "pivotY": 352,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 119,
+          "y": 218
+        },
+        "bladeTip": {
+          "x": 242,
+          "y": 275
+        },
+        "fxAnchor": {
+          "x": 212,
+          "y": 261
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 453,
+        "y": 55,
+        "w": 345,
+        "h": 323,
+        "pivotX": 146,
+        "pivotY": 311,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 205,
+          "y": 188
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 214
+        },
+        "fxAnchor": {
+          "x": 297,
+          "y": 208
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 864,
+        "y": 87,
+        "w": 340,
+        "h": 291,
+        "pivotX": 150,
+        "pivotY": 279,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 210,
+          "y": 188
+        },
+        "bladeTip": {
+          "x": 322,
+          "y": 226
+        },
+        "fxAnchor": {
+          "x": 295,
+          "y": 217
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 69,
+        "y": 448,
+        "w": 321,
+        "h": 374,
+        "pivotX": 130,
+        "pivotY": 201,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 203,
+          "y": 102
+        },
+        "bladeTip": {
+          "x": 305,
+          "y": 38
+        },
+        "fxAnchor": {
+          "x": 281,
+          "y": 53
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 474,
+        "y": 411,
+        "w": 309,
+        "h": 384,
+        "pivotX": 126,
+        "pivotY": 206,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 200,
+          "y": 80
+        },
+        "bladeTip": {
+          "x": 294,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 271,
+          "y": 31
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 876,
+        "y": 383,
+        "w": 327,
+        "h": 386,
+        "pivotX": 135,
+        "pivotY": 207,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 212,
+          "y": 49
+        },
+        "bladeTip": {
+          "x": 308,
+          "y": 13
+        },
+        "fxAnchor": {
+          "x": 285,
+          "y": 22
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 56,
+        "y": 833,
+        "w": 347,
+        "h": 394,
+        "pivotX": 132,
+        "pivotY": 212,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 228,
+          "y": 44
+        },
+        "bladeTip": {
+          "x": 330,
+          "y": 13
+        },
+        "fxAnchor": {
+          "x": 306,
+          "y": 20
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 446,
+        "y": 859,
+        "w": 346,
+        "h": 379,
+        "pivotX": 155,
+        "pivotY": 204,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 242,
+          "y": 114
+        },
+        "bladeTip": {
+          "x": 330,
+          "y": 84
+        },
+        "fxAnchor": {
+          "x": 309,
+          "y": 91
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 878,
+        "y": 874,
+        "w": 325,
+        "h": 363,
+        "pivotX": 117,
+        "pivotY": 351,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 196,
+          "y": 153
+        },
+        "bladeTip": {
+          "x": 308,
+          "y": 118
+        },
+        "fxAnchor": {
+          "x": 281,
+          "y": 126
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S3",
+    "file": "sprites/NAGI_S3.png",
+    "title": "疾風破浪斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 60,
+        "y": 24,
+        "w": 314,
+        "h": 372,
+        "pivotX": 127,
+        "pivotY": 360,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 142,
+          "y": 194
+        },
+        "bladeTip": {
+          "x": 296,
+          "y": 205
+        },
+        "fxAnchor": {
+          "x": 259,
+          "y": 202
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 427,
+        "y": 49,
+        "w": 394,
+        "h": 342,
+        "pivotX": 136,
+        "pivotY": 330,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 220,
+          "y": 150
+        },
+        "bladeTip": {
+          "x": 377,
+          "y": 130
+        },
+        "fxAnchor": {
+          "x": 339,
+          "y": 135
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 867,
+        "y": 48,
+        "w": 374,
+        "h": 331,
+        "pivotX": 153,
+        "pivotY": 319,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 243,
+          "y": 128
+        },
+        "bladeTip": {
+          "x": 357,
+          "y": 114
+        },
+        "fxAnchor": {
+          "x": 330,
+          "y": 117
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 1,
+        "y": 501,
+        "w": 375,
+        "h": 303,
+        "pivotX": 210,
+        "pivotY": 291,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 118,
+          "y": 143
+        },
+        "bladeTip": {
+          "x": 15,
+          "y": 206
+        },
+        "fxAnchor": {
+          "x": 40,
+          "y": 191
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 419,
+        "y": 473,
+        "w": 393,
+        "h": 334,
+        "pivotX": 185,
+        "pivotY": 322,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 274,
+          "y": 97
+        },
+        "bladeTip": {
+          "x": 377,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 352,
+          "y": 35
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 875,
+        "y": 422,
+        "w": 379,
+        "h": 393,
+        "pivotX": 128,
+        "pivotY": 211,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 264,
+          "y": 48
+        },
+        "bladeTip": {
+          "x": 366,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 342,
+          "y": 22
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 36,
+        "y": 844,
+        "w": 357,
+        "h": 389,
+        "pivotX": 144,
+        "pivotY": 209,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 247,
+          "y": 67
+        },
+        "bladeTip": {
+          "x": 340,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 318,
+          "y": 28
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 405,
+        "y": 913,
+        "w": 406,
+        "h": 323,
+        "pivotX": 156,
+        "pivotY": 311,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 301,
+          "y": 94
+        },
+        "bladeTip": {
+          "x": 390,
+          "y": 37
+        },
+        "fxAnchor": {
+          "x": 369,
+          "y": 51
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 825,
+        "y": 924,
+        "w": 421,
+        "h": 312,
+        "pivotX": 144,
+        "pivotY": 300,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 281,
+          "y": 126
+        },
+        "bladeTip": {
+          "x": 404,
+          "y": 94
+        },
+        "fxAnchor": {
+          "x": 374,
+          "y": 102
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S4",
+    "file": "sprites/NAGI_S4.png",
+    "title": "震海裂地斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.14,
+    "frames": [
+      {
+        "x": 80,
+        "y": 18,
+        "w": 275,
+        "h": 364,
+        "pivotX": 109,
+        "pivotY": 352,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 155,
+          "y": 141
+        },
+        "bladeTip": {
+          "x": 259,
+          "y": 112
+        },
+        "fxAnchor": {
+          "x": 234,
+          "y": 119
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 436,
+        "y": 34,
+        "w": 374,
+        "h": 347,
+        "pivotX": 134,
+        "pivotY": 335,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 259,
+          "y": 92
+        },
+        "bladeTip": {
+          "x": 357,
+          "y": 70
+        },
+        "fxAnchor": {
+          "x": 333,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 860,
+        "y": 7,
+        "w": 303,
+        "h": 373,
+        "pivotX": 122,
+        "pivotY": 200,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 178,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 287,
+          "y": 35
+        },
+        "fxAnchor": {
+          "x": 261,
+          "y": 50
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 38,
+        "y": 392,
+        "w": 282,
+        "h": 387,
+        "pivotX": 138,
+        "pivotY": 208,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 115,
+          "y": 35
+        },
+        "bladeTip": {
+          "x": 15,
+          "y": 90
+        },
+        "fxAnchor": {
+          "x": 39,
+          "y": 77
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 424,
+        "y": 447,
+        "w": 345,
+        "h": 347,
+        "pivotX": 172,
+        "pivotY": 186,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 230,
+          "y": 200
+        },
+        "bladeTip": {
+          "x": 328,
+          "y": 288
+        },
+        "fxAnchor": {
+          "x": 304,
+          "y": 267
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 811,
+        "y": 500,
+        "w": 391,
+        "h": 306,
+        "pivotX": 169,
+        "pivotY": 294,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 243,
+          "y": 231
+        },
+        "bladeTip": {
+          "x": 372,
+          "y": 279
+        },
+        "fxAnchor": {
+          "x": 341,
+          "y": 267
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 28,
+        "y": 897,
+        "w": 366,
+        "h": 324,
+        "pivotX": 167,
+        "pivotY": 312,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 210,
+          "y": 209
+        },
+        "bladeTip": {
+          "x": 347,
+          "y": 287
+        },
+        "fxAnchor": {
+          "x": 314,
+          "y": 268
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 440,
+        "y": 846,
+        "w": 342,
+        "h": 377,
+        "pivotX": 154,
+        "pivotY": 365,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 214,
+          "y": 111
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 50
+        },
+        "fxAnchor": {
+          "x": 299,
+          "y": 65
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 880,
+        "y": 826,
+        "w": 345,
+        "h": 397,
+        "pivotX": 137,
+        "pivotY": 385,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 225,
+          "y": 115
+        },
+        "bladeTip": {
+          "x": 328,
+          "y": 81
+        },
+        "fxAnchor": {
+          "x": 303,
+          "y": 89
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5",
+    "file": "sprites/NAGI_S5.png",
+    "title": "虛嵐之構",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.12,
+    "frames": [
+      {
+        "x": 82,
+        "y": 14,
+        "w": 305,
+        "h": 388,
+        "pivotX": 109,
+        "pivotY": 376,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 169,
+          "y": 141
+        },
+        "bladeTip": {
+          "x": 288,
+          "y": 105
+        },
+        "fxAnchor": {
+          "x": 259,
+          "y": 114
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 441,
+        "y": 36,
+        "w": 383,
+        "h": 366,
+        "pivotX": 141,
+        "pivotY": 354,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 274,
+          "y": 102
+        },
+        "bladeTip": {
+          "x": 366,
+          "y": 78
+        },
+        "fxAnchor": {
+          "x": 344,
+          "y": 84
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 878,
+        "y": 48,
+        "w": 341,
+        "h": 354,
+        "pivotX": 121,
+        "pivotY": 342,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 196,
+          "y": 146
+        },
+        "bladeTip": {
+          "x": 323,
+          "y": 96
+        },
+        "fxAnchor": {
+          "x": 293,
+          "y": 108
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 43,
+        "y": 427,
+        "w": 320,
+        "h": 395,
+        "pivotX": 133,
+        "pivotY": 383,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 102,
+          "y": 41
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 89
+        },
+        "fxAnchor": {
+          "x": 37,
+          "y": 77
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 436,
+        "y": 471,
+        "w": 363,
+        "h": 351,
+        "pivotX": 144,
+        "pivotY": 339,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 234,
+          "y": 204
+        },
+        "bladeTip": {
+          "x": 345,
+          "y": 278
+        },
+        "fxAnchor": {
+          "x": 318,
+          "y": 260
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 841,
+        "y": 520,
+        "w": 400,
+        "h": 302,
+        "pivotX": 182,
+        "pivotY": 290,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 239,
+          "y": 216
+        },
+        "bladeTip": {
+          "x": 382,
+          "y": 254
+        },
+        "fxAnchor": {
+          "x": 348,
+          "y": 245
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 38,
+        "y": 851,
+        "w": 343,
+        "h": 392,
+        "pivotX": 142,
+        "pivotY": 380,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 247,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 60
+        },
+        "fxAnchor": {
+          "x": 307,
+          "y": 71
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 453,
+        "y": 847,
+        "w": 301,
+        "h": 397,
+        "pivotX": 136,
+        "pivotY": 385,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 182,
+          "y": 124
+        },
+        "bladeTip": {
+          "x": 284,
+          "y": 60
+        },
+        "fxAnchor": {
+          "x": 260,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 901,
+        "y": 846,
+        "w": 301,
+        "h": 398,
+        "pivotX": 117,
+        "pivotY": 386,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 175,
+          "y": 155
+        },
+        "bladeTip": {
+          "x": 284,
+          "y": 92
+        },
+        "fxAnchor": {
+          "x": 258,
+          "y": 107
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S6",
+    "file": "sprites/NAGI_S6.png",
+    "title": "逆潮返",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.12,
+    "frames": [
+      {
+        "x": 38,
+        "y": 27,
+        "w": 353,
+        "h": 366,
+        "pivotX": 151,
+        "pivotY": 354,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 215,
+          "y": 201
+        },
+        "bladeTip": {
+          "x": 334,
+          "y": 207
+        },
+        "fxAnchor": {
+          "x": 305,
+          "y": 206
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 457,
+        "y": 26,
+        "w": 345,
+        "h": 366,
+        "pivotX": 136,
+        "pivotY": 354,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 229,
+          "y": 141
+        },
+        "bladeTip": {
+          "x": 328,
+          "y": 84
+        },
+        "fxAnchor": {
+          "x": 304,
+          "y": 98
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 875,
+        "y": 23,
+        "w": 317,
+        "h": 369,
+        "pivotX": 133,
+        "pivotY": 357,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 215,
+          "y": 115
+        },
+        "bladeTip": {
+          "x": 302,
+          "y": 26
+        },
+        "fxAnchor": {
+          "x": 281,
+          "y": 47
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 39,
+        "y": 402,
+        "w": 305,
+        "h": 409,
+        "pivotX": 129,
+        "pivotY": 397,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 215,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 258,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 248,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 456,
+        "y": 394,
+        "w": 306,
+        "h": 417,
+        "pivotX": 119,
+        "pivotY": 405,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 232,
+          "y": 102
+        },
+        "bladeTip": {
+          "x": 211,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 216,
+          "y": 37
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 872,
+        "y": 425,
+        "w": 355,
+        "h": 387,
+        "pivotX": 125,
+        "pivotY": 375,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 272,
+          "y": 100
+        },
+        "bladeTip": {
+          "x": 340,
+          "y": 18
+        },
+        "fxAnchor": {
+          "x": 324,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 38,
+        "y": 870,
+        "w": 351,
+        "h": 359,
+        "pivotX": 132,
+        "pivotY": 347,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 251,
+          "y": 99
+        },
+        "bladeTip": {
+          "x": 334,
+          "y": 36
+        },
+        "fxAnchor": {
+          "x": 314,
+          "y": 51
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 456,
+        "y": 863,
+        "w": 354,
+        "h": 367,
+        "pivotX": 131,
+        "pivotY": 355,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 239,
+          "y": 143
+        },
+        "bladeTip": {
+          "x": 337,
+          "y": 111
+        },
+        "fxAnchor": {
+          "x": 313,
+          "y": 119
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 874,
+        "y": 866,
+        "w": 363,
+        "h": 364,
+        "pivotX": 168,
+        "pivotY": 352,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 188
+        },
+        "bladeTip": {
+          "x": 344,
+          "y": 188
+        },
+        "fxAnchor": {
+          "x": 316,
+          "y": 188
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CH",
+    "file": "sprites/NAGI_CH.png",
+    "title": "怒濤解放",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.11,
+    "frames": [
+      {
+        "x": 54,
+        "y": 0,
+        "w": 330,
+        "h": 404,
+        "pivotX": 141,
+        "pivotY": 392,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 188,
+          "y": 196
+        },
+        "bladeTip": {
+          "x": 311,
+          "y": 224
+        },
+        "fxAnchor": {
+          "x": 281,
+          "y": 217
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 426,
+        "y": 8,
+        "w": 407,
+        "h": 396,
+        "pivotX": 128,
+        "pivotY": 384,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 281,
+          "y": 104
+        },
+        "bladeTip": {
+          "x": 389,
+          "y": 79
+        },
+        "fxAnchor": {
+          "x": 363,
+          "y": 85
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 871,
+        "y": 12,
+        "w": 337,
+        "h": 392,
+        "pivotX": 131,
+        "pivotY": 380,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 174,
+          "y": 142
+        },
+        "bladeTip": {
+          "x": 319,
+          "y": 88
+        },
+        "fxAnchor": {
+          "x": 284,
+          "y": 101
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 4,
+        "y": 419,
+        "w": 361,
+        "h": 399,
+        "pivotX": 175,
+        "pivotY": 387,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 135,
+          "y": 33
+        },
+        "bladeTip": {
+          "x": 18,
+          "y": 88
+        },
+        "fxAnchor": {
+          "x": 46,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 422,
+        "y": 453,
+        "w": 392,
+        "h": 364,
+        "pivotX": 154,
+        "pivotY": 352,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 243,
+          "y": 199
+        },
+        "bladeTip": {
+          "x": 374,
+          "y": 279
+        },
+        "fxAnchor": {
+          "x": 343,
+          "y": 260
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 845,
+        "y": 492,
+        "w": 405,
+        "h": 324,
+        "pivotX": 188,
+        "pivotY": 312,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 230,
+          "y": 218
+        },
+        "bladeTip": {
+          "x": 386,
+          "y": 272
+        },
+        "fxAnchor": {
+          "x": 349,
+          "y": 259
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 21,
+        "y": 853,
+        "w": 386,
+        "h": 400,
+        "pivotX": 148,
+        "pivotY": 388,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 206,
+          "y": 155
+        },
+        "bladeTip": {
+          "x": 368,
+          "y": 128
+        },
+        "fxAnchor": {
+          "x": 329,
+          "y": 134
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 430,
+        "y": 838,
+        "w": 355,
+        "h": 415,
+        "pivotX": 176,
+        "pivotY": 403,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 225,
+          "y": 157
+        },
+        "bladeTip": {
+          "x": 312,
+          "y": 26
+        },
+        "fxAnchor": {
+          "x": 291,
+          "y": 57
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 865,
+        "y": 860,
+        "w": 351,
+        "h": 393,
+        "pivotX": 151,
+        "pivotY": 381,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 196,
+          "y": 161
+        },
+        "bladeTip": {
+          "x": 333,
+          "y": 103
+        },
+        "fxAnchor": {
+          "x": 300,
+          "y": 117
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP1",
+    "file": "sprites/NAGI_SP1.png",
+    "title": "天海霸斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 81,
+        "y": 15,
+        "w": 271,
+        "h": 374,
+        "pivotX": 105,
+        "pivotY": 362,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 118,
+          "y": 210
+        },
+        "bladeTip": {
+          "x": 252,
+          "y": 250
+        },
+        "fxAnchor": {
+          "x": 220,
+          "y": 240
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 440,
+        "y": 23,
+        "w": 358,
+        "h": 362,
+        "pivotX": 121,
+        "pivotY": 350,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 190,
+          "y": 146
+        },
+        "bladeTip": {
+          "x": 340,
+          "y": 114
+        },
+        "fxAnchor": {
+          "x": 304,
+          "y": 122
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 840,
+        "y": 27,
+        "w": 410,
+        "h": 358,
+        "pivotX": 123,
+        "pivotY": 346,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 271,
+          "y": 86
+        },
+        "bladeTip": {
+          "x": 392,
+          "y": 75
+        },
+        "fxAnchor": {
+          "x": 363,
+          "y": 78
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 43,
+        "y": 455,
+        "w": 338,
+        "h": 347,
+        "pivotX": 134,
+        "pivotY": 335,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 209,
+          "y": 204
+        },
+        "bladeTip": {
+          "x": 320,
+          "y": 282
+        },
+        "fxAnchor": {
+          "x": 293,
+          "y": 263
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 448,
+        "y": 418,
+        "w": 357,
+        "h": 385,
+        "pivotX": 135,
+        "pivotY": 373,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 257,
+          "y": 100
+        },
+        "bladeTip": {
+          "x": 341,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 321,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 870,
+        "y": 415,
+        "w": 315,
+        "h": 388,
+        "pivotX": 143,
+        "pivotY": 376,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 114,
+          "y": 25
+        },
+        "bladeTip": {
+          "x": 18,
+          "y": 59
+        },
+        "fxAnchor": {
+          "x": 41,
+          "y": 51
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 26,
+        "y": 867,
+        "w": 393,
+        "h": 362,
+        "pivotX": 171,
+        "pivotY": 350,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 271,
+          "y": 222
+        },
+        "bladeTip": {
+          "x": 374,
+          "y": 282
+        },
+        "fxAnchor": {
+          "x": 349,
+          "y": 268
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 432,
+        "y": 892,
+        "w": 392,
+        "h": 334,
+        "pivotX": 156,
+        "pivotY": 322,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 251,
+          "y": 225
+        },
+        "bladeTip": {
+          "x": 374,
+          "y": 260
+        },
+        "fxAnchor": {
+          "x": 344,
+          "y": 252
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 897,
+        "y": 848,
+        "w": 310,
+        "h": 381,
+        "pivotX": 115,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 133,
+          "y": 212
+        },
+        "bladeTip": {
+          "x": 292,
+          "y": 254
+        },
+        "fxAnchor": {
+          "x": 254,
+          "y": 244
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP2_A",
+    "file": "sprites/NAGI_SP2_A.png",
+    "title": "海天一線・連斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.14,
+    "frames": [
+      {
+        "x": 71,
+        "y": 18,
+        "w": 276,
+        "h": 363,
+        "pivotX": 120,
+        "pivotY": 351,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 117,
+          "y": 215
+        },
+        "bladeTip": {
+          "x": 258,
+          "y": 280
+        },
+        "fxAnchor": {
+          "x": 224,
+          "y": 264
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 411,
+        "y": 47,
+        "w": 358,
+        "h": 327,
+        "pivotX": 199,
+        "pivotY": 315,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 118,
+          "y": 107
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 142
+        },
+        "fxAnchor": {
+          "x": 40,
+          "y": 134
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 865,
+        "y": 42,
+        "w": 384,
+        "h": 332,
+        "pivotX": 118,
+        "pivotY": 320,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 245,
+          "y": 94
+        },
+        "bladeTip": {
+          "x": 368,
+          "y": 83
+        },
+        "fxAnchor": {
+          "x": 338,
+          "y": 86
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 15,
+        "y": 463,
+        "w": 375,
+        "h": 340,
+        "pivotX": 162,
+        "pivotY": 328,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 252,
+          "y": 207
+        },
+        "bladeTip": {
+          "x": 355,
+          "y": 284
+        },
+        "fxAnchor": {
+          "x": 330,
+          "y": 266
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 444,
+        "y": 456,
+        "w": 346,
+        "h": 346,
+        "pivotX": 135,
+        "pivotY": 334,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 234,
+          "y": 126
+        },
+        "bladeTip": {
+          "x": 326,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 304,
+          "y": 43
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 862,
+        "y": 397,
+        "w": 350,
+        "h": 416,
+        "pivotX": 135,
+        "pivotY": 404,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 239,
+          "y": 47
+        },
+        "bladeTip": {
+          "x": 332,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 310,
+          "y": 22
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 57,
+        "y": 828,
+        "w": 284,
+        "h": 409,
+        "pivotX": 160,
+        "pivotY": 220,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 142,
+          "y": 28
+        },
+        "bladeTip": {
+          "x": 18,
+          "y": 66
+        },
+        "fxAnchor": {
+          "x": 48,
+          "y": 57
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 425,
+        "y": 832,
+        "w": 368,
+        "h": 405,
+        "pivotX": 161,
+        "pivotY": 218,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 264,
+          "y": 62
+        },
+        "bladeTip": {
+          "x": 353,
+          "y": 157
+        },
+        "fxAnchor": {
+          "x": 332,
+          "y": 134
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 811,
+        "y": 860,
+        "w": 443,
+        "h": 360,
+        "pivotX": 187,
+        "pivotY": 193,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 328,
+          "y": 98
+        },
+        "bladeTip": {
+          "x": 430,
+          "y": 92
+        },
+        "fxAnchor": {
+          "x": 406,
+          "y": 93
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP2_B",
+    "file": "sprites/NAGI_SP2_B.png",
+    "title": "海天一線・收刀",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 38,
+        "y": 99,
+        "w": 365,
+        "h": 316,
+        "pivotX": 131,
+        "pivotY": 304,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 240,
+          "y": 85
+        },
+        "bladeTip": {
+          "x": 348,
+          "y": 41
+        },
+        "fxAnchor": {
+          "x": 322,
+          "y": 52
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 491,
+        "y": 19,
+        "w": 315,
+        "h": 369,
+        "pivotX": 118,
+        "pivotY": 357,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 214,
+          "y": 77
+        },
+        "bladeTip": {
+          "x": 299,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 279,
+          "y": 31
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 910,
+        "y": 20,
+        "w": 272,
+        "h": 317,
+        "pivotX": 139,
+        "pivotY": 170,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 97,
+          "y": 23
+        },
+        "bladeTip": {
+          "x": 17,
+          "y": 48
+        },
+        "fxAnchor": {
+          "x": 36,
+          "y": 42
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 81,
+        "y": 466,
+        "w": 326,
+        "h": 328,
+        "pivotX": 108,
+        "pivotY": 176,
+        "anchor": "air",
+        "bladeStart": {
+          "x": 202,
+          "y": 188
+        },
+        "bladeTip": {
+          "x": 307,
+          "y": 248
+        },
+        "fxAnchor": {
+          "x": 282,
+          "y": 234
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 425,
+        "y": 527,
+        "w": 385,
+        "h": 272,
+        "pivotX": 164,
+        "pivotY": 260,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 233,
+          "y": 177
+        },
+        "bladeTip": {
+          "x": 366,
+          "y": 195
+        },
+        "fxAnchor": {
+          "x": 334,
+          "y": 191
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 856,
+        "y": 518,
+        "w": 395,
+        "h": 286,
+        "pivotX": 186,
+        "pivotY": 274,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 260,
+          "y": 148
+        },
+        "bladeTip": {
+          "x": 377,
+          "y": 151
+        },
+        "fxAnchor": {
+          "x": 349,
+          "y": 150
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 28,
+        "y": 903,
+        "w": 444,
+        "h": 330,
+        "pivotX": 148,
+        "pivotY": 318,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 307,
+          "y": 80
+        },
+        "bladeTip": {
+          "x": 428,
+          "y": 73
+        },
+        "fxAnchor": {
+          "x": 399,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 472,
+        "y": 876,
+        "w": 350,
+        "h": 360,
+        "pivotX": 152,
+        "pivotY": 348,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 108
+        },
+        "bladeTip": {
+          "x": 333,
+          "y": 48
+        },
+        "fxAnchor": {
+          "x": 307,
+          "y": 62
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 923,
+        "y": 866,
+        "w": 261,
+        "h": 371,
+        "pivotX": 128,
+        "pivotY": 359,
+        "anchor": "ground",
+        "bladeStart": null,
+        "bladeTip": null,
+        "fxAnchor": null,
+        "bladeVisible": false
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD1",
+    "file": "sprites/NAGI_CMD1.png",
+    "title": "踏浪突刺",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.1017,
+    "frames": [
+      {
+        "x": 64,
+        "y": 21,
+        "w": 303,
+        "h": 378,
+        "pivotX": 117,
+        "pivotY": 366,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 163,
+          "y": 174
+        },
+        "bladeTip": {
+          "x": 286,
+          "y": 127
+        },
+        "fxAnchor": {
+          "x": 256,
+          "y": 138
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 447,
+        "y": 35,
+        "w": 355,
+        "h": 363,
+        "pivotX": 101,
+        "pivotY": 351,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 235,
+          "y": 100
+        },
+        "bladeTip": {
+          "x": 339,
+          "y": 77
+        },
+        "fxAnchor": {
+          "x": 314,
+          "y": 83
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 871,
+        "y": 34,
+        "w": 370,
+        "h": 362,
+        "pivotX": 118,
+        "pivotY": 350,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 238,
+          "y": 99
+        },
+        "bladeTip": {
+          "x": 352,
+          "y": 80
+        },
+        "fxAnchor": {
+          "x": 325,
+          "y": 85
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 16,
+        "y": 452,
+        "w": 408,
+        "h": 354,
+        "pivotX": 138,
+        "pivotY": 342,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 292,
+          "y": 90
+        },
+        "bladeTip": {
+          "x": 389,
+          "y": 84
+        },
+        "fxAnchor": {
+          "x": 366,
+          "y": 85
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 424,
+        "y": 454,
+        "w": 432,
+        "h": 351,
+        "pivotX": 144,
+        "pivotY": 339,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 299,
+          "y": 91
+        },
+        "bladeTip": {
+          "x": 421,
+          "y": 84
+        },
+        "fxAnchor": {
+          "x": 392,
+          "y": 86
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 856,
+        "y": 450,
+        "w": 388,
+        "h": 355,
+        "pivotX": 134,
+        "pivotY": 343,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 250,
+          "y": 102
+        },
+        "bladeTip": {
+          "x": 370,
+          "y": 93
+        },
+        "fxAnchor": {
+          "x": 341,
+          "y": 95
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 33,
+        "y": 859,
+        "w": 352,
+        "h": 379,
+        "pivotX": 122,
+        "pivotY": 367,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 220,
+          "y": 126
+        },
+        "bladeTip": {
+          "x": 335,
+          "y": 100
+        },
+        "fxAnchor": {
+          "x": 307,
+          "y": 106
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 457,
+        "y": 857,
+        "w": 314,
+        "h": 379,
+        "pivotX": 129,
+        "pivotY": 367,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 176,
+          "y": 158
+        },
+        "bladeTip": {
+          "x": 298,
+          "y": 96
+        },
+        "fxAnchor": {
+          "x": 269,
+          "y": 111
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 896,
+        "y": 855,
+        "w": 279,
+        "h": 382,
+        "pivotX": 120,
+        "pivotY": 370,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 149,
+          "y": 169
+        },
+        "bladeTip": {
+          "x": 262,
+          "y": 106
+        },
+        "fxAnchor": {
+          "x": 235,
+          "y": 121
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD2",
+    "file": "sprites/NAGI_CMD2.png",
+    "title": "斷浪重斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 101,
+        "y": 42,
+        "w": 285,
+        "h": 353,
+        "pivotX": 95,
+        "pivotY": 341,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 176,
+          "y": 161
+        },
+        "bladeTip": {
+          "x": 268,
+          "y": 126
+        },
+        "fxAnchor": {
+          "x": 246,
+          "y": 134
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 480,
+        "y": 37,
+        "w": 309,
+        "h": 356,
+        "pivotX": 121,
+        "pivotY": 344,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 209,
+          "y": 72
+        },
+        "bladeTip": {
+          "x": 293,
+          "y": 32
+        },
+        "fxAnchor": {
+          "x": 273,
+          "y": 42
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 889,
+        "y": 0,
+        "w": 298,
+        "h": 394,
+        "pivotX": 117,
+        "pivotY": 382,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 199,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 255,
+          "y": 12
+        },
+        "fxAnchor": {
+          "x": 242,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 45,
+        "y": 416,
+        "w": 358,
+        "h": 379,
+        "pivotX": 197,
+        "pivotY": 367,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 106,
+          "y": 52
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 125
+        },
+        "fxAnchor": {
+          "x": 38,
+          "y": 107
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 464,
+        "y": 467,
+        "w": 349,
+        "h": 328,
+        "pivotX": 146,
+        "pivotY": 316,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 234,
+          "y": 183
+        },
+        "bladeTip": {
+          "x": 331,
+          "y": 265
+        },
+        "fxAnchor": {
+          "x": 308,
+          "y": 245
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 846,
+        "y": 510,
+        "w": 380,
+        "h": 297,
+        "pivotX": 182,
+        "pivotY": 285,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 268,
+          "y": 222
+        },
+        "bladeTip": {
+          "x": 362,
+          "y": 282
+        },
+        "fxAnchor": {
+          "x": 339,
+          "y": 268
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 37,
+        "y": 941,
+        "w": 412,
+        "h": 281,
+        "pivotX": 176,
+        "pivotY": 269,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 270,
+          "y": 212
+        },
+        "bladeTip": {
+          "x": 395,
+          "y": 234
+        },
+        "fxAnchor": {
+          "x": 365,
+          "y": 229
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 457,
+        "y": 867,
+        "w": 338,
+        "h": 355,
+        "pivotX": 145,
+        "pivotY": 343,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 200,
+          "y": 153
+        },
+        "bladeTip": {
+          "x": 321,
+          "y": 124
+        },
+        "fxAnchor": {
+          "x": 292,
+          "y": 131
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 874,
+        "y": 850,
+        "w": 351,
+        "h": 373,
+        "pivotX": 120,
+        "pivotY": 361,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 216,
+          "y": 159
+        },
+        "bladeTip": {
+          "x": 334,
+          "y": 113
+        },
+        "fxAnchor": {
+          "x": 306,
+          "y": 124
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD3",
+    "file": "sprites/NAGI_CMD3.png",
+    "title": "退潮反斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0627,
+    "frames": [
+      {
+        "x": 60,
+        "y": 10,
+        "w": 292,
+        "h": 391,
+        "pivotX": 110,
+        "pivotY": 379,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 152,
+          "y": 143
+        },
+        "bladeTip": {
+          "x": 275,
+          "y": 97
+        },
+        "fxAnchor": {
+          "x": 245,
+          "y": 108
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 425,
+        "y": 13,
+        "w": 340,
+        "h": 388,
+        "pivotX": 121,
+        "pivotY": 376,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 199,
+          "y": 138
+        },
+        "bladeTip": {
+          "x": 323,
+          "y": 85
+        },
+        "fxAnchor": {
+          "x": 293,
+          "y": 98
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 834,
+        "y": 21,
+        "w": 345,
+        "h": 381,
+        "pivotX": 122,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 185,
+          "y": 151
+        },
+        "bladeTip": {
+          "x": 306,
+          "y": 109
+        },
+        "fxAnchor": {
+          "x": 277,
+          "y": 119
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 30,
+        "y": 418,
+        "w": 332,
+        "h": 402,
+        "pivotX": 145,
+        "pivotY": 390,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 133,
+          "y": 32
+        },
+        "bladeTip": {
+          "x": 16,
+          "y": 92
+        },
+        "fxAnchor": {
+          "x": 44,
+          "y": 78
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 443,
+        "y": 449,
+        "w": 361,
+        "h": 369,
+        "pivotX": 151,
+        "pivotY": 357,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 228,
+          "y": 186
+        },
+        "bladeTip": {
+          "x": 343,
+          "y": 251
+        },
+        "fxAnchor": {
+          "x": 315,
+          "y": 235
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 821,
+        "y": 489,
+        "w": 421,
+        "h": 331,
+        "pivotX": 191,
+        "pivotY": 319,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 268,
+          "y": 217
+        },
+        "bladeTip": {
+          "x": 404,
+          "y": 257
+        },
+        "fxAnchor": {
+          "x": 371,
+          "y": 247
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 34,
+        "y": 853,
+        "w": 376,
+        "h": 388,
+        "pivotX": 145,
+        "pivotY": 376,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 236,
+          "y": 177
+        },
+        "bladeTip": {
+          "x": 358,
+          "y": 217
+        },
+        "fxAnchor": {
+          "x": 329,
+          "y": 207
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 436,
+        "y": 839,
+        "w": 353,
+        "h": 402,
+        "pivotX": 135,
+        "pivotY": 390,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 190,
+          "y": 141
+        },
+        "bladeTip": {
+          "x": 336,
+          "y": 78
+        },
+        "fxAnchor": {
+          "x": 301,
+          "y": 93
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 861,
+        "y": 842,
+        "w": 356,
+        "h": 399,
+        "pivotX": 135,
+        "pivotY": 387,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 200,
+          "y": 153
+        },
+        "bladeTip": {
+          "x": 338,
+          "y": 95
+        },
+        "fxAnchor": {
+          "x": 305,
+          "y": 109
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD4",
+    "file": "sprites/NAGI_CMD4.png",
+    "title": "踏步刀柄擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0627,
+    "frames": [
+      {
+        "x": 52,
+        "y": 11,
+        "w": 321,
+        "h": 392,
+        "pivotX": 121,
+        "pivotY": 380,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 160,
+          "y": 184
+        },
+        "bladeTip": {
+          "x": 304,
+          "y": 165
+        },
+        "fxAnchor": {
+          "x": 269,
+          "y": 170
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 434,
+        "y": 18,
+        "w": 333,
+        "h": 383,
+        "pivotX": 133,
+        "pivotY": 371,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 212,
+          "y": 154
+        },
+        "bladeTip": {
+          "x": 317,
+          "y": 122
+        },
+        "fxAnchor": {
+          "x": 292,
+          "y": 130
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 868,
+        "y": 18,
+        "w": 316,
+        "h": 383,
+        "pivotX": 128,
+        "pivotY": 371,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 204,
+          "y": 107
+        },
+        "bladeTip": {
+          "x": 300,
+          "y": 46
+        },
+        "fxAnchor": {
+          "x": 277,
+          "y": 61
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 45,
+        "y": 396,
+        "w": 317,
+        "h": 430,
+        "pivotX": 149,
+        "pivotY": 418,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 242,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 286,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 275,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 421,
+        "y": 411,
+        "w": 379,
+        "h": 413,
+        "pivotX": 133,
+        "pivotY": 401,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 320,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 363,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 353,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 843,
+        "y": 403,
+        "w": 391,
+        "h": 421,
+        "pivotX": 123,
+        "pivotY": 409,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 312,
+          "y": 96
+        },
+        "bladeTip": {
+          "x": 376,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 361,
+          "y": 36
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 33,
+        "y": 826,
+        "w": 355,
+        "h": 422,
+        "pivotX": 130,
+        "pivotY": 410,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 252,
+          "y": 110
+        },
+        "bladeTip": {
+          "x": 340,
+          "y": 17
+        },
+        "fxAnchor": {
+          "x": 319,
+          "y": 39
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 441,
+        "y": 860,
+        "w": 340,
+        "h": 388,
+        "pivotX": 129,
+        "pivotY": 376,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 227,
+          "y": 111
+        },
+        "bladeTip": {
+          "x": 323,
+          "y": 47
+        },
+        "fxAnchor": {
+          "x": 300,
+          "y": 62
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 870,
+        "y": 857,
+        "w": 336,
+        "h": 391,
+        "pivotX": 136,
+        "pivotY": 379,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 189,
+          "y": 156
+        },
+        "bladeTip": {
+          "x": 319,
+          "y": 109
+        },
+        "fxAnchor": {
+          "x": 288,
+          "y": 120
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "PARRY",
+    "file": "sprites/NAGI_PARRY.png",
+    "title": "精準彈刀",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0986,
+    "frames": [
+      {
+        "x": 75,
+        "y": 23,
+        "w": 324,
+        "h": 379,
+        "pivotX": 117,
+        "pivotY": 367,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 201,
+          "y": 152
+        },
+        "bladeTip": {
+          "x": 306,
+          "y": 119
+        },
+        "fxAnchor": {
+          "x": 281,
+          "y": 127
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 473,
+        "y": 29,
+        "w": 326,
+        "h": 372,
+        "pivotX": 124,
+        "pivotY": 360,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 90
+        },
+        "bladeTip": {
+          "x": 311,
+          "y": 21
+        },
+        "fxAnchor": {
+          "x": 291,
+          "y": 38
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 882,
+        "y": 0,
+        "w": 283,
+        "h": 401,
+        "pivotX": 124,
+        "pivotY": 389,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 207,
+          "y": 112
+        },
+        "bladeTip": {
+          "x": 251,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 240,
+          "y": 39
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 70,
+        "y": 405,
+        "w": 286,
+        "h": 415,
+        "pivotX": 128,
+        "pivotY": 403,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 192,
+          "y": 120
+        },
+        "bladeTip": {
+          "x": 182,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 184,
+          "y": 41
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 460,
+        "y": 404,
+        "w": 303,
+        "h": 415,
+        "pivotX": 145,
+        "pivotY": 403,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 209,
+          "y": 122
+        },
+        "bladeTip": {
+          "x": 209,
+          "y": 18
+        },
+        "fxAnchor": {
+          "x": 209,
+          "y": 43
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 861,
+        "y": 448,
+        "w": 346,
+        "h": 371,
+        "pivotX": 125,
+        "pivotY": 359,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 249,
+          "y": 86
+        },
+        "bladeTip": {
+          "x": 330,
+          "y": 21
+        },
+        "fxAnchor": {
+          "x": 311,
+          "y": 37
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 61,
+        "y": 860,
+        "w": 356,
+        "h": 381,
+        "pivotX": 127,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 254,
+          "y": 94
+        },
+        "bladeTip": {
+          "x": 339,
+          "y": 54
+        },
+        "fxAnchor": {
+          "x": 319,
+          "y": 64
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 467,
+        "y": 856,
+        "w": 346,
+        "h": 386,
+        "pivotX": 131,
+        "pivotY": 374,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 220,
+          "y": 137
+        },
+        "bladeTip": {
+          "x": 327,
+          "y": 88
+        },
+        "fxAnchor": {
+          "x": 301,
+          "y": 100
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 884,
+        "y": 858,
+        "w": 345,
+        "h": 383,
+        "pivotX": 127,
+        "pivotY": 371,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 204,
+          "y": 156
+        },
+        "bladeTip": {
+          "x": 327,
+          "y": 124
+        },
+        "fxAnchor": {
+          "x": 297,
+          "y": 132
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "RECOIL",
+    "file": "sprites/NAGI_RECOIL.png",
+    "title": "重斬反彈",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.13,
+    "frames": [
+      {
+        "x": 43,
+        "y": 59,
+        "w": 374,
+        "h": 323,
+        "pivotX": 143,
+        "pivotY": 311,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 251,
+          "y": 186
+        },
+        "bladeTip": {
+          "x": 357,
+          "y": 226
+        },
+        "fxAnchor": {
+          "x": 332,
+          "y": 216
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 459,
+        "y": 60,
+        "w": 333,
+        "h": 322,
+        "pivotX": 124,
+        "pivotY": 310,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 230,
+          "y": 106
+        },
+        "bladeTip": {
+          "x": 318,
+          "y": 43
+        },
+        "fxAnchor": {
+          "x": 297,
+          "y": 58
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 878,
+        "y": 6,
+        "w": 293,
+        "h": 376,
+        "pivotX": 122,
+        "pivotY": 364,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 186,
+          "y": 93
+        },
+        "bladeTip": {
+          "x": 252,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 236,
+          "y": 34
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 66,
+        "y": 416,
+        "w": 296,
+        "h": 384,
+        "pivotX": 120,
+        "pivotY": 372,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 172,
+          "y": 59
+        },
+        "bladeTip": {
+          "x": 230,
+          "y": 12
+        },
+        "fxAnchor": {
+          "x": 216,
+          "y": 23
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 448,
+        "y": 420,
+        "w": 326,
+        "h": 381,
+        "pivotX": 174,
+        "pivotY": 369,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 95,
+          "y": 47
+        },
+        "bladeTip": {
+          "x": 13,
+          "y": 126
+        },
+        "fxAnchor": {
+          "x": 33,
+          "y": 107
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 880,
+        "y": 423,
+        "w": 294,
+        "h": 377,
+        "pivotX": 109,
+        "pivotY": 365,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 196,
+          "y": 92
+        },
+        "bladeTip": {
+          "x": 261,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 245,
+          "y": 34
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 70,
+        "y": 868,
+        "w": 297,
+        "h": 350,
+        "pivotX": 130,
+        "pivotY": 338,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 220,
+          "y": 83
+        },
+        "bladeTip": {
+          "x": 283,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 268,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 459,
+        "y": 882,
+        "w": 341,
+        "h": 336,
+        "pivotX": 118,
+        "pivotY": 324,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 231,
+          "y": 114
+        },
+        "bladeTip": {
+          "x": 324,
+          "y": 64
+        },
+        "fxAnchor": {
+          "x": 302,
+          "y": 76
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 874,
+        "y": 886,
+        "w": 369,
+        "h": 332,
+        "pivotX": 142,
+        "pivotY": 320,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 238,
+          "y": 181
+        },
+        "bladeTip": {
+          "x": 352,
+          "y": 210
+        },
+        "fxAnchor": {
+          "x": 325,
+          "y": 203
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CLASH",
+    "file": "sprites/NAGI_CLASH.png",
+    "title": "武器碰撞後退",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.1272,
+    "frames": [
+      {
+        "x": 73,
+        "y": 24,
+        "w": 292,
+        "h": 379,
+        "pivotX": 114,
+        "pivotY": 367,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 155,
+          "y": 161
+        },
+        "bladeTip": {
+          "x": 274,
+          "y": 127
+        },
+        "fxAnchor": {
+          "x": 245,
+          "y": 135
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 471,
+        "y": 35,
+        "w": 329,
+        "h": 368,
+        "pivotX": 119,
+        "pivotY": 356,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 226,
+          "y": 83
+        },
+        "bladeTip": {
+          "x": 313,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 292,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 879,
+        "y": 3,
+        "w": 317,
+        "h": 400,
+        "pivotX": 144,
+        "pivotY": 388,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 198,
+          "y": 81
+        },
+        "bladeTip": {
+          "x": 282,
+          "y": 16
+        },
+        "fxAnchor": {
+          "x": 262,
+          "y": 32
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 18,
+        "y": 426,
+        "w": 337,
+        "h": 386,
+        "pivotX": 158,
+        "pivotY": 374,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 206,
+          "y": 56
+        },
+        "bladeTip": {
+          "x": 291,
+          "y": 14
+        },
+        "fxAnchor": {
+          "x": 271,
+          "y": 24
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 438,
+        "y": 478,
+        "w": 337,
+        "h": 332,
+        "pivotX": 134,
+        "pivotY": 320,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 208,
+          "y": 113
+        },
+        "bladeTip": {
+          "x": 318,
+          "y": 63
+        },
+        "fxAnchor": {
+          "x": 292,
+          "y": 75
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 825,
+        "y": 525,
+        "w": 403,
+        "h": 285,
+        "pivotX": 158,
+        "pivotY": 273,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 229,
+          "y": 184
+        },
+        "bladeTip": {
+          "x": 385,
+          "y": 165
+        },
+        "fxAnchor": {
+          "x": 348,
+          "y": 170
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 40,
+        "y": 900,
+        "w": 332,
+        "h": 339,
+        "pivotX": 140,
+        "pivotY": 327,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 225,
+          "y": 130
+        },
+        "bladeTip": {
+          "x": 314,
+          "y": 100
+        },
+        "fxAnchor": {
+          "x": 293,
+          "y": 107
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 449,
+        "y": 874,
+        "w": 337,
+        "h": 366,
+        "pivotX": 134,
+        "pivotY": 354,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 232,
+          "y": 124
+        },
+        "bladeTip": {
+          "x": 320,
+          "y": 80
+        },
+        "fxAnchor": {
+          "x": 299,
+          "y": 91
+        },
+        "bladeVisible": true
+      },
+      {
+        "x": 881,
+        "y": 870,
+        "w": 317,
+        "h": 370,
+        "pivotX": 120,
+        "pivotY": 358,
+        "anchor": "ground",
+        "bladeStart": {
+          "x": 201,
+          "y": 141
+        },
+        "bladeTip": {
+          "x": 300,
+          "y": 109
+        },
+        "fxAnchor": {
+          "x": 276,
+          "y": 117
+        },
+        "bladeVisible": true
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX01",
+    "file": "fx/NAGI_FX01.png",
+    "title": "銀白橫斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX02",
+    "file": "fx/NAGI_FX02.png",
+    "title": "大型重斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": true,
+    "id": "FX03",
+    "file": "fx/NAGI_FX03.png",
+    "title": "青藍龍捲風",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX04",
+    "file": "fx/NAGI_FX04.png",
+    "title": "龍捲命中",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX05",
+    "file": "fx/NAGI_FX05.png",
+    "title": "昇月刀光",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX06",
+    "file": "fx/NAGI_FX06.png",
+    "title": "地裂衝擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX07",
+    "file": "fx/NAGI_FX07.png",
+    "title": "彈刀火花",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": true,
+    "id": "FX08",
+    "file": "fx/NAGI_FX08.png",
+    "title": "怒氣光環",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX09",
+    "file": "fx/NAGI_FX09.png",
+    "title": "海浪劍氣",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX10",
+    "file": "fx/NAGI_FX10.png",
+    "title": "交叉連斬",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX11",
+    "file": "fx/NAGI_FX11.png",
+    "title": "終極斬光",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 417,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 417,
+        "y": 418,
+        "w": 419,
+        "h": 418,
+        "pivotX": 210,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  }
+]

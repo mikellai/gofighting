@@ -42,13 +42,17 @@ export function artRows(id: CharId): ArtRow[] {
   const w = CHARS[id].wind, rows = (CHARS[id].arts ?? []).map((a): ArtRow => {
     const g = a.ground.M ? a.ground : a.air!, m = moveOf(id, g.M!), pk = a.key === 'P' ? '拳' : '腳', motion = !a.ground.M ? `空中 ${a.motion.map((d) => ARROW[d]).join('')}` : a.charge ? `${ARROW[a.motion[0]]}蓄${(a.charge.ticks / 60).toFixed(2).replace(/0$/, '').replace('.0', '')}秒 ${a.motion.slice(1).map((d) => ARROW[d]).join('')}` : a.motion.includes(5) ? '↓↓' : a.motion.map((d) => ARROW[d]).join('');
     const dmg = (v: 'L' | 'M' | 'H' | 'EX'): number => sum(id, g[v]!);
+    if (a.duo) return { name: m.name, input: `→ + ${a.duo.join('＋')}`, cost: '—', damage: '—', note: `${m.active} 步有效，${m.note}` };
+    if (m.surge) return { name: m.name, input: `${motion} + ${pk}（按住 ${(m.focus! / 60).toFixed(1)} 秒）`, cost: '—', damage: '—', note: '8 秒斬擊 1.2 倍，結束後冷卻 12 秒' };
     if (m.focus) return { name: m.name, input: `${motion} + ${pk}（按住 ${(m.focus / 60).toFixed(1)} 秒）`, cost: '—', damage: '—', note: id === 'luna' || id === 'diego' ? '強化下一次一般版 S1～S5' : CHARS[id].overload ? '強化下一次一般版 S1、S2 或 S3' : '下一招 1.2 倍或免費 EX' };
     if (m.kind === 'super') { const lock = m.lockTo ? moveOf(id, m.lockTo).rush!.damage.reduce((x, y) => x + y, 0) : 0; return { name: m.name, input: `${motion} + ${pk}`, cost: `${m.cost}`, damage: String(sum(id, m.id) + lock), note: m.note || (m.lockTo ? '近距離突進，第一擊命中才進入連打' : '貫穿全場，六段') }; }
     if (m.follow) return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: '命中或被擋後，按腳鍵派生' };
     if (m.branch) return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: '依分支', note: m.note };
     if (m.run) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: '—', note: '途中可接拳、腳、昇擊、旋風踢' };
     if (m.dash) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: '—', note: m.note };
-    if (!g.EX) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: `${dmg('M')}`, note: m.note };
+    if (a.dash) return { name: m.name.replace(/^[輕中重]/, ''), input: `前衝中 ${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: m.note };
+    if (m.reflect && g.EX) return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: '反射倍率', note: `彈回傷害 ${(['L', 'M', 'H', 'EX'] as const).map((v) => moveOf(id, g[v]!).rate ?? 1).join('／')} 倍` };
+    if (!g.EX) return { name: g.H ? m.name.replace(/^[輕中重]/, '') : m.name, input: `${motion} + ${pk}`, cost: '—', damage: dmg('M') ? `${dmg('M')}` : '—', note: m.note };
     if (m.charge) return { name: m.name.replace(/（.*/, ''), input: `${motion} + ${pk}（可按住）`, cost: 'EX 50', damage: `${m.charge.strikes.map((x) => sum(id, x)).join('／')}／EX ${dmg('EX')}`, note: '蓄滿破防，後退可取消；EX 彈牆' };
     return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: m.note || (moveOf(id, g.EX!).armor ? 'EX 起手可硬吃一次普通攻擊' : a.air ? '空中也能使用，每次跳躍一次' : m.projectile ? '強度越高越快；EX 兩段' : moveOf(id, g.EX!).invuln ? '對空；EX 起手無敵' : '') };
   });
@@ -73,7 +77,7 @@ export function commandRows(id: CharId): string[] {
 }
 /** 自己的飛行物還在場上時，提示用的名稱 */
 export const shotName = (id: CharId): string => { const a = CHARS[id].arts?.find((x) => x.ground.M && moveOf(id, x.ground.M).projectile); return a ? moveOf(id, a.ground.M!).name.slice(1) : '飛行物'; };
-export const superHint = (id: CharId): string => `超必殺：${CHARS[id].supers.map((s, i) => { const m = moveOf(id, s.move); return `${i ? '' : '能量 '}${m.cost} 可用${m.name}`; }).join('，')}${CHARS[id].arts?.some((a) => a.ground.M && moveOf(id, a.ground.M).focus) ? CHARS[id].arts?.some((a) => a.charge) ? '；指令完成前須先按住方向蓄力，左下同時蓄後與下' : CHARS[id].overload ? '；月影集中只強化一般版，EX 不會消耗' : '；身上有雷氣標記時 EX 免費' : ''}`;
+export const superHint = (id: CharId): string => `超必殺：${CHARS[id].supers.map((s, i) => { const m = moveOf(id, s.move); return `${i ? '' : '能量 '}${m.cost} 可用${m.name}`; }).join('，')}${CHARS[id].arts?.some((a) => a.ground.M && moveOf(id, a.ground.M).focus) ? CHARS[id].arts?.some((a) => a.charge) ? '；指令完成前須先按住方向蓄力，左下同時蓄後與下' : CHARS[id].surge ? '；怒濤解放只強化斬擊與一般版 S1～S4' : CHARS[id].overload ? '；月影集中只強化一般版，EX 不會消耗' : '；身上有雷氣標記時 EX 免費' : ''}`;
 export const comboHint = (id: CharId): string => {
   const c = cancelsOf(id), next = c['5LP'].normals.map((x) => x.slice(1)).join('、');
   if (isSix(id)) return `連段：LP → MP 或 HP、LK → MK；${c['5MP'].normals.length ? `MP → ${c['5MP'].normals.map((x) => x.slice(1)).join(' 或 ')}；命中後都能接特殊技或超必殺` : 'LP、MP、HP、LK、MK 命中後都能接特殊技或超必殺'}`;

@@ -55,6 +55,8 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
       const key = A[mv.id] ? mv.id : mv.anim ?? mv.id, a = A[key];
       // 缺圖時普通技退回同姿勢的輕攻擊，指令技退回架勢，仍可看出正在出招
       if (!a) return at(mv.kind === 'normal' && A[mv.id.replace(/[MH]/, 'L')] ? mv.id.replace(/[MH]/, 'L') : A.guard ? 'guard' : 'idle', mv.kind === 'normal' ? f.moveT : clock);
+      // 反彈、碰撞：長度依當下情況而定，整組影格平均分配
+      if (mv.react && f.span) return { anim: key, index: Math.min(a.frames.length - 1, Math.floor(((f.moveT - 1) * a.frames.length) / f.span)) };
       if (mv.rush) return { anim: key, index: Math.min(a.frames.length - 1, rushAt(mv.rush, f.moveT).key[1]) };
       if (a.wind && mv.freeze && f.moveT <= mv.startup) {
         const n = a.frames.filter((x) => x.phase === 's').length, t = mv.freeze.ticks - (f.moveT === 1 ? Math.min(freeze, mv.freeze.ticks) : 0) + f.moveT - 1;

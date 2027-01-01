@@ -6,11 +6,11 @@ const B = '__bw.game.scene.getScene("Battle")';
 const get = <T>(p: Page, fn: string): Promise<T> => p.evaluate(`(() => { const b = ${B}, s = b.state; return ${fn}; })()`) as Promise<T>;
 const U = 1, D = 2, L = 4, R = 8, LP = 16, HP = 32, LK = 64, HK = 128, MP = 256, MK = 512;
 type Plan = [mask: number, steps: number][];
-const enter = async (p: Page, mode: string, p2 = 'nagi', p1 = 'luna'): Promise<void> => {
+const enter = async (p: Page, mode: string, p2 = 'rin', p1 = 'luna'): Promise<void> => {
   await p.evaluate(([m, q, a]) => { (window as any).__old = __bw.game.scene.getScene('Battle').state ?? null; __bw.session.dummy = 'stand'; __bw.session.setup = { mode: m, p1: a, p2: q, difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }, [mode, p2, p1]);
   await p.waitForFunction(() => __bw.game.scene.isActive('Battle') && __bw.game.scene.getScene('Battle').state !== (window as any).__old && __bw.game.scene.getScene('Battle').state?.phase === 'fight', null, { timeout: 20_000 }); await p.waitForTimeout(150);
 };
-const open = async (p: Page, mode = 'training', p2 = 'nagi'): Promise<void> => { await p.goto('/?seed=5'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await enter(p, mode, p2); };
+const open = async (p: Page, mode = 'training', p2 = 'rin'): Promise<void> => { await p.goto('/?seed=5'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await enter(p, mode, p2); };
 /** 擺位後依模擬步數餵入按鍵，並在指定條件成立的那一步逐一停住截圖 */
 const play = async (p: Page, a: number, b: number, plan: Plan, shots: [name: string, cond: string][], o: { meter?: number; boost?: boolean; plan2?: Plan; full?: number } = {}): Promise<void> => {
   const back = a > b, flip = (q: Plan): Plan => q.map(([m, n]) => [back ? (m & ~(L | R)) | (m & L ? R : 0) | (m & R ? L : 0) : m, n]);
@@ -58,7 +58,7 @@ test('月影集中：完成後標記亮起，用掉後熄滅；EX 不消耗', as
 test('銀月極速踢：七段 250，場景恢復', async ({ page: p }) => {
   await open(p); await play(p, 280, 390, [[D, 1], [D | R, 1], [R, 1], [D, 1], [D | R, 1], [R | HK, 1]], [['sp1-a', at('luna_sp1', 8)], ['sp1-b', at('luna_sp1', 14)], ['sp1-c', at('luna_sp1', 29)], ['sp1-d', at('luna_sp1', 48)], ['sp1-e', 's.f[1].hp === 750 && s.hitstop < 4']], { meter: 100 }); await settled(p); expect(await hp(p)).toBe(750);
 });
-for (const [back, foe] of [[false, 'nagi'], [true, 'kenji']] as const) test(`緋月破曉：十二段 430，面向${back ? '左' : '右'}，對手 ${foe}`, async ({ page: p }) => {
+for (const [back, foe] of [[false, 'rin'], [true, 'kenji']] as const) test(`緋月破曉：十二段 430，面向${back ? '左' : '右'}，對手 ${foe}`, async ({ page: p }) => {
   await open(p, 'training', foe); const z = back ? '-left' : '', T = [2, 10, 18, 27, 35, 44, 58, 74, 83, 92, 102, 114, 124, 133];
   await play(p, back ? 430 : 340, back ? 340 : 430, [[D, 1], [D | L, 1], [L, 1], [D, 1], [D | L, 1], [L | HK, 1]], [[`sp2-dash${z}`, at('luna_sp2', 7)], ...T.map((t, i): [string, string] => [`sp2-${i}${z}`, `s.f[0].move === "luna_sp2_rush" && s.f[0].moveT >= ${t}`])], { meter: 300 });
   await settled(p); expect(await hp(p)).toBe(570);

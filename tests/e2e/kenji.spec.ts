@@ -117,7 +117,7 @@ for (const [w, h] of [[844, 390], [390, 844]] as const) test(`手機六鍵 ${w}�
   await p.evaluate(() => __bw.settings.update({ touchMode: 'simple' })); await enter(p, 'training', 'rex'); await expect(easy).toBeVisible(); await expect(six).toBeHidden(); await apart(['.pad-easy', '.pad-dir', '.pad-throw', '.pad-pause']); await p.screenshot({ path: `docs/screenshots/kenji-easy-${w}.png` });
   await fire('.pad-easy [data-key="S1"]', 'pointerdown', 32); await p.waitForTimeout(90); await fire('.pad-easy [data-key="S1"]', 'pointerup', 32); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_s1_m', null, { timeout: 2500 });
   await idle(p); await meter(p, 300); await fire('.pad-easy [data-key="SP"]', 'pointerdown', 33); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_sp2', null, { timeout: 2500 }); await fire('.pad-easy [data-key="SP"]', 'pointerup', 33);
-  await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'nagi', p2: 'kenji', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await expect(four).toBeVisible(); await expect(easy).toBeHidden(); await expect(six).toBeHidden(); await c.close();
+  await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'akane', p2: 'kenji', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await expect(four).toBeVisible(); await expect(easy).toBeHidden(); await expect(six).toBeHidden(); await c.close();
 });
 
 test('操作設定：六鍵改鍵、解除、取消變更，手把頁與觸控模式', async ({ page: p }) => {

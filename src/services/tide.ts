@@ -10,8 +10,8 @@ export interface TideMotion {
 /** 素材包以身高約 132 作畫，放大到與其他角色並肩 */
 export const TIDE_SIZE = 1.05;
 export const tideFx = (n: string): string => `tide_${n}`;
-/** 共用的命中、防禦、塵土；HAYATE 另有鎖鏈與鐮頭 */
-export const tideFxNames = (c: TideId): string[] => [c, 'hit', 'guard', 'dust', ...(c === 'hayate' ? ['chain', 'sickle'] : [])];
+/** 共用的命中、防禦、塵土；NAGI 改用自己的特效圖集；HAYATE 另有鎖鏈與鐮頭 */
+export const tideFxNames = (c: TideId): string[] => c === 'nagi' ? [] : [c, 'hit', 'guard', 'dust', ...(c === 'hayate' ? ['chain', 'sickle'] : [])];
 
 type Phase = readonly (readonly [key: string, ticks: number])[];
 /** 沒有專用時間軸的普通技：起手、有效、收招各用哪些姿勢；步數為該階段內的比例 */
@@ -35,8 +35,10 @@ export function tideManifest(d: TideMotion): FighterManifest {
     jump: make([['ascend', 1], ['ascend', 1], ['apex', 1], ['apex', 1], ['descend', 1], ['descend', 1]]),
     hitHigh: make([['hurt', 1], ['hurt', 1], ['land', 1]]), hitLow: make([['hurt', 1], ['land', 1]]), hitCrouch: make([['kneel', 1], ['crouch', 1]]), airhit: make([['hurt', 1], ['tumble', 1], ['tumble', 1], ['tumble', 1]]),
     down: make([['tumble', 3], ['down', 28]]), wakeup: make([['down', 3], ['kneel', 7], ['crouch', 5], ['idle', 3]]), win: clip('victory'),
-    '5LP': clip('light'), '5HP': clip('heavy'), [`${c}_special1`]: clip('special1'), [`${c}_special2`]: clip('special2'), [`${c}_special3`]: clip('special3'), [`${c}_super`]: clip('super'),
+    '5LP': clip('light'), '5HP': clip('heavy'),
   };
+  // NAGI 的指令技改由 specials/nagi.json 提供
+  if (c !== 'nagi') for (const n of ['special1', 'special2', 'special3', 'super']) anims[`${c}_${n}`] = clip(n);
   if (c === 'nera') anims.nera_riposte = make([['raise', 4], ['smash', 5], ['follow', 8], ['retract', 9]]);
   for (const [n, p] of Object.entries(normals(c))) anims[n] = { loop: false, events: [], frames: p.flatMap((q, i) => q.split(' ').map((k) => ({ f: at(k), phase: 'sar'[i] as 's' | 'a' | 'r', ticks: 4 }))) };
   // 摔技：攻方的六格是各自的專屬動作；守方被摔時也用自己的姿勢

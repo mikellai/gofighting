@@ -5,7 +5,7 @@ import { windLevel } from '../core/wind';
 import { hudFaceUrl } from './backdrop';
 import type { UiLayer, UiText } from './ui';
 
-interface Side { bolt: Element | null; wind: Element | null; charge: { bar: Element; on: Element }[]; hp: Element; lost: Element; bar: Element; pips: Element[]; meter: Element; seg: Element[]; combo: HTMLElement; n: HTMLElement; d: HTMLElement; life: number }
+interface Side { surge: { on: Element; bar: Element; n: Element } | null; bolt: Element | null; wind: Element | null; charge: { bar: Element; on: Element }[]; hp: Element; lost: Element; bar: Element; pips: Element[]; meter: Element; seg: Element[]; combo: HTMLElement; n: HTMLElement; d: HTMLElement; life: number }
 
 /* 版面座標取自對戰設計稿（1672×941）。只描述左側，右側整組左右翻轉。 */
 /** 蓄力條全滿的步數 */
@@ -49,6 +49,8 @@ export class Hud {
         + `${s.f[i].char === 'victor' ? `<g class="bolt sonic" transform="translate(${x(66)} 846)"><polygon points="0,-22 17,0 0,22 -17,0"/><text x="${i ? -26 : 26}" y="9" text-anchor="${a}">超載</text></g>` : ''}`
         + `${s.f[i].char === 'luna' ? `<g class="bolt lunar" transform="translate(${x(170)} 846)"><path d="M6,-20 A20,20 0 1 0 6,20 A15,15 0 1 1 6,-20 Z"/><text x="${i ? -24 : 24}" y="9" text-anchor="${a}">月影</text></g>` : ''}`
         + `${s.f[i].char === 'diego' ? `<g class="bolt spirit" transform="translate(${x(66)} 846)"><path d="M0,-24 C14,-12 18,-2 12,12 C8,22 -8,22 -12,12 C-16,2 -8,-4 -6,-12 C-2,-8 0,-14 0,-24 Z"/><text x="${i ? -26 : 26}" y="9" text-anchor="${a}">鬥氣</text></g>` : ''}`
+        // NAGI：怒濤剩餘秒數與冷卻，不是另一條氣量
+        + `${s.f[i].surge !== undefined ? `<g class="surge"><text x="${i ? W - 190 : 190}" y="855" text-anchor="${a}">怒濤</text><rect class="rail" x="${i ? W - 250 - WIND_W : 250}" y="839" width="${WIND_W}" height="15"/><rect class="gain" x="${i ? W - 250 - WIND_W : 250}" y="839" width="0" height="15"/><text class="lv" x="${i ? W - 250 - WIND_W - 8 : 250 + WIND_W + 8}" y="855" text-anchor="${a}"></text></g>` : ''}`
         // DIEGO：極限迴旋拳的雙鍵蓄力，刻度為各等級
         + `${s.f[i].wind && !(i === 1 && cpu) ? (() => { const l = i ? W - 480 - WIND_W : 480; return `<g class="windup"><text x="${l - 6}" y="855" text-anchor="end">HP+HK</text><rect class="rail" x="${l}" y="839" width="${WIND_W}" height="15"/><rect class="gain" x="${l}" y="839" width="0" height="15"/>${[1, 2, 3].map((k) => `<line x1="${l + (WIND_W * k) / 4}" x2="${l + (WIND_W * k) / 4}" y1="839" y2="854"/>`).join('')}<text class="lv" x="${l + WIND_W + 8}" y="855"></text></g>`; })() : ''}`
         + `${s.f[i].sonic && !(i === 1 && cpu) ? `<g class="charge">${['後', '下'].map((t, k) => { const l = i ? W - 190 - k * 130 - 84 : 190 + k * 130; return `<g><text x="${l - 6}" y="855" text-anchor="end">${t}</text><rect class="rail" x="${l}" y="839" width="84" height="15"/><rect class="gain" x="${l}" y="839" width="0" height="15"/></g>`; }).join('')}</g>` : ''}</g>`;
@@ -61,7 +63,8 @@ export class Hud {
     const combos = el.querySelectorAll<HTMLElement>('.combo'), labels = el.querySelectorAll('.label');
     this.sides = [...el.querySelectorAll('.side')].map((e, i) => {
       combos[i].classList.add(`s${i}`);
-      return { bolt: labels[i].querySelector('.bolt'), wind: labels[i].querySelector('.windup'), charge: [...labels[i].querySelectorAll('.charge > g')].map((g) => ({ on: g, bar: g.querySelector('.gain')! })), hp: q(e, '.hp'), lost: q(e, '.lost'), bar: q(e, '.bar'), pips: [...e.querySelectorAll('.pips circle')], meter: labels[i], seg: [...e.querySelectorAll('.seg')], combo: combos[i], n: q<HTMLElement>(combos[i], 'b'), d: q<HTMLElement>(combos[i], 'span'), life: 0 };
+      const g = labels[i].querySelector('.surge');
+      return { surge: g && { on: g, bar: g.querySelector('.gain')!, n: g.querySelector('.lv')! }, bolt: labels[i].querySelector('.bolt'), wind: labels[i].querySelector('.windup'), charge: [...labels[i].querySelectorAll('.charge > g')].map((g) => ({ on: g, bar: g.querySelector('.gain')! })), hp: q(e, '.hp'), lost: q(e, '.lost'), bar: q(e, '.bar'), pips: [...e.querySelectorAll('.pips circle')], meter: labels[i], seg: [...e.querySelectorAll('.seg')], combo: combos[i], n: q<HTMLElement>(combos[i], 'b'), d: q<HTMLElement>(combos[i], 'span'), life: 0 };
     });
   }
   comboHit(attacker: 0 | 1, hits: number, damage: number): void {
@@ -81,7 +84,7 @@ export class Hud {
   }
   draw(s: MatchState): void {
     const t = s.cfg.training ? '--' : String(Math.ceil(s.timer / 60)).padStart(2, '0'), hurry = !s.cfg.training && s.timer <= 600 && s.phase === 'fight';
-    const key = `${t}${hurry}|${s.f.map((f) => `${f.hp},${f.meter},${f.boost}${f.sonic ? `,${Math.min(CHARGED, f.sonic.n.back)},${Math.min(CHARGED, f.sonic.n.down)}` : ''}${f.wind ? `,${f.wind.n}` : ''}`).join('|')}|${this.trail.join()}|${s.wins.join()}`;
+    const key = `${t}${hurry}|${s.f.map((f) => `${f.hp},${f.meter},${f.boost}${f.sonic ? `,${Math.min(CHARGED, f.sonic.n.back)},${Math.min(CHARGED, f.sonic.n.down)}` : ''}${f.wind ? `,${f.wind.n}` : ''}${f.surge !== undefined ? `,${f.surge},${f.surgeCool}` : ''}`).join('|')}|${this.trail.join()}|${s.wins.join()}`;
     if (key === this.key) return;
     this.key = key;
     this.timer.textContent = t; this.timer.classList.toggle('hurry', hurry);
@@ -91,6 +94,8 @@ export class Hud {
       e.pips.forEach((p, k) => p.classList.toggle('on', s.wins[i] > k));
       e.seg.forEach((g, k) => { const v = Math.max(0, Math.min(1, f.meter / 100 - k)); g.setAttribute('points', cell(SEG[k], v)); g.classList.toggle('part', v < 1); g.classList.toggle('max', f.meter >= MAX_METER); });
       e.meter.classList.toggle('max', f.meter >= MAX_METER); e.bolt?.classList.toggle('on', f.boost);
+      const U = CHARS[f.char].surge;
+      if (U && e.surge) { const on = f.surge ?? 0, cool = f.surgeCool ?? 0; e.surge.bar.setAttribute('width', String(Math.round(WIND_W * (on ? on / U.ticks : cool ? 1 - cool / U.cool : 1)))); e.surge.n.textContent = on || cool ? `${on ? '' : '冷卻 '}${((on || cool) / 60).toFixed(1)}s` : '可用'; e.surge.on.classList.toggle('on', on > 0); e.surge.on.classList.toggle('cool', !on && cool > 0); }
       const top4 = CHARS[f.char].wind?.levels;
       if (f.wind && e.wind && top4) { const lv = windLevel(f), max = top4[top4.length - 1]; e.wind.querySelector('.gain')!.setAttribute('width', String(Math.round(WIND_W * Math.min(1, f.wind.n / max)))); e.wind.querySelector('.lv')!.textContent = f.wind.n ? `${(Math.min(f.wind.n, max) / 60).toFixed(1)}s${lv ? ` Lv.${lv}` : ''}` : ''; e.wind.classList.toggle('on', lv > 0); e.wind.classList.toggle('max', lv === top4.length); }
       // 前 45 步為特殊技，滿 60 步可用超必殺

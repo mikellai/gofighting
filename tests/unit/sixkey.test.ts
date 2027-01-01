@@ -21,8 +21,8 @@ describe('舊角色四鍵回歸', () => {
     // 兩個來源同時按也只算一個鍵；觸控捷徑對四鍵角色沒有作用
     expect(commands(c, (m) => m | alias(m) | (m & 240 ? Btn.S1 | Btn.SP | Btn.CH : 0))).toBe(OLD[`commands ${c}`]);
   });
-  it('只有 REX、KENJI、RIN、VICTOR、LUNA、DIEGO 是六鍵，其餘沒有中拳中腳的招式、指令技或 EX', () => {
-    expect(CHAR_IDS.filter(isSix)).toEqual(['rex', 'kenji', 'rin', 'victor', 'luna', 'diego']);
+  it('只有 REX、KENJI、RIN、VICTOR、LUNA、DIEGO、NAGI 是六鍵，其餘沒有中拳中腳的招式、指令技或 EX', () => {
+    expect(CHAR_IDS.filter(isSix)).toEqual(['rex', 'kenji', 'rin', 'victor', 'luna', 'diego', 'nagi']);
     for (const c of LEGACY) { expect(CHARS[c].layout).toBeUndefined(); expect(CHARS[c].arts).toBeUndefined(); for (const s of ['stand', 'crouch', 'air'] as const) expect(Object.keys(CHARS[c].normals[s])).toEqual(['LP', 'HP', 'LK', 'HK']); }
   });
 });
@@ -33,7 +33,7 @@ describe('有效按鍵映射', () => {
     const v = Object.values(Btn); expect(new Set(v).size).toBe(v.length); expect(v.reduce((a, b) => a | b, 0)).toBe(v.reduce((a, b) => a + b, 0));
   });
   it.each([['LP', 'MP', '5LP'], ['LK', 'MK', '5LK']] as const)('%s、%s 先後按放：只有第一次按下與最後放開', (l, m, move) => {
-    const s = new Sim('nagi', 'rin').gap(250), seen: number[] = [];
+    const s = new Sim('akane', 'rin').gap(250), seen: number[] = [];
     for (const [k, n] of [[Btn[l], 20], [Btn[l] | Btn[m], 20], [Btn[m], 20], [0, 20]] as const) for (let i = 0; i < n; i++) { s.tick(k); seen.push(s.a.prevMask); }
     expect(starts(s.ev)).toEqual([move]); expect(seen).toEqual([...Array(60).fill(Btn[l]), ...Array(20).fill(0)]);
   });
@@ -42,7 +42,7 @@ describe('有效按鍵映射', () => {
     expect(go(true)).toBe(go(false)); expect(go(true)).toBeGreaterThan(10);
   });
   const six = [...ATTACK_BUTTONS];
-  it.each([['kenji', 'rex'], ['rex', 'kenji'], ['kenji', 'kenji'], ['rin', 'rex'], ['kenji', 'rin'], ['rin', 'rin'], ['nagi', 'rex'], ['rex', 'rex'], ['rex', 'rin'], ['nagi', 'victor'], ['victor', 'kenji'], ['luna', 'rex'], ['diego', 'luna'], ['luna', 'luna'], ['diego', 'nagi'], ['diego', 'diego'], ['victor', 'diego']] as [CharId, CharId][])('%s 對 %s：雙方各自解析六鍵，不互相影響', (a, b) => {
+  it.each([['kenji', 'rex'], ['rex', 'kenji'], ['kenji', 'kenji'], ['rin', 'rex'], ['kenji', 'rin'], ['rin', 'rin'], ['nagi', 'rex'], ['rex', 'rex'], ['rex', 'rin'], ['nagi', 'victor'], ['victor', 'kenji'], ['luna', 'rex'], ['diego', 'luna'], ['luna', 'luna'], ['diego', 'nagi'], ['diego', 'diego'], ['nagi', 'nagi'], ['victor', 'diego']] as [CharId, CharId][])('%s 對 %s：雙方各自解析六鍵，不互相影響', (a, b) => {
     for (const k of six) for (const swap of [false, true]) {
       const s = createMatch({ p1: a, p2: b, training: true, infiniteMeter: false }); s.f[0].x = swap ? 500 : 260; s.f[1].x = swap ? 260 : 500; step(s, 0, 0);
       const ev: SimEvent[] = []; for (let i = 0; i < 12; i++) ev.push(...step(s, i === 0 ? Btn[k] : 0, i === 0 ? Btn[k] : 0).events);
@@ -51,7 +51,7 @@ describe('有效按鍵映射', () => {
     }
   });
   it('重選角色後沒有殘留：新的一場以新角色解析，持鍵不會觸發', () => {
-    const s = createMatch({ p1: 'nagi', p2: 'rin', training: true, infiniteMeter: false }); step(s, Btn.MP, 0); expect(s.f[0].prevMask).toBe(Btn.LP);
+    const s = createMatch({ p1: 'akane', p2: 'rin', training: true, infiniteMeter: false }); step(s, Btn.MP, 0); expect(s.f[0].prevMask).toBe(Btn.LP);
     const t = createMatch({ p1: 'kenji', p2: 'rin', training: true, infiniteMeter: false }); expect(t.f[0]).toMatchObject({ prevMask: 0, buffer: null, pend: null, boost: false }); step(t, Btn.MP, 0); expect(t.f[0].move).toBe('5MP');
   });
   it('舊的四鍵輸入紀錄（沒有新位元）照常使用', () => { for (const c of CHAR_IDS) for (let m = 0; m < 256; m++) expect(effectiveMask(c, m)).toBe(m); });

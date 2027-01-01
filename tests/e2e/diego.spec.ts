@@ -6,11 +6,11 @@ const B = '__bw.game.scene.getScene("Battle")';
 const get = <T>(p: Page, fn: string): Promise<T> => p.evaluate(`(() => { const b = ${B}, s = b.state; return ${fn}; })()`) as Promise<T>;
 const U = 1, D = 2, L = 4, R = 8, LP = 16, HP = 32, LK = 64, HK = 128, MP = 256, MK = 512;
 type Plan = [mask: number, steps: number][];
-const enter = async (p: Page, mode: string, p2 = 'nagi', p1 = 'diego'): Promise<void> => {
+const enter = async (p: Page, mode: string, p2 = 'rin', p1 = 'diego'): Promise<void> => {
   await p.evaluate(([m, q, a]) => { (window as any).__old = __bw.game.scene.getScene('Battle').state ?? null; __bw.session.dummy = 'stand'; __bw.session.setup = { mode: m, p1: a, p2: q, difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }, [mode, p2, p1]);
   await p.waitForFunction(() => __bw.game.scene.isActive('Battle') && __bw.game.scene.getScene('Battle').state !== (window as any).__old && __bw.game.scene.getScene('Battle').state?.phase === 'fight', null, { timeout: 20_000 }); await p.waitForTimeout(150);
 };
-const open = async (p: Page, mode = 'training', p2 = 'nagi'): Promise<void> => { await p.goto('/?seed=5'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await enter(p, mode, p2); };
+const open = async (p: Page, mode = 'training', p2 = 'rin'): Promise<void> => { await p.goto('/?seed=5'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await enter(p, mode, p2); };
 /** 擺位後依模擬步數餵入按鍵，並在指定條件成立的那一步逐一停住截圖 */
 const play = async (p: Page, a: number, b: number, plan: Plan, shots: [name: string, cond: string][], o: { meter?: number; boost?: boolean; plan2?: Plan; full?: number } = {}): Promise<void> => {
   const back = a > b, flip = (q: Plan): Plan => q.map(([m, n]) => [back ? (m & ~(L | R)) | (m & L ? R : 0) | (m & R ? L : 0) : m, n]);
@@ -58,14 +58,14 @@ test('拳王鬥氣：完成後標記亮起，用掉後熄滅', async ({ page: p 
 test('百裂重砲拳：八段 280，場景恢復', async ({ page: p }) => {
   await open(p); await play(p, 280, 380, [[BL, 62], [R, 1], [L, 1], [R | HP, 1]], [['sp1-a', at('diego_sp1', 10)], ...[14, 24, 34, 44, 54, 61, 68, 75].map((t, i): [string, string] => [`sp1-${i + 1}`, at('diego_sp1', t)])], { meter: 100 }); await settled(p); expect(await hp(p)).toBe(720);
 });
-for (const [back, foe] of [[false, 'nagi'], [true, 'kenji']] as const) test(`拳王終極審判：十五段 460，面向${back ? '左' : '右'}，對手 ${foe}`, async ({ page: p }) => {
+for (const [back, foe] of [[false, 'rin'], [true, 'kenji']] as const) test(`拳王終極審判：十五段 460，面向${back ? '左' : '右'}，對手 ${foe}`, async ({ page: p }) => {
   await open(p, 'training', foe); const z = back ? '-left' : '', T = [2, 11, 20, 30, 39, 49, 58, 68, 79, 91, 101, 111, 123, 130, 138, 150, 165];
   await play(p, back ? 430 : 340, back ? 340 : 430, [[BL, 62], [D | R, 1], [BL, 1], [U | R | HP, 1]], [[`sp2-dash${z}`, at('diego_sp2', 7)], ...T.map((t, i): [string, string] => [`sp2-${i}${z}`, `s.f[0].move === "diego_sp2_rush" && s.f[0].moveT >= ${t}`])], { meter: 300 });
   await settled(p); expect(await hp(p)).toBe(540);
 });
 test('鏡像換色；換角後不留下專用貼圖', async ({ page: p }) => {
   await open(p, 'versus', 'diego'); await play(p, 300, 420, [[D, 1], [D | R, 1], [R | MP, 1]], [['mirror', 's.f[0].moveT > 12 && s.f[1].moveT > 8 && !!s.f[1].move']], { plan2: [[0, 4], [R, 1], [D, 1], [D | L, 0], [D | R | HK, 1]], full: 1050 });
-  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'training', 'rex', 'nagi'); expect(await p.evaluate(() => __bw.game.textures.exists('impact'))).toBe(false); await expect(p.locator('.hud .bolt.spirit')).toHaveCount(0);
+  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'training', 'rex', 'rin'); expect(await p.evaluate(() => __bw.game.textures.exists('impact'))).toBe(false); await expect(p.locator('.hud .bolt.spirit')).toHaveCount(0);
 });
 for (const foe of ['kenji', 'rin', 'rex', 'victor', 'nagi']) test(`電腦對戰：DIEGO 與 ${foe} 完整打完一場`, async ({ page: p }) => {
   await open(p, 'cpu', foe); const r = await p.evaluate(async () => {

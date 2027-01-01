@@ -42,6 +42,7 @@ export interface SpecialsManifest {
   rects: [number, number, number, number][]; pivots: [number, number][];
   /** base：改用基本圖集同名動作的第一格 */
   anims: Record<string, Omit<AnimDef, 'frames'> & { frames: (AnimFrame & { base?: string })[] }>;
+  /** 空字串表示沒有專屬的命中特效圖集 */
   fxTexture: string; fx: Record<string, FxCell[]>;
 }
 export interface FxCell { rect: [number, number, number, number]; pivot: [number, number]; scale: number; ticks: number }
@@ -68,8 +69,12 @@ export const SONIC_TEX = 'sonic', SONIC_CELL = 300;
 export const LUNAR_TEX = 'lunar';
 /** DIEGO 的拳風特效圖集：格子大小與 SONIC 相同 */
 export const IMPACT_TEX = 'impact';
+/** NAGI 的怒濤特效圖集：列序為素材包 FX01～FX11，格子大小與 SONIC 相同 */
+export const TORRENT_TEX = 'torrent';
+/** 以 300×300 格狀圖集載入的特效 */
+const GRID: ReadonlySet<string> = new Set([SONIC_TEX, LUNAR_TEX, IMPACT_TEX, TORRENT_TEX]);
 /** 六鍵角色的飛行物：只在該角色出場時載入 */
-const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp']] as const;
+const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp'], ['nagi', TORRENT_TEX, 'specials/nagi_tide.webp']] as const;
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
 /** 舊版氣功波的主體；目前沒有角色使用，不再載入 */
@@ -89,7 +94,7 @@ export function queueAssets(load: Phaser.Loader.LoaderPlugin): void {
   load.setBaseURL(import.meta.env.BASE_URL);
   load.setPath('assets/');
   load.on('loaderror', (f: Phaser.Loader.File) => { missing.push(f.key); });
-  for (const c of CHAR_IDS) if (isTide(c)) load.json(`tide_man_${c}`, `tide/${c}/motion.json`); else { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
+  for (const c of CHAR_IDS) if (isTide(c)) { load.json(`tide_man_${c}`, `tide/${c}/motion.json`); if (CHARS[c].layout === 'sixKey') load.json(`sp_${c}`, `specials/${c}.json`); } else { load.json(`man_${c}`, `fighters/${c}.json`); load.json(`sp_${c}`, `specials/${c}.json`); }
   load.image('fx', 'fx/fx.webp'); load.json('fx_man', 'fx/fx.json');
   for (const s of SFX) load.audio(s, `audio/${s}.wav`);
   load.audio('bgm', 'audio/bgm.wav');
@@ -147,11 +152,11 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   const own = new Set(need.flatMap(([c]) => (isTide(c) ? tideFxNames(c) : [])));
   for (const n of own) { keep.add(tideFx(n)); if (!scene.textures.exists(tideFx(n))) scene.load.image(tideFx(n), `tide/fx/${n}.png`); }
   for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|wave|vfx_bit|vfx_wave|tide)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
-  for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
+  for (const c of new Set(need.map(([x]) => x))) if (specials[c]?.fxTexture && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c]!.fxTexture}`);
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
   for (const [who, key, file] of ORBS) {
     if (!need.some(([c]) => c === who)) { if (scene.textures.exists(key)) scene.textures.remove(key); }
-    else if (!scene.textures.exists(key)) { if (key === SONIC_TEX || key === LUNAR_TEX || key === IMPACT_TEX) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
+    else if (!scene.textures.exists(key)) { if (GRID.has(key)) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
   }
   for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
 }

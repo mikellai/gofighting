@@ -6,7 +6,7 @@ import { Btn, k, Sim } from './helpers';
 
 // 五人都改為六鍵後，遊戲中已沒有範圍型超必殺；核心仍保留這套判定，這裡把 DIEGO 換成只帶舊飛膝的四鍵版本來驗證
 const skill = moves.diego;
-CHARS.diego = { ...CHARS.nagi, id: 'diego', name: 'DIEGO', specials: [], supers: [{ move: 'diego_super', motion: [2, 3, 6, 2, 3, 6], button: 'HK' }], moves: { ...CHARS.nagi.moves, diego_super: {
+CHARS.diego = { ...CHARS.nera, id: 'diego', name: 'DIEGO', specials: [], supers: [{ move: 'diego_super', motion: [2, 3, 6, 2, 3, 6], button: 'HK' }], moves: { ...CHARS.nera.moves, diego_super: {
   id: 'diego_super', name: skill.name, en: '', command: '236236+HK', kind: 'super', stance: 'stand', guard: 'mid', startup: skill.start, active: 11, recovery: 46 - skill.start - 11, hitstun: 26, blockstun: 18, hitstop: 12,
   box: null, limb: [4, -100, 34, 50], lift: { from: 8, to: 33, height: 60 }, area: 'diego', freeze: { at: 0, ticks: 20 }, note: '', hits: skill.power.map((damage, i) => ({ from: skill.beats[i] + 1, to: i < skill.power.length - 1 ? skill.beats[i + 1] : 11, damage, push: i === skill.power.length - 1 ? 32 : 0, knockdown: false })),
 } } };

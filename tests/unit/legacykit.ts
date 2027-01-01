@@ -5,7 +5,7 @@ import { Btn, type CharId, type InputMask, type MatchState } from '../../src/cor
 import { CHARS, CHAR_IDS } from '../../src/data/moves';
 
 /** 四鍵角色的回歸基準：只取改版前就有的欄位，之後新增的狀態不影響比對。 */
-export const LEGACY: readonly CharId[] = CHAR_IDS.filter((c) => !['kenji', 'rin', 'rex', 'victor', 'luna', 'diego'].includes(c));
+export const LEGACY: readonly CharId[] = CHAR_IDS.filter((c) => !['kenji', 'rin', 'rex', 'victor', 'luna', 'diego', 'nagi'].includes(c));
 type Mask = (m: InputMask, tick: number) => InputMask;
 
 /** 32 位元 FNV-1a */
@@ -31,14 +31,14 @@ const DIR = [0, Btn.D | Btn.L, Btn.D, Btn.D | Btn.R, Btn.L, 0, Btn.R];
 export function commands(c: CharId, remap: Mask = (m) => m): string {
   const h = new Hash();
   for (const right of [false, true]) for (const foe of [0, Btn.R, Btn.R | Btn.D]) for (const b of ['LP', 'HP', 'LK', 'HK'] as const) {
-    for (const gap of [45, 75]) { run(h, c, 'nagi', gap, [Btn[b], ...hold(0, 70)], remap, foe, right); run(h, c, 'nagi', gap, [Btn.D, Btn.D | Btn[b], ...hold(0, 70)], remap, foe, right); }
-    run(h, c, 'nagi', 60, [Btn.U, ...hold(0, 28), Btn[b], ...hold(0, 50)], remap, foe, right);
+    for (const gap of [45, 75]) { run(h, c, 'akane', gap, [Btn[b], ...hold(0, 70)], remap, foe, right); run(h, c, 'akane', gap, [Btn.D, Btn.D | Btn[b], ...hold(0, 70)], remap, foe, right); }
+    run(h, c, 'akane', 60, [Btn.U, ...hold(0, 28), Btn[b], ...hold(0, 50)], remap, foe, right);
     for (const m of [...CHARS[c].specials, ...CHARS[c].supers]) if (m.button === b) for (const held of [1, 30])
-      run(h, c, 'nagi', 60, [...m.motion.flatMap((d, i, a) => (i === a.length - 1 ? [DIR[d], ...hold(DIR[d] | Btn[b], held)] : [DIR[d], DIR[d]])), ...hold(0, 110)], remap, foe, right);
+      run(h, c, 'akane', 60, [...m.motion.flatMap((d, i, a) => (i === a.length - 1 ? [DIR[d], ...hold(DIR[d] | Btn[b], held)] : [DIR[d], DIR[d]])), ...hold(0, 110)], remap, foe, right);
   }
   // 摔技與連段
-  run(h, c, 'nagi', 45, [Btn.LP | Btn.LK, ...hold(0, 160)], remap, 0, false); run(h, c, 'nagi', 45, [Btn.LP, 0, Btn.LK, ...hold(0, 160)], remap, 0, false);
-  run(h, c, 'nagi', 40, [Btn.LP, ...hold(0, 6), Btn.HP, ...hold(0, 80)], remap, 0, false);
+  run(h, c, 'akane', 45, [Btn.LP | Btn.LK, ...hold(0, 160)], remap, 0, false); run(h, c, 'akane', 45, [Btn.LP, 0, Btn.LK, ...hold(0, 160)], remap, 0, false);
+  run(h, c, 'akane', 40, [Btn.LP, ...hold(0, 6), Btn.HP, ...hold(0, 80)], remap, 0, false);
   return h.hex;
 }
 
@@ -65,8 +65,8 @@ export const baseline = (): Record<string, string> => Object.fromEntries(LEGACY.
 }));
 
 
-/** KENJI、RIN、REX、VICTOR、LUNA 的回歸基準：六鍵普通技、全部指令技 ×（命中、站防、蹲防）×（面向左右）、隨機六鍵輸入、電腦對戰與招式資料。
- * fixtures/kenji6.json、rin6.json、rex6.json、victor6.json、luna6.json 是 DIEGO 升級六鍵之前，用原本程式錄下的結果；對手一律用四鍵的 NAGI。 */
+/** KENJI、RIN、REX、VICTOR、LUNA、DIEGO 的回歸基準：六鍵普通技、全部指令技 ×（命中、站防、蹲防）×（面向左右）、隨機六鍵輸入、電腦對戰與招式資料。
+ * fixtures/kenji6.json、rin6.json、rex6.json、victor6.json、luna6.json 與 diego6.json 都是 NAGI 升級六鍵之前，用原本程式錄下的結果；對手一律用四鍵的 AKANE。 */
 export function sixFuzz(a: CharId, b: CharId, seed: number): string {
   const h = new Hash(), s = createMatch({ p1: a, p2: b, training: true, infiniteMeter: true });
   let x = seed; const rnd = (n: number): number => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return Math.floor((x / 4294967296) * n); };
@@ -80,18 +80,18 @@ export function sixFuzz(a: CharId, b: CharId, seed: number): string {
 function sixArts(me: CharId, id: string): string {
   const h = new Hash(), q = inputOf(me, id)!, bits = q.buttons.reduce((n, b) => n | Btn[b], 0);
   for (const right of [false, true]) for (const foe of [0, Btn.R, Btn.R | Btn.D]) for (const gap of [50, 90, 200]) for (const boost of [false, true]) for (const held of [1, 34, 75]) {
-    const s = createMatch({ p1: me, p2: 'nagi', training: true, infiniteMeter: false }); s.f[0].x = 384 + (right ? gap / 2 : -gap / 2); s.f[1].x = 384 + (right ? -gap / 2 : gap / 2); step(s, 0, 0); s.f[0].boost = boost;
+    const s = createMatch({ p1: me, p2: 'akane', training: true, infiniteMeter: false }); s.f[0].x = 384 + (right ? gap / 2 : -gap / 2); s.f[1].x = 384 + (right ? -gap / 2 : gap / 2); step(s, 0, 0); s.f[0].boost = boost;
     const flip = (m: InputMask): InputMask => right ? (m & ~(Btn.L | Btn.R)) | (m & Btn.L ? Btn.R : 0) | (m & Btn.R ? Btn.L : 0) : m;
     const keys = [...q.motion.flatMap((d, i, a) => (i === a.length - 1 ? hold(DIR[d] | bits, held) : [DIR[d], DIR[d]])), ...hold(0, 150)];
     for (const k of keys) { const r = step(s, flip(k), flip(foe)); h.add(snap(s)); for (const e of r.events) h.add(e.type + ('move' in e ? e.move : '') + ('damage' in e ? e.damage : '')); }
   }
   return h.hex;
 }
-export function sixBaseline(me: 'kenji' | 'rin' | 'rex' | 'victor' | 'luna'): Record<string, string> {
+export function sixBaseline(me: 'kenji' | 'rin' | 'rex' | 'victor' | 'luna' | 'diego'): Record<string, string> {
   const out: Record<string, string> = {}, h = new Hash(); h.add(JSON.stringify(CHARS[me])); out.data = h.hex; const p = new Hash(); p.add(JSON.stringify(PLANS[me])); out.plan = p.hex;
   for (const id of Object.keys(CHARS[me].moves)) if (inputOf(me, id) && !id.endsWith('+')) out[id] = sixArts(me, id);
-  const n = new Hash(); for (const b of ['LP', 'MP', 'HP', 'LK', 'MK', 'HK'] as const) for (const right of [false, true]) for (const foe of [0, Btn.R, Btn.R | Btn.D]) for (const gap of [45, 75]) { run(n, me, 'nagi', gap, [Btn[b], ...hold(0, 70)], (m) => m, foe, right); run(n, me, 'nagi', gap, [Btn.D, Btn.D | Btn[b], ...hold(0, 70)], (m) => m, foe, right); run(n, me, 'nagi', gap, [Btn.U, ...hold(0, 28), Btn[b], ...hold(0, 50)], (m) => m, foe, right); }
+  const n = new Hash(); for (const b of ['LP', 'MP', 'HP', 'LK', 'MK', 'HK'] as const) for (const right of [false, true]) for (const foe of [0, Btn.R, Btn.R | Btn.D]) for (const gap of [45, 75]) { run(n, me, 'akane', gap, [Btn[b], ...hold(0, 70)], (m) => m, foe, right); run(n, me, 'akane', gap, [Btn.D, Btn.D | Btn[b], ...hold(0, 70)], (m) => m, foe, right); run(n, me, 'akane', gap, [Btn.U, ...hold(0, 28), Btn[b], ...hold(0, 50)], (m) => m, foe, right); }
   out.normals = n.hex;
-  for (const [a, b, k] of [[me, me, 1], [me, 'nagi', 2], [me, 'sumire', 3], ['ganzo', me, 4], [me, me === 'kenji' ? 'rin' : 'kenji', 5]] as const) { out[`fuzz ${a} ${b}`] = sixFuzz(a, b, k); out[`duel ${a} ${b}`] = duel(a, b, k); }
+  for (const [a, b, k] of [[me, me, 1], [me, 'akane', 2], [me, 'sumire', 3], ['ganzo', me, 4], [me, me === 'kenji' ? 'rin' : 'kenji', 5]] as const) { out[`fuzz ${a} ${b}`] = sixFuzz(a, b, k); out[`duel ${a} ${b}`] = duel(a, b, k); }
   return out;
 }

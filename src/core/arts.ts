@@ -31,8 +31,17 @@ function matchTwice(hist: readonly HistEntry[]): boolean {
 }
 /** 最後放入的方向；用來分辨 6 2 3 6 該算前進後的蒼雷彈還是昇擊 */
 const lastDir = (hist: readonly HistEntry[]): number => { for (let i = hist.length - 1; i >= 0; i--) if (hist[i].dir !== 5) return hist[i].dir; return 5; };
-function matches(hist: readonly HistEntry[], a: ArtDef): boolean {
+/** 昇龍指令的第一個「前」離開到現在的步數；用來判斷指令是否由前衝中開始輸入 */
+function firstAge(hist: readonly HistEntry[], motion: readonly number[]): number { let need = motion.length - 1; for (let i = hist.length - 1; i >= 0; i--) if (hist[i].dir === motion[need] && --need < 0) return hist.length - 1 - i; return -1; }
+/** 雙鍵同按：最近幾步內兩鍵都按下過，且現在仍按著前 */
+function matchDuo(hist: readonly HistEntry[], a: ArtDef): boolean {
+  const near = hist.slice(-C.EX_TICKS), now = near[near.length - 1];
+  return !!now && now.dir === a.motion[0] && a.duo!.some((b) => now.pressed & Btn[b]) && a.duo!.every((b) => near.some((h) => h.pressed & Btn[b]));
+}
+function matches(hist: readonly HistEntry[], a: ArtDef, run = 0): boolean {
+  if (a.duo) return matchDuo(hist, a);
   if (a.motion.includes(5)) return matchTwice(hist);
+  if (a.dash && (!matchMotion(hist, a.motion, C.SPECIAL_WINDOW) || firstAge(hist, a.motion) < run)) return false;
   if (!matchMotion(hist, a.motion, a.super ? C.SUPER_WINDOW : C.SPECIAL_WINDOW)) return false;
   return a.super || a.motion[0] !== 6 || lastDir(hist) !== 6;
 }
@@ -71,9 +80,10 @@ export function readArts(f: FighterState, mask: InputMask, pressed: number, supe
     // 只辨識當下允許的招式：派生窗口內只認超必殺，疾走中只認疾走能接的指令技，其餘按鍵留給派生
     if (((f.follow > 0 || superOnly) && !a.super) || (now?.run && !now.run.arts[a.id])) continue;
     const quick = (mask & a.shortcut) !== 0, keys = pressed & ((quick && a.quick ? a.quick : a.key) === 'P' ? PUNCH : KICK);
-    if (!keys || (air ? !a.air : !a.ground.L) || !(a.charge ? chargeMatches(f, a, quick) : quick || matches(f.hist, a))) { short ||= !!a.charge && quick && !!keys && !air; continue; }
+    if (!keys || (air ? !a.air : !a.ground.L) || !(a.charge ? chargeMatches(f, a, quick) : quick || matches(f.hist, a, f.run))) { short ||= !!a.charge && quick && !!keys && !air; continue; }
     spend(f, a);
     const button = strongest(keys), n = count(keys);
+    if (a.duo) { commit(f, a, button, 'M', 0, false, keys); return true; }
     if (!a.ground.EX && !a.air?.EX) commit(f, a, button, VER[button[0]], 0, false, keys, quick && a.super ? C.HOLD_BUFFER : undefined);
     else if (n > 1) commit(f, a, button, 'EX', 0, false, keys);
     else f.pend = { art: a.id, button, t: 0, released: false };
@@ -90,6 +100,7 @@ export function inputOf(c: CharId, move: string): { motion: readonly number[]; b
   if (!def.arts) return plain ? { motion: plain.motion, buttons: [plain.button] } : null;
   const id = move.replace(/\+$/, '');
   for (const a of def.arts) for (const t of [a.ground, a.air ?? {}]) for (const v of ['M', 'L', 'H', 'EX'] as const) {
+    if (a.duo && t[v] === id) return { motion: a.motion, buttons: a.duo };
     if (t[v] !== id && !(t[v] && def.moves[t[v]].charge?.strikes.includes(id))) continue;
     return { motion: a.motion, buttons: v === 'EX' ? (a.key === 'P' ? ['LP', 'MP'] : ['LK', 'MK']) : [`${v}${a.key}` as AttackButton] };
   }

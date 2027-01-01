@@ -104,6 +104,7 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 .hud .charge text { font-size: 22px; font-weight: 700; fill: #b8c2e0; paint-order: stroke; stroke: #0c0b24; stroke-width: 4px; } .hud .charge .rail { fill: #141a38; stroke: #0c0b24; stroke-width: 3px; } .hud .charge .gain { fill: #5a7f58; } .hud .charge .on .gain { fill: #7be04a; } .hud .charge .max .gain { fill: #f0ffc0; }
 .hud .bolt.spirit path { fill: #6d7ca8; stroke: #0c0b24; stroke-width: 3px; paint-order: stroke; } .hud .bolt.spirit text { fill: #ffd98a; }
 .hud .windup text { font-size: 22px; font-weight: 700; fill: #b8c2e0; paint-order: stroke; stroke: #0c0b24; stroke-width: 4px; } .hud .windup .rail { fill: #141a38; stroke: #0c0b24; stroke-width: 3px; } .hud .windup .gain { fill: #8a5a34; } .hud .windup line { stroke: #0c0b24; stroke-width: 2px; } .hud .windup.on .gain { fill: #ff9a2e; } .hud .windup.max .gain { fill: #fff0c8; } .hud .windup.on .lv { fill: #ffd98a; }
+.hud .surge text { font-size: 22px; font-weight: 700; fill: #b8c2e0; paint-order: stroke; stroke: #0c0b24; stroke-width: 4px; } .hud .surge .rail { fill: #141a38; stroke: #0c0b24; stroke-width: 3px; } .hud .surge .gain { fill: #2f8f9a; } .hud .surge.cool .gain { fill: #56608a; } .hud .surge.on .gain { fill: #ff5a2a; } .hud .surge.on text { fill: #ffd98a; }
 .hud .bolt.on { opacity: 1; filter: drop-shadow(0 0 7px #48b4ff); } .hud .bolt.on polygon { fill: #d6f6ff; } .hud .bolt.on text { visibility: visible; } .hud .bolt.lunar.on { filter: drop-shadow(0 0 7px #a45cff); } .hud .bolt.lunar.on path { fill: #f2eaff; } .hud .bolt.spirit.on { filter: drop-shadow(0 0 7px #ff8a1e); } .hud .bolt.spirit.on path { fill: #ffe2a0; }
 .hud .timer { font-size: 84px; fill: #fff3d6; }
 .hud .timer.hurry { fill: #ff8748; }
@@ -153,6 +154,10 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 .pad-easy.five { width: 220px; grid-template: repeat(2, 1fr) / repeat(20, 1fr); }
 .pad-easy.five i { grid-column: span 4; }
 .pad-easy.five [data-key="P"], .pad-easy.five [data-key="K"], .pad-easy.five [data-key="CH"], .pad-easy.five [data-key="SP"] { grid-column: span 5; }
+/* 六招角色：上排六顆招式鍵 */
+.pad-easy.six { width: 232px; grid-template: repeat(2, 1fr) / repeat(12, 1fr); }
+.pad-easy.six i { grid-column: span 2; --dot: 36px; }
+.pad-easy.six [data-key="P"], .pad-easy.six [data-key="K"], .pad-easy.six [data-key="CH"], .pad-easy.six [data-key="SP"] { grid-column: span 3; --dot: 38px; }
 #touch .pad-atk small, #touch .pad-six small { font-size: 8.5px; }
 #touch .pad-easy small { font-size: 7.5px; white-space: nowrap; }
 .pad-six i[data-bit="256"], .pad-six i[data-bit="512"] { --ring: rgba(255, 214, 102, .6); }

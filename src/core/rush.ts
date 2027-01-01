@@ -33,15 +33,24 @@ export function runRush(s: MatchState, hit: (who: 0 | 1, move: string, index: nu
     if (d.state !== 'thrown') continue;
     const h = r.sink ? (a.sonic?.base ?? a.lockY ?? 0) * Math.max(0, 1 - Math.max(0, a.moveT - r.sink.from) / (r.sink.to - r.sink.from)) : 0;
     a.y = q.lift + h > 0 ? -q.lift - h : 0;
-    const want = a.x + q.gap * a.facing; d.x = Math.max(MIN, Math.min(MAX, want));
-    if (d.x !== want) a.x = Math.max(MIN, Math.min(MAX, d.x - q.gap * a.facing));
-    d.facing = a.facing === 1 ? -1 : 1; const fh = q.foeLift + (r.sink?.own ? 0 : h); d.y = fh > 0 ? -fh : 0; d.throwPose = q.key[3];
+    const over = r.cross && a.moveT >= r.cross.from;
+    if (over) pass(a, d, r.cross!);
+    else { const want = a.x + q.gap * a.facing; d.x = Math.max(MIN, Math.min(MAX, want)); if (d.x !== want) a.x = Math.max(MIN, Math.min(MAX, d.x - q.gap * a.facing)); d.facing = a.facing === 1 ? -1 : 1; } const fh = q.foeLift + (r.sink?.own ? 0 : h); d.y = fh > 0 ? -fh : 0; d.throwPose = q.key[3];
     const i = r.beats.indexOf(a.moveT);
     if (i < 0) continue;
     if (i === r.beats.length - 1 && r.blast) { d.throwPose = null; d.state = 'airhit'; d.t = 0; d.y = Math.min(d.y, -0.01); d.vx = r.blast[0] * a.facing; d.vy = r.blast[1]; d.juggle = 0; d.juggleBy = 0; d.crouching = false; }
     else if (i === r.beats.length - 1) { d.throwPose = null; d.state = 'down'; d.t = 0; d.y = 0; d.vx = d.vy = 0; d.crouching = false; }
     hit(who, a.move!, i);
   }
+}
+/** 穿越：守方留在原地，攻方由他身旁掠過。對面沒有站的空間就留在原側，不會把人擠出場外 */
+function pass(a: FighterState, d: FighterState, c: NonNullable<RushSpec['cross']>): void {
+  const to = d.x + c.past * a.facing;
+  if (to < MIN || to > MAX) return;
+  if (a.moveT === c.from) a.crossX = a.x;
+  const from = a.crossX ?? a.x;
+  a.x = from + (to - from) * Math.min(1, (a.moveT - c.from) / (c.to - c.from));
+  if (a.moveT >= c.to) delete a.crossX;
 }
 /** 守方已不在演出中（KO、時間到）：攻方落回地面並直接收招 */
 export function settle(a: FighterState, r: RushSpec): void { a.y = Math.min(0, a.y + 6); a.moveT = Math.max(a.moveT, r.free); }

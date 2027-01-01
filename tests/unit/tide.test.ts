@@ -12,6 +12,8 @@ import type { AttackButton, CharId, TideId } from '../../src/core/types';
 import { Btn, k, Sim } from './helpers';
 
 interface Clip { duration: number; air?: number[]; events: { at: number; ticks: number; damage?: number }[] }
+/** NAGI 已改為六鍵，見 nagi.test.ts */
+const FOUR = TIDE_IDS.filter((c) => c !== 'nagi');
 const PACK = 'provide_data/1229_2/Tide_Battle';
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 const motion = (c: TideId): TideMotion => read(`public/assets/tide/${c}/motion.json`);
@@ -21,7 +23,7 @@ const btn = (s: Sim, b: AttackButton): void => { s.tick(k(5, 1, b)); };
 const count = (s: Sim, t: string): number => s.ev.filter((e) => e.type === t).length;
 
 describe('素材與時間軸', () => {
-  for (const c of TIDE_IDS) it(`${c}：36 張影格、招式步數與傷害符合素材包，動畫與出招逐步對齊`, () => {
+  for (const c of FOUR) it(`${c}：36 張影格、招式步數與傷害符合素材包，動畫與出招逐步對齊`, () => {
     const d = motion(c), src = read<TideMotion & { clips: Record<string, Clip> }>(`${PACK}/${c}/motion.json`), m = tideManifest(d);
     expect(Object.keys(d.frames)).toHaveLength(36); expect(m.rects).toHaveLength(36);
     for (const [n, f] of Object.entries(src.frames)) { const { x, y, w, h, pivotX, pivotY, scale, page } = f; expect(d.frames[n]).toMatchObject({ x, y, w, h, pivotX, pivotY, scale, page }); }
@@ -37,7 +39,7 @@ describe('素材與時間軸', () => {
     }
   });
   it('每一招、每種狀態都有動畫，不會退回待機', () => {
-    for (const c of TIDE_IDS) {
+    for (const c of FOUR) {
       const m = tideManifest(motion(c)); for (const id of Object.keys(CHARS[c].moves)) expect(m.anims[id], id).toBeDefined();
       for (const n of ['idle', 'walkF', 'walkB', 'crouch', 'guard', 'jump', 'land', 'dash', 'backdash', 'hitHigh', 'hitLow', 'hitCrouch', 'airhit', 'down', 'wakeup', 'win', 'prejump', 'throw-recoil', 'throw-down', ...[0, 1, 2, 3, 4, 5].map((i) => `throw-${i}`)]) expect(m.anims[n], n).toBeDefined();
       const s = new Sim(c, 'rex'); s.b.throwPose = null; s.a.throwPose = 'throw-3'; expect(poseOf(s.a, m, 0).anim).toBe('throw-3');
@@ -58,7 +60,7 @@ const solo = (a: CharId, b: CharId, id: string, d: number, flip = false, hold = 
 const ATTACKS = (c: TideId): string[] => Object.values(CHARS[c].moves).filter((m) => m.stance !== 'air' && !m.parry && !m.reflect && m.id !== 'nera_riposte').map((m) => m.id);
 
 describe('命中只結算一次', () => {
-  for (const c of TIDE_IDS) it(`${c} 對十二人、左右兩側：每段最多扣血一次，傷害左右相同`, () => {
+  for (const c of FOUR) it(`${c} 對十二人、左右兩側：每段最多扣血一次，傷害左右相同`, () => {
     for (const foe of CHAR_IDS) for (const id of ATTACKS(c)) {
       const m = moveOf(c, id), q = [false, true].map((f) => solo(c, foe, id, 56, f)), hits = q[0].hits();
       expect(q[1].hits().map((h) => h.damage), `${id} 對 ${foe} 鏡像`).toEqual(hits.map((h) => h.damage));
@@ -67,34 +69,19 @@ describe('命中只結算一次', () => {
     }
   });
   it('超必殺全段命中時總傷害符合素材包，且只有最後一段擊倒', () => {
-    for (const [c, total] of [['nagi', 335], ['akane', 314], ['ganzo', 355], ['sumire', 308], ['hayate', 320], ['nera', 327]] as const) {
+    for (const [c, total] of [['akane', 314], ['ganzo', 355], ['sumire', 308], ['hayate', 320], ['nera', 327]] as const) {
       const s = solo(c, 'rex', `${c}_super`, 70), m = moveOf(c, `${c}_super`); expect(s.hits(), c).toHaveLength(m.hits.length); expect(1000 - s.b.hp, c).toBe(total); expect(s.a.meter).toBe(0); expect(count(s, 'down')).toBe(1);
     }
   });
   it('重斬的打擊停頓明顯長於輕斬，重鎚最久', () => {
-    for (const c of TIDE_IDS) { expect(moveOf(c, '5HP').hitstop).toBeGreaterThanOrEqual(moveOf(c, '5LP').hitstop * 2); expect(moveOf('ganzo', '5HP').hitstop).toBeGreaterThanOrEqual(moveOf(c, '5HP').hitstop); }
+    for (const c of FOUR) { expect(moveOf(c, '5HP').hitstop).toBeGreaterThanOrEqual(moveOf(c, '5LP').hitstop * 2); expect(moveOf('ganzo', '5HP').hitstop).toBeGreaterThanOrEqual(moveOf(c, '5HP').hitstop); }
     const s = new Sim('ganzo', 'rex').gap(80); btn(s, 'HP'); while (!s.hits().length) s.run(1); expect(s.s.hitstop).toBe(18); const x = s.a.moveT; s.run(17); expect(s.a.moveT).toBe(x);
   });
   it('牆角出招不出界', () => {
-    for (const c of TIDE_IDS) for (const id of ATTACKS(c)) for (const x of [30, 738]) { const s = new Sim(c, 'rex'), d = x < 384 ? 1 : -1; s.b.x = x; s.a.x = x + 60 * d; s.run(1); s.a.meter = 300; use(s, 'a', id, 'HP'); if (id[1] === 'L' || id[1] === 'H') s.a.buffer = { button: id.slice(1) as AttackButton, ttl: 5, crouch: id[0] === '2' }; for (let i = 0; i < 90; i++) { s.run(1); for (const f of s.s.f) { expect(f.x).toBeGreaterThanOrEqual(18); expect(f.x).toBeLessThanOrEqual(750); } } expect(s.a.y).toBe(0); }
+    for (const c of FOUR) for (const id of ATTACKS(c)) for (const x of [30, 738]) { const s = new Sim(c, 'rex'), d = x < 384 ? 1 : -1; s.b.x = x; s.a.x = x + 60 * d; s.run(1); s.a.meter = 300; use(s, 'a', id, 'HP'); if (id[1] === 'L' || id[1] === 'H') s.a.buffer = { button: id.slice(1) as AttackButton, ttl: 5, crouch: id[0] === '2' }; for (let i = 0; i < 90; i++) { s.run(1); for (const f of s.s.f) { expect(f.x).toBeGreaterThanOrEqual(18); expect(f.x).toBeLessThanOrEqual(750); } } expect(s.a.y).toBe(0); }
   });
 });
 
-describe('NAGI', () => {
-  it('斂潮：按住蓄力、放開才出刀，傷害隨蓄力增加並有上限', () => {
-    const dmg = [0, 30, 120].map((h) => solo('nagi', 'rex', 'nagi_special2', 70, false, h).hits()[0].damage);
-    expect(dmg[0]).toBe(104); expect(dmg[1]).toBeGreaterThan(dmg[0]); expect(dmg[2]).toBeCloseTo(163, -1);
-    const s = new Sim('nagi', 'rex').gap(300); s.a.prevMask = Btn.HP; use(s, 'a', 'nagi_special2', 'HP'); s.run(40, Btn.HP); expect(s.a.moveT).toBe(13); expect(s.a.charge).toBeGreaterThan(20); s.run(60, Btn.HP); expect(s.a.state).toBe('idle');
-  });
-  it('蓄力中被打會中斷，之後放開不會再出刀', () => {
-    const s = new Sim('nagi', 'rex').gap(70); s.a.prevMask = Btn.HP; use(s, 'a', 'nagi_special2', 'HP'); s.run(18, Btn.HP); s.b.buffer = { button: 'HP', ttl: 5, crouch: false }; s.run(60, Btn.HP); s.run(40);
-    expect(s.a.hp).toBeLessThan(1000); expect(s.b.hp).toBe(1000);
-  });
-  it('霧切打中出招中的對手為反擊：加傷並擊倒', () => {
-    const plain = solo('nagi', 'rex', 'nagi_special1', 70).hits()[0]; expect([plain.damage, plain.counter]).toEqual([96, undefined]);
-    const s = new Sim('nagi', 'ganzo').gap(90); s.b.buffer = { button: 'HP', ttl: 5, crouch: false }; s.run(3); use(s, 'a', 'nagi_special1'); s.run(60); expect(s.hits()[0]).toMatchObject({ damage: 125, counter: true }); expect(count(s, 'down')).toBe(1); expect(s.a.hp).toBe(1000);
-  });
-});
 it('AKANE：刀尖距離傷害完整，貼身減弱', () => {
   expect(solo('akane', 'rex', '5HP', 130).hits()[0].damage).toBe(118); expect(solo('akane', 'rex', '5HP', 60).hits()[0].damage).toBe(65);
   const far = (c: CharId): number => { let d = 40; while (solo(c, 'rex', '5HP', d).hits().length) d += 4; return d; }; for (const c of CHAR_IDS) if (c !== 'akane') expect(far('akane'), c).toBeGreaterThan(far(c));
@@ -155,10 +142,10 @@ describe('NERA', () => {
 });
 
 describe('指令、同時命中與回合清理', () => {
-  it('六人的三招必殺與超必殺都能以實際指令使出，左右相同', () => {
-    for (const c of TIDE_IDS) for (const q of [...CHARS[c].specials, ...CHARS[c].supers]) for (const flip of [false, true]) { const s = new Sim(c, 'rex'); if (flip) s.swap(300); else s.gap(300); s.a.meter = q.motion.length > 3 ? 300 : 0; s.seq([...q.motion], q.button); s.run(2); expect(s.a.move, `${q.move} ${flip}`).toBe(q.move); }
+  it('五人的三招必殺與超必殺都能以實際指令使出，左右相同', () => {
+    for (const c of FOUR) for (const q of [...CHARS[c].specials, ...CHARS[c].supers]) for (const flip of [false, true]) { const s = new Sim(c, 'rex'); if (flip) s.swap(300); else s.gap(300); s.a.meter = q.motion.length > 3 ? 300 : 0; s.seq([...q.motion], q.button); s.run(2); expect(s.a.move, `${q.move} ${flip}`).toBe(q.move); }
   });
-  it('雙方同時命中各扣一次', () => { for (const c of TIDE_IDS) { const s = new Sim(c, c).gap(50); s.tick(k(5, 1, 'LP'), k(5, -1, 'LP')); s.run(40); expect([s.a.hp, s.b.hp], c).toEqual([maxHp(c) - 48, maxHp(c) - 48]); } });
+  it('雙方同時命中各扣一次', () => { for (const c of FOUR) { const s = new Sim(c, c).gap(50); s.tick(k(5, 1, 'LP'), k(5, -1, 'LP')); s.run(40); expect([s.a.hp, s.b.hp], c).toEqual([maxHp(c) - 48, maxHp(c) - 48]); } });
   it('回合結束後清掉飛行物，新回合生命回到各自上限', () => { const s = new Sim('ganzo', 'sumire').gap(100); s.b.hp = 10; use(s, 'a', 'ganzo_special2'); s.run(330); expect(s.s.round).toBe(2); expect(s.s.shots).toHaveLength(0); expect([s.a.hp, s.b.hp]).toEqual([1100, 920]); });
   it('時間到以剩餘比例判定', () => { const s = new Sim('ganzo', 'sumire').gap(300); s.a.hp = 900; s.b.hp = 850; s.s.timer = 1; s.run(3); expect(s.s.result).toBe('p2'); });
   it('長兵器的攻擊框不等於受擊框：刀身伸出的部分打不到', () => { const s = new Sim('akane', 'rex').gap(300); btn(s, 'HP'); while (!hitBox(s.a)) s.run(1); const b = hitBox(s.a)!, far = Math.max(...hurtBoxes(s.a).map((h) => h.x + h.w)); expect(b.x + b.w - far).toBeGreaterThan(70); });
@@ -168,10 +155,10 @@ describe('假人與 CPU', () => {
   it('定時出招與定時氣功波', () => { for (const [mode, c] of [['strike', 'rex'], ['shoot', 'kenji'], ['shoot', 'sumire']] as const) { const s = new Sim('nera', c, true).gap(200), d = new TrainingDummy(mode); for (let i = 0; i < 600; i++) s.tick(0, d.next(s.s, 1)); expect(mode === 'shoot' ? count(s, 'launch') : s.ev.filter((e) => e.type === 'moveStart' && e.move === '5HP').length, c).toBeGreaterThan(2); } });
   it('CPU 會用到每個專屬機制', () => {
     const seen = new Set<string>(); let charge = 0;
-    for (const [a, b] of [['sumire', 'kenji'], ['nera', 'rex'], ['ganzo', 'rin'], ['hayate', 'luna'], ['nagi', 'ganzo']] as const) for (let g = 0; g < 14; g++) { const s = new Sim(a, b), p = new CpuPlayer(0, 'hard', g + 1), q = new CpuPlayer(1, 'normal', g + 99); for (let i = 0; i < 3500 && s.s.phase === 'fight'; i++) { for (const e of s.tick(p.next(s.s), q.next(s.s))) if ('who' in e ? e.who === 0 : 'attacker' in e && e.attacker === 0) seen.add(`${a}:${e.type === 'hit' && e.counter ? 'counter' : e.type === 'hit' ? e.move : e.type}`); charge = Math.max(charge, s.a.charge); } }
+    for (const [a, b] of [['sumire', 'kenji'], ['nera', 'rex'], ['ganzo', 'rin'], ['hayate', 'luna']] as const) for (let g = 0; g < 14; g++) { const s = new Sim(a, b), p = new CpuPlayer(0, 'hard', g + 1), q = new CpuPlayer(1, 'normal', g + 99); for (let i = 0; i < 3500 && s.s.phase === 'fight'; i++) { for (const e of s.tick(p.next(s.s), q.next(s.s))) if ('who' in e ? e.who === 0 : 'attacker' in e && e.attacker === 0) seen.add(`${a}:${e.type === 'hit' && e.counter ? 'counter' : e.type === 'hit' ? e.move : e.type}`); charge = Math.max(charge, s.a.charge); } }
     // 蒼雷彈依強度速度不同，AI 只在來得及張扇時反射；固定從遠處發射，不依賴亂數剛好遇到
     for (let g = 0; g < 12; g++) { const s = new Sim('sumire', 'kenji').gap(330), p = new CpuPlayer(0, 'hard', g + 1); for (let i = 0; i < 150; i++) { if (i < 60) s.a.x = 219; const q = i < 20 ? 0 : [k(2, -1), k(3, -1), k(6, -1, 'MP')][i - 20] ?? 0; s.tick(p.next(s.s), q); } if (count(s, 'reflect')) seen.add('sumire:reflect'); }
-    for (const q of ['sumire:reflect', 'nera:parry', 'hayate:hayate_special1', 'nagi:counter', 'ganzo:launch']) expect(seen, q).toContain(q); expect(charge).toBeGreaterThan(10);
+    for (const q of ['sumire:reflect', 'nera:parry', 'hayate:hayate_special1', 'ganzo:launch']) expect(seen, q).toContain(q); expect(charge).toBeGreaterThan(10);
     let crush = 0; for (let g = 0; g < 6; g++) { const s = new Sim('ganzo', 'rex').gap(80), p = new CpuPlayer(0, 'normal', g + 1); for (let i = 0; i < 1500; i++) { s.b.hp = 1000; s.tick(p.next(s.s), k(1, s.b.facing)); } crush += count(s, 'crush'); } expect(crush).toBeGreaterThan(0);
   });
 });

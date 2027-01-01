@@ -3,7 +3,7 @@ import type { ShotEvent, ShotSkill, ShotTarget } from './shot';
 import type { MoveDef, Projectile, ProjectileKind } from './types';
 
 /**
- * 多段飛行物（KENJI 的蒼雷彈、RIN 的紫月氣功彈、REX 的烈焰氣功彈、VICTOR 的音速裂空波與十字音爆波）：速度、大小、段數與傷害都取自招式資料。
+ * 多段飛行物（NAGI 的龍捲、KENJI 的蒼雷彈、RIN 的紫月氣功彈、REX 的烈焰氣功彈、VICTOR 的音速裂空波與十字音爆波）：速度、大小、段數與傷害都取自招式資料。
  * 第一段用圓形掃掠判定；還有後續段時停在接觸點，每隔 gap 步爆開一次，爆炸範圍內沒有對手就落空。
  */
 const REACH = 900;
@@ -13,7 +13,7 @@ const skillOf = (m: MoveDef): ShotSkill => {
 };
 export const pulseSkill = skillOf;
 /** 由招式資料驅動的氣彈；彼此可以抵消 */
-export const isPulse = (k: ProjectileKind): k is 'pulse' | 'moon' | 'flame' | 'sonic' | 'cross' => k === 'pulse' || k === 'moon' || k === 'flame' || k === 'sonic' || k === 'cross';
+export const isPulse = (k: ProjectileKind): k is 'pulse' | 'moon' | 'flame' | 'sonic' | 'cross' | 'torrent' => k === 'torrent' || k === 'pulse' || k === 'moon' || k === 'flame' || k === 'sonic' || k === 'cross';
 
 const near = (b: ShotTarget['boxes'][number], x: number, y: number, r: number): boolean =>
   Math.hypot(Math.max(0, b.x - x, x - b.x - b.w), Math.max(0, b.y - y, y - b.y - b.h)) <= r;

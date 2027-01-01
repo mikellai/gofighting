@@ -101,10 +101,10 @@ test('訓練：實際鍵盤指令、R 重置、假人切換', async ({ page: p }
 
 test('招式指令表：十二位角色的四招都列出，文字不超出畫面，可切換雙方並逐層返回', async ({ page: p }) => {
   const names = { rex: ['烈焰氣功彈', '炎龍昇擊拳', '爆炎旋風踢', '飛龍烈焰踢', '迅雷連環踢', '烈焰疾走', '雙龍爆炎拳', '紅蓮炎龍亂舞'], rin: ['紫月氣功彈', '紫電連環腿', '月影旋風腿', '飛燕昇月踢', '月影步', '紫月氣功陣', '鳳凰亂舞'], kenji: ['蒼雷彈', '雷牙昇擊', '疾風雷旋踢', '震地雷掌', '蒼雷轟滅砲', '天雷極限拳'], victor: ['音速裂空波', '閃光翻月踢', '真空刃盾', '音速超載', '音爆颶風', '天空破滅閃'], luna: ['月影旋踢', '弦月升龍踢', '幻影突拳', '月刃俯衝', '幻月空襲', '月影集中', '銀月極速踢', '緋月破曉'], diego: ['重砲突拳', '震地腹拳', '雷霆上勾拳', '幻步閃拳', '極限迴旋拳', '拳王鬥氣', '百裂重砲拳', '拳王終極審判'],
-    nagi: ['霧切', '斂潮', '逆浪', '海天一線'], akane: ['赤帆突', '掃潮', '燕回', '朱潮千輪'], ganzo: ['鳴砧', '爐火', '鐵塔', '熔港落星'], sumire: ['藤風', '返花', '蝶返', '千藤夜宴'], hayate: ['牽錨', '潛礁', '風車', '碎潮風暴'], nera: ['船首撞', '逆舵', '破浪靴', '藍灣封鎖'] };
+    akane: ['赤帆突', '掃潮', '燕回', '朱潮千輪'], ganzo: ['鳴砧', '爐火', '鐵塔', '熔港落星'], sumire: ['藤風', '返花', '蝶返', '千藤夜宴'], hayate: ['牽錨', '潛礁', '風車', '碎潮風暴'], nera: ['船首撞', '逆舵', '破浪靴', '藍灣封鎖'] };
   const click = async (l: Locator): Promise<void> => { const r = (await l.boundingBox())!; await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(120); };
   const inside = async (): Promise<void> => { const right = await p.evaluate(() => { const f = document.getElementById('frame')!.getBoundingClientRect(); return Math.max(...[...document.querySelectorAll('#ui .t')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => (e.getBoundingClientRect().right - f.left) / f.width)); }); expect(right).toBeLessThan(0.98); };
-  for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego'], ['nagi', 'akane'], ['ganzo', 'sumire'], ['hayate', 'nera']] as const) {
+  for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego'], ['akane', 'nera'], ['ganzo', 'sumire'], ['hayate', 'nera']] as const) {
     await p.evaluate(([x, y]) => { __bw.session.setup = { mode: 'training', p1: x, p2: y, difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }, [a, b]);
     await p.waitForFunction((x) => { const g = __bw.game.scene; return g.isActive('Battle') && g.getScene('Battle').state.cfg.p1 === x; }, a); await p.waitForTimeout(200);
     await p.keyboard.press('Escape'); await click(p.getByText('查看招式', { exact: true }));
@@ -161,8 +161,8 @@ for (const [w, h] of [[1366, 768], [1920, 1080], [844, 390], [390, 844]] as cons
   if (mobile) {
     const u = L / 480, tap = (x: number, y: number): Promise<void> => turned ? p.touchscreen.tap(r.x + r.width - y * u, r.y + x * u) : p.touchscreen.tap(r.x + x * u, r.y + y * u); await tap(70, 165); await p.waitForTimeout(300); await waitScene(p, 'Select');
     for (let i = 0; i < 2; i++) { await tap(188, 65); await p.waitForTimeout(150); }
-    await waitScene(p, 'Battle'); await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'nagi', p2: 'luna', difficulty: 'normal' }; __bw.game.scene.getScene('Battle').go('Battle'); });   // 量四鍵面板；六鍵面板由 kenji.spec 檢查
-    await p.waitForFunction(() => __bw.game.scene.isActive('Battle') && __bw.game.scene.getScene('Battle').views?.[0]?.char === 'nagi'); await p.waitForTimeout(150);
+    await waitScene(p, 'Battle'); await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'akane', p2: 'luna', difficulty: 'normal' }; __bw.game.scene.getScene('Battle').go('Battle'); });   // 量四鍵面板；六鍵面板由 kenji.spec 檢查
+    await p.waitForFunction(() => __bw.game.scene.isActive('Battle') && __bw.game.scene.getScene('Battle').views?.[0]?.char === 'akane'); await p.waitForTimeout(150);
     const d = (await p.locator('.pad-dir').boundingBox())!, a = (await p.locator('.pad-atk').boundingBox())!;
     expect(d.width / 3).toBeGreaterThanOrEqual(44); expect(a.width / 2).toBeGreaterThanOrEqual(44);
     // 控制器疊在畫面兩側，不擋住底部的 POWER 量表

@@ -3,7 +3,7 @@ import { shotSkill } from '../core/projectiles';
 import { CHARS, moveOf } from '../data/moves';
 import { toMask } from './cpu';
 
-export type DummyMode = 'stand' | 'guard' | 'crouchGuard' | 'afterHit' | 'jump' | 'tech' | 'throw' | 'strike' | 'shoot';
+export type DummyMode = 'stand' | 'guard' | 'crouchGuard' | 'afterHit' | 'jump' | 'tech' | 'throw' | 'strike' | 'shoot' | 'parry' | 'clash';
 
 /** 訓練假人：同樣只輸出虛擬按鍵。 */
 export class TrainingDummy {
@@ -56,6 +56,14 @@ export class TrainingDummy {
       // 高速波離手後才跳會來不及，看到起手就先算好
       if (!q && m?.projectile) { const k = shotSkill({ kind: m.projectile, move: m.id }); eta = Math.max(0, m.startup - foe.moveT) + Math.max(0, Math.abs(me.x - foe.x) - k.offset) / k.speed; }
       return eta <= 26 && me.y === 0 ? toMask({ dir: 8 }, me.facing) : 0;
+    }
+    // 彈刀與對刀：只有具備該能力的角色會做，其餘照一般防禦
+    const cut = foe.state === 'attack' && foe.move ? moveOf(foe.char, foe.move) : null, ready = ['idle', 'walkF', 'walkB', 'crouch'].includes(me.state);
+    if (this.mode === 'parry' && CHARS[me.char].arts?.some((a) => a.duo)) {
+      if (cut?.blade && cut.kind === 'normal') return ready && foe.moveT === Math.max(1, cut.startup - 4) ? toMask({ dir: 6, btn: 'LP', also: 'MP' }, me.facing) : 0;
+    } else if (this.mode === 'clash' && CHARS[me.char].weapon) {
+      const btn = cut?.blade && cut.kind === 'normal' ? (cut.command.slice(-2) as AttackButton) : undefined;
+      if (btn) return ready && foe.moveT <= 2 ? toMask({ dir: cut!.id.startsWith('2') ? 2 : cut!.command[0] === '6' ? 6 : 5, btn }, me.facing) : 0;
     }
     if (this.mode === 'stand' || (this.mode === 'afterHit' && this.armed === 0)) return 0;
     // 氣功波飛近時同樣拉後防禦

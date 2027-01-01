@@ -46,6 +46,8 @@ python3 tools/art/build.py
 | `specials/luna_moonlight.webp` | 2700×2100，7 列 9 欄，每格 300×300 | LUNA 旋踢氣旋、升龍月牙、突進殘影、俯衝氣流、命中衝擊、集中氣場、終結爆發 | 正式（同上素材包） |
 | `specials/diego_arts_{p1,p2}.webp` | 23 組 207 格，單頁 4096×3760 | DIEGO 十二組中攻擊與腳鍵拳擊、五招特殊技、拳王鬥氣、三招方向技與兩招超必殺，兩配色；統一縮到每單位 2.5 像素，素材 ID 記於 `diego.json` 的 `arts` | 正式（取自 `provide_data/0101/DIEGO_Claude_Kit.zip`） |
 | `specials/diego_impact.webp` | 2700×2100，7 列 9 欄，每格 300×300 | DIEGO 直拳拳風、貼地震波、上勾拳勢、閃步殘影、命中爆發、鬥氣火環、終結爆發 | 正式（同上素材包） |
+| `specials/nagi_arts_{p1,p2}.webp`、`nagi_{p1,p2}.webp` | 26 組 234 格，單頁不超過 4096 | NAGI 十二組普通技、六招特殊技、怒濤、彈刀、四招方向技與兩招超必殺，兩配色；其中 18 格未播放，編號在 `nagi.json` 的 `spare` | 正式（取自 `provide_data/0101/NAGI_Claude_Kit.zip`） |
+| `specials/nagi_tide.webp` | 11 列 9 欄，每格 300×300 | NAGI 十一組特效 99 格：刀光、龍捲、昇月、裂地、火花、怒濤、海浪與交叉斬 | 正式（同上素材包） |
 | `specials/rex_flame.webp` | 透明 | 烈焰氣功彈本體，裁自 S1 第 7 格 | 正式（同上） |
 | `specials/rin_moon.webp` | 透明 | 紫月氣功彈本體 | 正式（同上） |
 | `specials/kenji_pulse.webp` | 透明 | 蒼雷彈本體 | 正式（同上） |
@@ -107,6 +109,13 @@ python3 tools/art/build.py
 | DIEGO 專屬語音與拳擊音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
 | DIEGO 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
 
+## NAGI 待補素材
+
+| 項目 | 目前做法 | 位置 |
+|---|---|---|
+| NAGI 專屬語音、刀刃碰撞與彈刀音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| NAGI 摔技、受擊、倒地 | 沿用原本兵器角色圖集 | `public/assets/tide/nagi/` |
+
 ## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
 
 | 檔案 | 內容 |
@@ -158,6 +167,7 @@ python3 tools/art/build.py
 - VICTOR 六鍵圖頁：`tools/art/painted/victor6.py`，由 `specials.py victor` 一併產生；`SEQ` 的步數要與 `src/data/victor.ts` 對應，各組倍率在 `HEAD`，原圖人物畫得較小的格在 `FIX` 逐格放大，把離地高度畫進定位點的格列在 `GROUND`。特效圖集依清單定位點置中。
 - LUNA 六鍵圖頁：`tools/art/painted/luna6.py`，由 `specials.py luna` 一併產生；`SEQ` 的步數要與 `src/data/luna.ts` 對應。清單中的空中格定位點在身體中心，離地高度逐格記在 `LIFT`，貼地的格列在 `GROUND`，人物較小的格在 `FIX` 放大。
 - DIEGO 六鍵圖頁：`tools/art/painted/diego6.py`，由 `specials.py diego` 一併產生；`SEQ` 的步數要與 `src/data/diego.ts` 對應，各組倍率在 `HEAD`，把離地高度畫進定位點的格列在 `GROUND`。輸出時會清掉出拳格周圍的淡色雜點。輕拳與重拳沿用原本圖頁。
+- NAGI 六鍵圖頁：單獨執行 `python3 tools/art/painted/nagi6.py`（不經 `specials.py`），同時輸出 `src/data/nagiblades.ts`（每格刀根與刀尖座標，請勿手改）；`SEQ` 的步數要與 `src/data/nagi.ts` 對應。
 - REX `special1` 與 RIN `special2` 的補間格（mid-18～23）與步數取自 `provide_data/Breakwater_Duo/`，請勿移動或改名。
 - 載入時由 `src/services/specials.ts` 接在基本圖集後面。這些動作標示 `exact`，影格步數與 `src/data/moves.ts` 的起手／有效／收招逐步對應；改時間時兩邊要一起改，測試會檢查。
 - 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。

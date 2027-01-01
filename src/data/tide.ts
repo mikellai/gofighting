@@ -1,8 +1,9 @@
+import { NAGI } from './nagi';
 import { FAN, QUAKE } from '../core/tideshots';
 import type { AttackButton, CharDef, GuardClass, HitSegment, MoveDef, Rect, Stance, TideId } from '../core/types';
 
 /**
- * 六位兵器角色。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
+ * 五位四鍵兵器角色（NAGI 已升級為六鍵，見 nagi.ts）。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
  * 素材包的 reach 是雙方腳底中心的距離；這裡的攻擊框對齊圖上的兵器，其餘由前移補足：框的前緣＋前移＋身體半寬 18 ≈ reach。
  * 兵器、鎖鏈與衣襬都不算受擊框，limb 只涵蓋握兵器的手臂。
  */
@@ -73,18 +74,6 @@ const IDS: CharDef['normals'] = {
   stand: { LP: '5LP', HP: '5HP', LK: '5LK', HK: '5HK' }, crouch: { LP: '2LP', HP: '2HP', LK: '2LK', HK: '2HK' }, air: { LP: 'jLP', HP: 'jHP', LK: 'jLK', HK: 'jHK' },
 };
 
-const NAGI: CharDef = {
-  id: 'nagi', name: 'NAGI', style: '凪・太刀　拔刀反擊', hp: 1000, walkF: 1.6, walkB: 1.2, normals: IDS,
-  ...kit('nagi', { light: 84, heavy: { reach: 105, startup: 13, recovery: 23, stop: 12 }, hk: 11, hkReach: 100 }, {
-    motions: [[QCF, 'LP'], [QCB, 'HP'], [DP, 'HP']],
-    s: [
-      { name: '霧切', command: '236+LP', ...span(10, 5, 32), guard: 'mid', box: [10, -120, 68, 56], hits: [seg(1, 5, 96, 12, false, { tip: [78, -98] })], motion: { from: 5, to: 13, dx: 36 }, counter: 1.3, note: '打中出招中的對手 1.3 倍擊倒' },
-      { name: '斂潮', command: '214+HP', ...span(13, 5, 35), guard: 'mid', box: [8, -96, 86, 66], hits: [seg(1, 5, 130, 15, true, { tip: [92, -66] })], motion: { from: 14, to: 18, dx: 32 }, hitstop: 13, hold: { at: 12, max: 42, min: 0.8, full: 1.25 }, counter: 1.2, note: '按住納刀蓄力，放開拔刀；可反擊' },
-      { name: '逆浪', command: '623+HP', ...rise(7, 29, 6, 20), guard: 'mid', box: [2, -152, 68, 112], hits: [seg(1, 5, 98, 12, true, { tip: [66, -132] })], motion: { from: 5, to: 12, dx: 24 }, note: '出招無敵，斜上挑斬對空，擊倒' },
-    ],
-    super: finale('海天一線', 'Horizon Sever', [[29, 335]], [0, -124, 128, 104], [15, 24, 70], '滿能量，踏步橫斬，收刀後才結算'),
-  }),
-};
 const AKANE: CharDef = {
   id: 'akane', name: 'AKANE', style: '茜・薙刀　長距離牽制', hp: 960, walkF: 1.5, walkB: 1.2, normals: IDS,
   ...kit('akane', { light: 118, heavy: { reach: 147, startup: 18, recovery: 29, stop: 13, sweet: { from: 88, weak: 0.55 } }, hk: 14, hkReach: 134 }, {
