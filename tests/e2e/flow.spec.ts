@@ -166,7 +166,7 @@ for (const [w, h] of [[1366, 768], [1920, 1080], [844, 390], [390, 844]] as cons
     const d = (await p.locator('.pad-dir').boundingBox())!, a = (await p.locator('.pad-atk').boundingBox())!;
     expect(d.width / 3).toBeGreaterThanOrEqual(44); expect(a.width / 2).toBeGreaterThanOrEqual(44);
     // 控制器疊在畫面兩側，不擋住底部的 POWER 量表
-    const meter = await p.evaluate(() => { const pad = document.querySelector('.pad-dir')!, q = __bw.layout.local(document.getElementById('frame'), 0, 0), k = pad.getBoundingClientRect(), z = __bw.layout.turned ? __bw.layout.toLogical(k.left, k.top) : __bw.layout.toLogical(k.left, k.bottom); return [q.w > q.h, z.y]; }); expect(meter[0]).toBe(true); expect(meter[1]).toBeLessThan(253);
+    const meter = await p.evaluate(() => { const pad = document.querySelector('.pad-dir svg')!, q = __bw.layout.local(document.getElementById('frame'), 0, 0), k = pad.getBoundingClientRect(), z = __bw.layout.turned ? __bw.layout.toLogical(k.left, k.top) : __bw.layout.toLogical(k.left, k.bottom); return [q.w > q.h, z.y]; }); expect(meter[0]).toBe(true); expect(meter[1]).toBeLessThan(253);
     // 同時按方向與攻擊，再 pointercancel
     const fire = (sel: string, type: string, id: number, x: number, y: number): Promise<void> => p.locator(sel).dispatchEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true });
     await fire('.pad-dir', 'pointerdown', 11, ...(turned ? [d.x + d.width / 2, d.y + d.height - 8] as const : [d.x + d.width - 8, d.y + d.height / 2] as const)); await fire('.pad-atk', 'pointerdown', 12, turned ? a.x + a.width - 20 : a.x + 20, a.y + 20);

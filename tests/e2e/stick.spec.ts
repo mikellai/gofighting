@@ -14,6 +14,9 @@ for (const [w, h] of [[844, 390], [390, 844]] as const) test(`固定搖桿 ${w}�
   const bits = (): Promise<number> => p.evaluate(() => __bw.input.touch.peek()), knob = (): Promise<number[]> => p.evaluate(() => { const s = (document.querySelector('.pad-dir b') as HTMLElement).style; return [parseFloat(s.left) - 50, parseFloat(s.top) - 50]; });
   // 看得到的底盤約 93 px，觸控範圍維持 140 px
   const ring = (await p.locator('.pad-dir svg').boundingBox())!; expect(ring.width).toBeCloseTo(93, 0); expect(box.width).toBeCloseTo(140, 0);
+  // 右側按鍵：看得到的圓圈約 41 px（原本的 2/3），觸控範圍仍有 44 px 以上；搖桿離左緣 24 px
+  const pads = await p.evaluate(() => ({ dot: parseFloat(getComputedStyle(document.querySelector('.pad-six i')!, '::before').width), left: parseFloat(getComputedStyle(document.querySelector('.pad-dir')!).left), cells: [...document.querySelectorAll<HTMLElement>('.pad-six i, .pad-throw')].map((e) => Math.min(e.offsetWidth, e.offsetHeight)) }));
+  expect(pads.dot).toBeCloseTo(41, 0); expect(pads.left).toBe(24); expect(Math.min(...pads.cells)).toBeGreaterThanOrEqual(44);
   await touch('touchStart', at(0, 0)); await expect.poll(bits).toBe(0);
   for (const [dx, dy, b] of [[1, 0, 8], [1, 1, 10], [0, 1, 2], [-1, 1, 6], [-1, 0, 4], [-1, -1, 5], [0, -1, 1], [1, -1, 9]] as const) { await touch('touchMove', at(dx * 45, dy * 45)); await expect.poll(bits).toBe(b); const k = await knob(); expect(k.map(Math.round).map(Math.sign)).toEqual([dx, dy]); }
   // 滑出底盤仍維持方向，搖桿頭停在邊緣

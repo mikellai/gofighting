@@ -122,7 +122,7 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 #touch small { font-size: 10px; opacity: .75; font-weight: 500; }
 #touch [hidden] { display: none; }
 .pad-dir, .pad-atk, .pad-six, .pad-easy, .pad-pause, .pad-throw { position: absolute; pointer-events: auto; touch-action: none; }
-.pad-dir { left: calc(var(--sl) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; }
+.pad-dir { left: calc(var(--sl) + 24px); bottom: calc(var(--sb) + 12px); width: 140px; height: 140px; }
 .pad-dir { opacity: .8; }
 .pad-dir.held { opacity: 1; }
 /* 觸控範圍比看得到的底盤大一圈（底盤為 2/3），拇指稍微偏離也能操作。透明搖桿：底盤只有細圈與方向記號，搖桿頭跟著手指 */
@@ -131,34 +131,40 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 .pad-dir path { fill: rgba(255, 255, 255, .4); }
 .pad-dir b { position: absolute; left: 50%; top: 50%; width: 28%; height: 28%; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .42), rgba(200, 214, 255, .16) 70%); border: 1.5px solid rgba(255, 255, 255, .5); }
 .pad-dir.on b { background: radial-gradient(circle at 38% 32%, rgba(255, 206, 168, .6), rgba(255, 135, 72, .32) 70%); border-color: rgba(255, 190, 140, .8); }
-.pad-atk { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 140px; height: 140px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); gap: 8px; }
-.pad-atk i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: rgba(16, 22, 44, .16); border: 1.5px solid; text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }
-.pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { border-color: rgba(255, 135, 72, .55); }
-.pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { border-color: rgba(66, 223, 207, .55); }
-#touch [data-bit].on { background: rgba(255, 135, 72, .5); color: #fff; }
-.pad-throw { right: calc(var(--sr) + 154px); bottom: calc(var(--sb) + 26px); width: 60px; height: 60px; padding: 0; border-radius: 50%; border: 1.5px solid rgba(255, 198, 74, .55); background: rgba(16, 22, 44, .16); color: rgba(255, 240, 202, .85); text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; font: 700 17px/1.1 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
+/* 右側按鍵：看得到的圓圈約為原本的 2/3，畫在 ::before；格子本身是觸控範圍，至少 44px，彼此相連不留空隙 */
+.pad-atk { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 100px; height: 100px; display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+.pad-atk i, .pad-six i, .pad-easy i { position: relative; z-index: 0; }
+.pad-atk i::before, .pad-six i::before, .pad-easy i::before, .pad-throw::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: var(--dot); height: var(--dot); transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--ring); background: var(--fill, rgba(16, 22, 44, .16)); }
+.pad-atk i { --dot: 44px; font: 700 12px/1.15 ui-monospace, Menlo, monospace; text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }
+.pad-atk i[data-bit="32"], .pad-atk i[data-bit="128"] { --ring: rgba(255, 135, 72, .55); }
+.pad-atk i[data-bit="16"], .pad-atk i[data-bit="64"] { --ring: rgba(66, 223, 207, .55); }
+#touch [data-bit].on { --fill: rgba(255, 135, 72, .5); color: #fff; }
+.pad-throw { z-index: 0; --dot: 40px; --ring: rgba(255, 198, 74, .55); right: calc(var(--sr) + 112px); bottom: calc(var(--sb) + 26px); width: 46px; height: 46px; padding: 0; border: 0; background: none; color: rgba(255, 240, 202, .85); text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; font: 700 13px/1.1 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; }
 /* 六鍵：上排拳、下排腳。摔技鍵移到面板上方，避免與左側搖桿重疊 */
-.pad-six { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 204px; height: 136px; display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); gap: 8px; }
-.pad-easy { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 236px; height: 122px; display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); gap: 6px; }
-.pad-six i, .pad-easy i { border-radius: 50%; font: 700 15px/1.15 ui-monospace, Menlo, monospace; background: rgba(16, 22, 44, .16); border: 1.5px solid rgba(66, 223, 207, .55); text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }
-.pad-easy i { font: 700 12px/1.15 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; border-color: rgba(120, 190, 255, .6); touch-action: none; }
+.pad-six { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 141px; height: 94px; display: grid; grid-template: repeat(2, 1fr) / repeat(3, 1fr); }
+.pad-easy { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 26px); width: 176px; height: 90px; display: grid; grid-template: repeat(2, 1fr) / repeat(4, 1fr); }
+.pad-six i, .pad-easy i { --dot: 41px; --ring: rgba(66, 223, 207, .55); font: 700 12px/1.15 ui-monospace, Menlo, monospace; text-shadow: 0 1px 3px #0a0f1c, 0 0 2px #0a0f1c; }
+.pad-easy i { --dot: 38px; --ring: rgba(120, 190, 255, .6); font: 700 10px/1.15 "PingFang TC", "Noto Sans TC", system-ui, sans-serif; touch-action: none; }
 .pad-easy i[hidden] { display: none; }
 /* 五招角色：上排五顆招式鍵，下排四顆 */
-.pad-easy.five { width: 262px; grid-template: repeat(2, 1fr) / repeat(20, 1fr); gap: 6px 2px; }
+.pad-easy.five { width: 220px; grid-template: repeat(2, 1fr) / repeat(20, 1fr); }
 .pad-easy.five i { grid-column: span 4; }
 .pad-easy.five [data-key="P"], .pad-easy.five [data-key="K"], .pad-easy.five [data-key="CH"], .pad-easy.five [data-key="SP"] { grid-column: span 5; }
-#touch .pad-easy small { font-size: 9px; white-space: nowrap; }
-.pad-six i[data-bit="256"], .pad-six i[data-bit="512"] { border-color: rgba(255, 214, 102, .6); }
-.pad-six i[data-bit="32"], .pad-six i[data-bit="128"] { border-color: rgba(255, 135, 72, .55); }
-#touch .pad-easy .on { background: rgba(90, 170, 255, .5); color: #fff; }
-.pad-throw small { display: block; font-size: 9px; }
+#touch .pad-atk small, #touch .pad-six small { font-size: 8.5px; }
+#touch .pad-easy small { font-size: 7.5px; white-space: nowrap; }
+.pad-six i[data-bit="256"], .pad-six i[data-bit="512"] { --ring: rgba(255, 214, 102, .6); }
+.pad-six i[data-bit="32"], .pad-six i[data-bit="128"] { --ring: rgba(255, 135, 72, .55); }
+#touch .pad-easy .on { --fill: rgba(90, 170, 255, .5); color: #fff; }
+#touch .pad-throw small { display: block; font-size: 7.5px; }
 .pad-pause { left: calc(var(--sl) + 54px); top: calc(var(--st) + 10px); width: 46px; height: 46px; border-radius: 8px; border: 1px solid #39355a; background: #1b2440; color: #fff0ca; font-size: 16px; }
 .portrait #stage { flex-direction: column; justify-content: flex-start; }
 .portrait #frame { margin-top: 5vh; }
-.portrait .pad-dir, .portrait .pad-atk { bottom: calc(var(--sb) + 40px); width: 160px; height: 160px; }
-.portrait .pad-throw { bottom: calc(var(--sb) + 40px); right: calc(var(--sr) + 176px); }
+.portrait .pad-dir { bottom: calc(var(--sb) + 26px); width: 160px; height: 160px; }
+.portrait .pad-atk { bottom: calc(var(--sb) + 40px); width: 112px; height: 112px; }
+.portrait .pad-atk i { --dot: 50px; }
+.portrait .pad-throw { bottom: calc(var(--sb) + 40px); right: calc(var(--sr) + 124px); }
 .portrait .pad-six, .portrait .pad-easy { bottom: calc(var(--sb) + 40px); }
-.portrait.wide-pad .pad-throw { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 190px); width: 52px; height: 52px; }
+.portrait.wide-pad .pad-throw { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + 142px); }
 .portrait .pad-pause { left: calc(50% - 23px); top: auto; bottom: calc(var(--sb) + 210px); }
 /* iPhone 橫拿：讓文件可以捲動，Safari 才會收起網址列；遊戲固定在視窗上，不跟著捲 */
 html.tall, html.tall body { height: auto; overflow: visible; }
@@ -172,9 +178,10 @@ html.tall body { height: 300vh; }
 @media (prefers-reduced-motion: reduce) { #swipe i { animation: none; } }
 #rotate { font-size: 13px; color: #9aa6c8; margin: 14px 0; }
 /* 橫向：半透明疊在滿版畫面上，讓出底部的 POWER 量表；暫停鍵放在兩條量表之間 */
-body:not(.portrait) .pad-dir, body:not(.portrait) .pad-atk, body:not(.portrait) .pad-six, body:not(.portrait) .pad-easy { bottom: calc(var(--sb) + var(--u) * 20); }
+body:not(.portrait) .pad-dir { bottom: calc(var(--sb) + var(--u) * 13); }
+body:not(.portrait) .pad-atk, body:not(.portrait) .pad-six, body:not(.portrait) .pad-easy { bottom: calc(var(--sb) + var(--u) * 20); }
 body:not(.portrait) .pad-throw { bottom: calc(var(--sb) + var(--u) * 20); }
-body:not(.portrait).wide-pad .pad-throw { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + var(--u) * 20 + 144px); width: 50px; height: 50px; font-size: 15px; }
+body:not(.portrait).wide-pad .pad-throw { right: calc(var(--sr) + 6px); bottom: calc(var(--sb) + var(--u) * 20 + 98px); }
 body:not(.portrait) .pad-pause { left: calc(50% - 22px); top: auto; bottom: calc(var(--sb) + 4px); width: 44px; height: 44px; opacity: .78; }
 
 /* 超必殺招名：書法感粗明體，底下一道斜切的紅色筆刷 */
