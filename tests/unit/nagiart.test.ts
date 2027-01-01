@@ -14,7 +14,7 @@ const read = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
 // 清單取自 provide_data/0101/NAGI_Claude_Kit.zip 的 nagi_manifest.json
 const RAW = read<Kit[] | { animations: Kit[] }>('tests/unit/fixtures/nagi_manifest.json'), KIT = Array.isArray(RAW) ? RAW : RAW.animations;
 type Sheet = SpecialsManifest & { ids: string[]; spare: string[] | Record<string, string>; fxBox: Record<string, number> };
-const SP = read<Sheet>('public/assets/specials/nagi.json'), M = mergeSpecials(tideManifest(read<TideMotion>('public/assets/tide/nagi/motion.json')), SP), IDS = [...SP.ids, ...SP.arts!.ids!], off = M.rects.length - IDS.length, idOf = (f: number): string => IDS[f - off] ?? '';
+const SP = read<Sheet>('public/assets/specials/nagi.json'), M = mergeSpecials(tideManifest(read<TideMotion>('public/assets/tide/nagi/motion.json')), SP), ALL = [...SP.ids, ...SP.arts!.ids!], off = M.rects.length - ALL.length, IDS = ALL.filter((id) => !id.startsWith('idle')), idOf = (f: number): string => ALL[f - off] ?? '';
 const BODY = KIT.filter((q) => q.frames.some((f) => 'bladeVisible' in f));
 
 describe('NAGI 素材包：26 組動作 234 格、11 組特效 99 格', () => {
@@ -32,6 +32,14 @@ describe('NAGI 素材包：26 組動作 234 格、11 組特效 99 格', () => {
     for (const m of Object.values(CHARS.nagi.moves)) if (m.blade && NAGI_BLADES[m.blade]) { const a = M.anims[m.anim ?? m.id], n = (p: string): number => a.frames.filter((f) => f.phase === p).length, t = NAGI_BLADES[m.blade]; expect([t.s.length, t.a.length, t.r.length], m.id).toEqual([n('s'), n('a'), n('r')]); expect(t.a.every((b) => b !== null), m.id).toBe(true); for (let k = m.startup + 1; k <= m.startup + m.active; k++) expect(a.frames[attackFrame(a, m.startup, m.active, m.recovery, k)].phase).toBe('a'); }
   });
   it('地面動作的腳底與待機對齊，站高和待機相近', () => {
-    const H = M.pivots[M.anims.idle.frames[0].f][1] * M.scales![M.anims.idle.frames[0].f]; for (const id of ['stand_mp', 'stand_hp', 'S1', 'CH', 'SP1']) { const i = IDS.indexOf(`${id}-8`); expect(i, id).toBeGreaterThanOrEqual(0); const h = M.pivots[i + off][1] * M.scales![i + off]; expect(h / H, id).toBeGreaterThan(0.8); expect(h / H, id).toBeLessThan(1.25); }
+    const H = M.pivots[M.anims.idle.frames[0].f][1] * M.scales![M.anims.idle.frames[0].f]; for (const id of ['stand_mp', 'stand_hp', 'S6', 'CH', 'SP1']) { const i = ALL.indexOf(`${id}-8`); expect(i, id).toBeGreaterThanOrEqual(0); const h = M.pivots[i + off][1] * M.scales![i + off]; expect(h / H, id).toBeGreaterThan(0.8); expect(h / H, id).toBeLessThan(1.25); }
+  });
+  it('待機各格是同一張圖：尺寸、倍率與定位點相同，站著時不會忽大忽小', () => {
+    const q = M.anims.idle.frames.map(({ f }) => ({ size: M.rects[f].slice(2, 4), scale: M.scales![f], pivot: M.pivots[f] })); expect(new Set(M.anims.idle.frames.map((f) => f.f)).size).toBe(3); for (const x of q) expect(x).toEqual(q[0]);
+    expect(M.anims.walkF.frames[0].f).toBe(Object.keys(read<TideMotion>('public/assets/tide/nagi/motion.json').frames).indexOf('breathe'));
+  });
+  it('站姿起手與待機等高，相差不超過 10%', () => {
+    const tall = (f: number): number => M.pivots[f][1] * M.scales![f], H = tall(M.anims.idle.frames[0].f);
+    for (const id of ['stand_mp', 'stand_mk', 'stand_hp', 'CMD1', 'CMD3', 'CMD4', 'S1', 'S2', 'S4', 'S6', 'CH', 'SP1', 'SP2_A']) expect(Math.abs(tall(ALL.indexOf(`${id}-0`) + off) / H - 1), id).toBeLessThan(0.1);
   });
 });

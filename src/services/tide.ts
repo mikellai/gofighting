@@ -9,6 +9,10 @@ export interface TideMotion {
 }
 /** 素材包以身高約 132 作畫，放大到與其他角色並肩 */
 export const TIDE_SIZE = 1.05;
+/** NAGI 原圖各姿勢的頭身大小不一，校正到與待機相同（1 為不變） */
+const BODY: Partial<Record<TideId, Record<string, number>>> = { nagi: { idle: 1.04, stride: 1.02, pass: 0.99, guard: 1, crouch: 0.92, apex: 1.06, ascend: 1.02, land: 0.96, retract: 0.94, smash: 0.94, follow: 0.94, kneel: 0.92 } };
+/** NAGI 待機改用同一張圖起伏（見 specials/nagi.json），走路與起身也從那張圖接起 */
+const SWAP: Partial<Record<TideId, Record<string, string>>> = { nagi: { idle: 'breathe' } };
 export const tideFx = (n: string): string => `tide_${n}`;
 /** 共用的命中、防禦、塵土；NAGI 改用自己的特效圖集；HAYATE 另有鎖鏈與鐮頭 */
 export const tideFxNames = (c: TideId): string[] => c === 'nagi' ? [] : [c, 'hit', 'guard', 'dust', ...(c === 'hayate' ? ['chain', 'sickle'] : [])];
@@ -26,7 +30,7 @@ const normals = (c: TideId): Record<string, readonly [string, string, string]> =
 
 export function tideManifest(d: TideMotion): FighterManifest {
   const c = d.id, keys = Object.keys(d.frames), at = (k: string): number => { const i = keys.indexOf(k); if (i < 0) throw new Error(`${c} 缺少影格 ${k}`); return i; };
-  const make = (f: Phase, loop = false): AnimDef => ({ loop, exact: true, events: [], frames: f.map(([k, ticks]) => ({ f: at(k), phase: '-', ticks })) });
+  const make = (f: Phase, loop = false): AnimDef => ({ loop, exact: true, events: [], frames: f.map(([k, ticks]) => ({ f: at(SWAP[c]?.[k] ?? k), phase: '-', ticks })) });
   const clip = (n: string, loop = d.clips[n].loop): AnimDef => make(d.clips[n].frames.map((f) => [f.key, f.ticks] as const), loop);
   const one = (k: string, ticks = 6): AnimDef => make([[k, ticks]], true);
   const anims: Record<string, AnimDef> = {
@@ -47,6 +51,6 @@ export function tideManifest(d: TideMotion): FighterManifest {
   const F = keys.map((k) => d.frames[k]), path = (s: string): string[] => d.pages.map((p) => `tide/${c}/${p.file.replace('.webp', `${s}.webp`)}`);
   return {
     name: c, status: 'tide', cell: 0, pivot: [0, 0], filter: 'linear', textures: { p1: path(''), p2: path('_p2') },
-    rects: F.map((f) => [f.x, f.y, f.w, f.h, f.page]), pivots: F.map((f) => [f.pivotX, f.pivotY]), scales: F.map((f) => f.scale * TIDE_SIZE), anims,
+    rects: F.map((f) => [f.x, f.y, f.w, f.h, f.page]), pivots: F.map((f) => [f.pivotX, f.pivotY]), scales: keys.map((k) => d.frames[k].scale * TIDE_SIZE * (BODY[c]?.[k] ?? 1)), anims,
   };
 }
