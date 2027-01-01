@@ -76,9 +76,11 @@ export interface ChargeSpec { levels: readonly number[]; boosted: readonly numbe
 export type RushKey = readonly [at: number, cel: number, lift: number, foe: GrapplePose, gap: number, foeLift: number];
 export interface RushSpec { track: readonly RushKey[]; /** 各段傷害的步數 */ beats: readonly number[]; damage: readonly number[]; free: number;
   /** 在空中鎖定時，原本的高度由第 from 步到第 to 步逐漸歸零 */
-  sink?: { from: number; to: number };
+  sink?: { from: number; to: number; /** 只有攻方在空中，守方維持 track 指定的高度 */ own?: boolean };
   /** 守方沒有專屬連打受擊圖時，輪流使用既有的各種受擊姿勢 */
   vary?: boolean;
+  /** 最後一擊把守方打飛的初速 [遠離攻方, 向上為負]；省略時直接倒地 */
+  blast?: readonly [number, number];
 }
 
 export interface MoveDef {
@@ -141,8 +143,20 @@ export interface MoveDef {
   fuse?: string; pose?: string;
   /** 融合動作：由融合那一步起，以剩下的收招時間播完整組圖 */
   resume?: boolean;
-  /** 空中摔：水平距離、高低差上限與抓住後的鎖定演出 */
-  airGrab?: { reach: number; height: number; hold: string };
+  /** 空中摔：水平距離、高低差上限與抓住後的鎖定演出。ground 為由空中抓站在地面的對手 */
+  airGrab?: { reach: number; height: number; hold: string; ground?: boolean };
+  /** 第 1～armor 步能吸收一次普通攻擊：照樣扣血，但不會被打斷；擋不了摔技、特殊技與超必殺 */
+  armor?: number;
+  /** 第 from～to 步（含）飛行物打不到；拳腳、摔技與範圍招仍然有效，飛行物也不會被銷毀 */
+  shotproof?: { from: number; to: number };
+  /** 空中招：第 at 步起以這個速度移動，在此之前停住。straight 為不受重力的直線俯衝；near 為最近前進到離對手這麼近 */
+  leap?: { at: number; vx: number; vy: number; straight?: boolean; near?: number };
+  /** 空中招落地後接續的地面動作；沿用同一次出招 */
+  landTo?: string;
+  /** 空中招離地至少這麼高才能發動 */
+  minHeight?: number;
+  /** 空襲：第 from 步起可輸入一次分支。low 為按住下再按腳，優先於 kick */
+  branch?: { from: number; low: string; kick: string; grab: string };
   /** 命中後把對手撞上場邊再反彈，每套連段一次 */
   bounce?: boolean;
   pulse?: PulseSpec;
@@ -197,6 +211,8 @@ export interface ArtDef {
   key: 'P' | 'K';
   /** 對應的觸控捷徑位元 */
   shortcut: number;
+  /** 走捷徑時改認的鍵；兩招超必殺都用腳時，以此分辨短按與長按 */
+  quick?: 'P' | 'K';
   super?: boolean;
   ground: Partial<Record<ArtVersion, string>>;
   air?: Partial<Record<ArtVersion, string>>;
@@ -220,6 +236,8 @@ export interface CharDef {
   walkF: number; walkB: number;
   /** 前跳的水平速度倍率；省略為 1 */
   jump?: number;
+  /** 前衝距離倍率；省略為 1 */
+  dashRate?: number;
   /** 攻擊鍵配置；省略為 legacy4 */
   layout?: Layout;
   normals: Record<Stance, Record<LegacyButton, string> & Partial<Record<AttackButton, string>>>;
@@ -239,6 +257,8 @@ export interface CharDef {
   overload?: boolean;
   /** 空中輕拳＋輕腳 */
   airThrow?: string;
+  /** 同時按住兩鍵蓄力：各等級的步數與放開後的招式；見 core/wind.ts */
+  wind?: { keys: readonly [AttackButton, AttackButton]; levels: readonly number[]; moves: readonly string[] };
   /** 舊招式編號對應的新招式 */
   alias?: Readonly<Record<string, string>>;
   /** 命中後可取消的步數；省略為 CANCEL_WINDOW */
@@ -269,6 +289,9 @@ export interface Buffered {
   /** 輕拳＋輕腳同按；可行動時優先於單鍵 */
   grab?: 'front' | 'back';
 }
+
+/** 雙鍵蓄力：已按住的步數（0 為沒有配對）、兩鍵各自按下後的步數、等待出招的放開事件、剛由可行動狀態出手的編號 */
+export interface WindState { n: number; age: [number, number]; release: { move: string; ttl: number } | null; fresh: number }
 
 export interface FighterState {
   char: CharId;
@@ -336,8 +359,14 @@ export interface FighterState {
   /** 由摔技配對指定的姿勢；有值時位置與動作都由配對管理 */
   throwPose: GrapplePose | null;
   guarding: boolean;
+  /** 由空中抓住地面對手時的離地高度；只在那段鎖定演出使用 */
+  lockY?: number;
   /** 方向蓄力；沒有蓄力技的角色為 null */
   sonic: ChargeState | null;
+  /** 雙鍵蓄力；沒有這種招式的角色為 null */
+  wind: WindState | null;
+  /** 已用過抗擊的那次出招編號 */
+  armored?: number;
   /** 自己正在承受的連段 */
   comboHits: number; comboDamage: number;
   lastDamage: number;
@@ -380,7 +409,7 @@ export interface MatchState {
 export interface ShotTag { kind: ProjectileKind; dir: 1 | -1 }
 export interface AreaTag { char: SuperId; index: number; dir: 1 | -1 }
 export type SimEvent =
-  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; combo: number; ko: boolean; /** 打中出招中的對手，傷害加成 */ counter?: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
+  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; combo: number; ko: boolean; /** 打中出招中的對手，傷害加成 */ counter?: boolean; /** 被抗擊吸收，對手沒有硬直 */ armor?: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
   | { type: 'block'; attacker: 0 | 1; x: number; y: number; heavy: boolean; chip: number; move: string; shot?: ShotTag; area?: AreaTag }
   /** 蓄滿的重擊打穿防禦：不扣血，守方長時間硬直 */
   | { type: 'crush'; attacker: 0 | 1; x: number; y: number }

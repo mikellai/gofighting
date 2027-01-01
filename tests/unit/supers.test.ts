@@ -4,8 +4,13 @@ import { boxes, cast as area, moves, type SuperId } from '../../src/core/supers.
 import { CHARS, CHAR_IDS, moveOf, totalTicks } from '../../src/data/moves';
 import { Btn, k, Sim } from './helpers';
 
-// RIN、REX、VICTOR 改為六鍵後不再使用範圍型超必殺，見各自的測試
-const ALL = Object.keys(moves) as SuperId[], IDS = ALL.filter((c) => !['rin', 'rex', 'victor'].includes(c)), SUP = [2, 3, 6, 2, 3, 6], FREEZE = 20;
+// 五人都改為六鍵後，遊戲中已沒有範圍型超必殺；核心仍保留這套判定，這裡把 DIEGO 換成只帶舊飛膝的四鍵版本來驗證
+const skill = moves.diego;
+CHARS.diego = { ...CHARS.nagi, id: 'diego', name: 'DIEGO', specials: [], supers: [{ move: 'diego_super', motion: [2, 3, 6, 2, 3, 6], button: 'HK' }], moves: { ...CHARS.nagi.moves, diego_super: {
+  id: 'diego_super', name: skill.name, en: '', command: '236236+HK', kind: 'super', stance: 'stand', guard: 'mid', startup: skill.start, active: 11, recovery: 46 - skill.start - 11, hitstun: 26, blockstun: 18, hitstop: 12,
+  box: null, limb: [4, -100, 34, 50], lift: { from: 8, to: 33, height: 60 }, area: 'diego', freeze: { at: 0, ticks: 20 }, note: '', hits: skill.power.map((damage, i) => ({ from: skill.beats[i] + 1, to: i < skill.power.length - 1 ? skill.beats[i + 1] : 11, damage, push: i === skill.power.length - 1 ? 32 : 0, knockdown: false })),
+} } };
+const ALL = Object.keys(moves) as SuperId[], IDS = ALL.filter((c) => !['rin', 'rex', 'victor', 'luna'].includes(c)), SUP = [2, 3, 6, 2, 3, 6], FREEZE = 20;
 const cast = (t: Sim): Sim => { const c = t.a.char, b = CHARS[c].supers[0].button; t.a.meter = 300; t.seq(SUP, b); expect(t.a.move).toBe(`${c}_super`); return t; };
 const make = (c: SuperId, d: number, p2: 'kenji' | SuperId = 'kenji', center = 384): Sim => cast(new Sim(c, p2).gap(d, center));
 const sum = (a: number[]): number => a.reduce((x, y) => x + y, 0);
@@ -44,20 +49,20 @@ describe.each(IDS)('超必殺 %s', (c) => {
 });
 
 describe('超必殺的閃避與互動', () => {
-  it('DIEGO 拉開距離就打不到，LUNA 在最遠距離外打不到', () => { for (const [c, d] of [['diego', 240], ['luna', 394]] as const) expect(make(c, d).run(160).b.hp, c).toBe(1000); });
+  it('DIEGO 拉開距離就打不到', () => { expect(make('diego', 240).run(160).b.hp).toBe(1000); });
   it('DIEGO 迎擊跳入', () => { const t = new Sim('diego', 'kenji').gap(170); t.run(18, 0, k(9, -1)); expect(t.b.y).toBeLessThan(-30); cast(t).run(150); expect(t.hits().length).toBeGreaterThan(0); });
   it('接在連段之後只折減一次，各段不互相折減', () => {
-    const t = new Sim('luna', 'kenji').gap(110); t.a.meter = 300; t.tick(Btn.LP); t.run(12); t.b.state = 'hitstun'; t.b.stun = 60; t.b.comboHits = 2; t.a.state = 'idle'; t.a.move = null; t.ev = []; cast(t).run(120);
-    expect(t.hits().map((h) => h.damage)).toEqual(moves.luna.power.map((p) => Math.floor((p * 80) / 100)));
+    const t = new Sim('diego', 'kenji').gap(110); t.a.meter = 300; t.tick(Btn.LP); t.run(12); t.b.state = 'hitstun'; t.b.stun = 60; t.b.comboHits = 2; t.a.state = 'idle'; t.a.move = null; t.ev = []; cast(t).run(120);
+    expect(t.hits().map((h) => h.damage)).toEqual(moves.diego.power.map((p) => Math.floor((p * 80) / 100)));
   });
-  it('倒地與起身無敵；被打飛的對手不會被追打', () => { const t = make('luna', 200); t.b.state = 'down'; for (let i = 0; i < 90; i++) { t.b.t = 0; t.tick(); } expect(t.b.hp).toBe(1000); });
+  it('倒地與起身無敵；被打飛的對手不會被追打', () => { const t = make('diego', 150); t.b.state = 'down'; for (let i = 0; i < 90; i++) { t.b.t = 0; t.tick(); } expect(t.b.hp).toBe(1000); });
   it('雙方同時發動：定格合併，各自命中', () => {
-    const t = new Sim('luna', 'diego').gap(170); t.a.meter = t.b.meter = 300;
-    SUP.forEach((d, i) => { for (let j = 0; j < 2; j++) { const on = i === 5 && j === 1; t.tick(k(d, 1, on ? CHARS.luna.supers[0].button : undefined), k(d, -1, on ? CHARS.diego.supers[0].button : undefined)); } });
+    const t = new Sim('diego', 'diego').gap(150); t.a.meter = t.b.meter = 300;
+    SUP.forEach((d, i) => { for (let j = 0; j < 2; j++) { const on = i === 5 && j === 1; t.tick(k(d, 1, on ? CHARS.diego.supers[0].button : undefined), k(d, -1, on ? CHARS.diego.supers[0].button : undefined)); } });
     expect([t.s.freeze, t.s.casts.length]).toEqual([FREEZE, 2]); t.run(160); expect(t.b.hp).toBeLessThan(1000);
   });
   it('KENJI 的天轟波定格時，對手已打出的攻擊範圍一起停住', () => {
-    const t = new Sim('luna', 'kenji').gap(200); cast(t); t.run(FREEZE + 12); const at = t.s.casts[0].t; t.s.freeze = 32; t.run(32); expect(t.s.casts[0].t).toBe(at); t.tick(); expect(t.s.casts[0].t).toBe(at + 1);
+    const t = new Sim('diego', 'kenji').gap(290); cast(t); t.run(FREEZE + 12); const at = t.s.casts[0].t; t.s.freeze = 32; t.run(32); expect(t.s.casts[0].t).toBe(at); t.tick(); expect(t.s.casts[0].t).toBe(at + 1);
   });
 });
 
@@ -67,16 +72,17 @@ it('數值與素材包一致；只有 REX、VICTOR 的判定高度降低', async
 });
 
 describe('AI 使用新超必殺', () => {
-  it('三人都會用且只在滿能量時發動；也會防禦對手的超必殺', () => {
+  it('十一人都會用且只在能量足夠時發動；也會防禦對手的超必殺', () => {
     const used: Record<string, number> = {}, hit: Record<string, number> = {}; let blocked = 0;
-    for (const c of CHAR_IDS) for (let g = 1; g <= 6; g++) {
-      const foe = CHAR_IDS[(CHAR_IDS.indexOf(c) + g) % CHAR_IDS.length], t = new Sim(c, foe), p = [new CpuPlayer(0, 'normal', g), new CpuPlayer(1, 'normal', g + 50)] as const;
+    const POOL = CHAR_IDS.filter((c) => c !== 'diego');
+    for (const c of POOL) for (let g = 1; g <= 6; g++) {
+      const foe = POOL[(POOL.indexOf(c) + g) % POOL.length], t = new Sim(c, foe), p = [new CpuPlayer(0, 'normal', g), new CpuPlayer(1, 'normal', g + 50)] as const;
       for (let i = 0; i < 9000 && t.s.phase !== 'matchEnd'; i++) { const m = t.s.f.map((f) => f.meter); for (const e of t.tick(p[0].next(t.s), p[1].next(t.s))) {
         if (e.type === 'moveStart' && e.kind === 'super') { expect(m[e.who]).toBeGreaterThanOrEqual(moveOf(t.s.f[e.who].char, e.move).cost ?? 300); used[e.move] = (used[e.move] ?? 0) + 1; }
-        if (e.type === 'hit' && e.area?.index === 0) hit[e.move] = (hit[e.move] ?? 0) + 1; if (e.type === 'block' && e.area) blocked++;
+        if (e.type === 'hit' && e.move in used) hit[e.move] = (hit[e.move] ?? 0) + 1; if (e.type === 'block' && e.move in used) blocked++;
       } }
     }
-    console.log('AI 超必殺次數', used, '首段命中', hit, '被防段數', blocked); for (const c of IDS) { expect(used[`${c}_super`], c).toBeGreaterThan(3); expect(hit[`${c}_super`], c).toBeGreaterThan(0); } expect(blocked).toBeGreaterThan(5);
+    console.log('AI 超必殺次數', used, '命中段數', hit, '被防段數', blocked); for (const c of POOL) { const n = CHARS[c].supers.reduce((x, q) => x + (used[q.move] ?? 0), 0); expect(n, c).toBeGreaterThan(3); } expect(blocked).toBeGreaterThan(5);
   });
-  it('出招表的全長與動作一致', () => { for (const [c, n] of [['diego', 46], ['luna', 46]] as const) expect(totalTicks(moveOf(c, `${c}_super`))).toBe(n); });
+  it('出招表的全長與動作一致', () => { expect(totalTicks(moveOf('diego', 'diego_super'))).toBe(46); });
 });

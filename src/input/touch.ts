@@ -2,7 +2,7 @@ import { Btn, type ArtDef, type CharId } from '../core/types';
 import { CHARS, moveOf } from '../data/moves';
 import { layout } from '../services/layout';
 import { input } from './manager';
-import { SimplePad, type SimpleKey } from './simple';
+import { SimplePad, type PadStyle, type SimpleKey } from './simple';
 import type { TouchMode } from '../services/settings';
 
 export type PadKind = 'dir' | 'atk' | 'six' | 'throw';
@@ -117,16 +117,23 @@ const EASY: Partial<Record<CharId, Partial<Record<SimpleKey, readonly [string, s
   kenji: { S1: ['蒼雷彈', 'S1'], S2: ['昇擊', 'S2'], S3: ['旋踢', 'S3'], S4: ['雷掌', '按住'], CH: ['凝聚', '按住'] },
   rin: { S1: ['紫月彈', 'S1'], S2: ['連環腿', 'S2'], S3: ['旋風腿', 'S3'], S4: ['昇月踢', 'S4'], CH: ['月影步', '點按'] },
   rex: { S1: ['火焰彈', 'S1'], S2: ['昇擊拳', 'S2'], S3: ['旋風踢', 'S3'], S4: ['飛龍踢', 'S4'], S5: ['迅雷踢', 'S5'], CH: ['疾走', '點按'] },
+  luna: { S1: ['旋踢', 'S1'], S2: ['升龍踢', 'S2'], S3: ['突拳', 'S3'], S4: ['俯衝', '空中'], S5: ['空襲', 'S5'], CH: ['集中', '按住'] },
+  diego: { S1: ['突拳', '先蓄後'], S2: ['腹拳', '先蓄後'], S3: ['上勾拳', '先蓄下'], S4: ['閃拳', 'S4'], S5: ['迴旋拳', '按住'], CH: ['鬥氣', '按住'] },
   victor: { S1: ['裂空波', '先蓄後'], S2: ['翻月踢', '先蓄下'], S3: ['刃盾', 'S3'], CH: ['超載', '按住'] },
 };
+/** 簡易面板各鍵的行為：送出拳或腳、是否按住、是否為雙鍵蓄力 */
+export function padStyle(char: CharId): PadStyle {
+  const arts = CHARS[char].arts ?? [], wind = CHARS[char].wind, of = (k: SimpleKey): ArtDef | undefined => arts.find((a) => a.shortcut === Btn[k as 'S1']);
+  return { kicks: KEYS.filter((k) => of(k)?.key === 'K'), holds: KEYS.filter((k) => { const id = of(k)?.ground.M; return !!id && !!moveOf(char, id).charge; }), ...(wind && { pair: { key: 'S5' as const, mask: wind.keys.reduce((n, b) => n | Btn[b], 0) } }) };
+}
 /** 依 P1 角色與玩家偏好切換右側面板；左側搖桿位置不變 */
 export function setPanel(panel: Panel, char: CharId): void {
   releaseTouch(); const arts = CHARS[char].arts ?? [], of = (k: SimpleKey): ArtDef | undefined => arts.find((a) => a.shortcut === Btn[k as 'S1']);
   // 招式鍵送出拳或腳、是否按住，都由招式資料決定
-  if (arts.length) easy.style = { kicks: KEYS.filter((k) => of(k)?.key === 'K'), holds: KEYS.filter((k) => { const id = of(k)?.ground.M; return !!id && !!moveOf(char, id).charge; }) };
+  if (arts.length) easy.style = padStyle(char);
   const names = EASY[char]; if (names) root?.querySelectorAll<HTMLElement>('.pad-easy [data-key]').forEach((e) => { const n = names[e.dataset.key as SimpleKey]; if (n) { e.firstChild!.textContent = n[0]; e.querySelector('small')!.textContent = n[1]; } });
   // 第五招的按鍵只有用得到的角色才顯示，其他角色的排列不變
-  const five = !!of('S5'), pad = root?.querySelector<HTMLElement>('.pad-easy'); pad?.classList.toggle('five', five); const k5 = pad?.querySelector<HTMLElement>('[data-key="S5"]'); if (k5) k5.hidden = !five;
+  const five = !!of('S5') || !!CHARS[char].wind, pad = root?.querySelector<HTMLElement>('.pad-easy'); pad?.classList.toggle('five', five); const k5 = pad?.querySelector<HTMLElement>('[data-key="S5"]'); if (k5) k5.hidden = !five;
   // 十字音爆波只能由融合產生，沒有單鍵；保留空位，其他按鍵不移動
   const k4 = pad?.querySelector<HTMLElement>('[data-key="S4"]'); if (k4) k4.style.visibility = arts.length > 0 && !of('S4') ? 'hidden' : '';
   input.simple = panel === 'simple' ? easy : null;

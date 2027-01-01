@@ -33,7 +33,7 @@ describe('VICTOR 素材包：17 組動作 153 格、7 組特效 63 格', () => {
   });
   it('單招在實際步數下逐格播放，不跳過任何一格', () => {
     for (const id of ['5MP', '5MK', '2MP', '2MK', 'jMP', 'jMK', ...V.flatMap((v) => [`victor_s1_${v}`, `victor_s2_${v}`, `victor_s4p_${v}`]), 'victor_s3', 'victor_strike', 'victor_knee', 'victor_reverse', 'victor_sp1', 'victor_ch']) {
-      const m = moveOf('victor', id), a = M.anims[m.anim ?? id], got = new Set<string>(), f = new VicRing('luna', 300).a; f.state = 'attack'; f.move = id;
+      const m = moveOf('victor', id), a = M.anims[m.anim ?? id], got = new Set<string>(), f = new VicRing('diego', 300).a; f.state = 'attack'; f.move = id;
       for (let z = m.freeze?.ticks ?? 0; z > 0; z--) { f.moveT = 1; got.add(idOf(a.frames[poseOf(f, M, 0, false, z).index].f)); }
       if (m.resume) f.sonic!.fuseT = m.startup + 1;
       for (let t = m.resume ? m.startup + 1 : 1; t <= m.startup + m.active + m.recovery; t++) { f.moveT = t; got.add(idOf(a.frames[poseOf(f, M, 0).index].f)); }
@@ -49,6 +49,6 @@ describe('VICTOR 素材包：17 組動作 153 格、7 組特效 63 格', () => {
     for (const [id, re] of [['5MP', /-4$/], ['5MK', /-5$/], ['2MP', /-[56]$/], ['2MK', /-4$/], ['jMP', /-[56]$/], ['jMK', /-5$/], ['victor_strike', /-4$/], ['victor_knee', /-[45]$/], ['victor_reverse', /-4$/]] as const) { const m = moveOf('victor', id); for (let t = m.startup + 1; t <= m.startup + m.active; t++) expect(pic(id, t)).toMatch(re); }
   });
   it('天空破滅閃：對手的受擊姿勢隨命中輪換，不會全程同一張', () => {
-    for (const foe of ['luna', 'kenji'] as const) { const F = mergeSpecials(read<FighterManifest>(`public/assets/fighters/${foe}.json`), read<SpecialsManifest>(`public/assets/specials/${foe}.json`)), r = new VicRing(foe, 60, { meter: 300 }); r.use('victor_sp2').until((q) => q.a.move === 'victor_sp2_rush'); const got = new Set<string>(); while (r.a.move === 'victor_sp2_rush') { const p = poseOf(r.b, F, 0, false, 0, r.a); got.add(`${p.anim}:${p.index}`); r.tick(); } expect(got.size, `${foe} ${[...got]}`).toBeGreaterThanOrEqual(6); }
+    for (const foe of ['diego', 'kenji'] as const) { const F = mergeSpecials(read<FighterManifest>(`public/assets/fighters/${foe}.json`), read<SpecialsManifest>(`public/assets/specials/${foe}.json`)), r = new VicRing(foe, 60, { meter: 300 }); r.use('victor_sp2').until((q) => q.a.move === 'victor_sp2_rush'); const got = new Set<string>(); while (r.a.move === 'victor_sp2_rush') { const p = poseOf(r.b, F, 0, false, 0, r.a); got.add(`${p.anim}:${p.index}`); r.tick(); } expect(got.size, `${foe} ${[...got]}`).toBeGreaterThanOrEqual(6); }
   });
 });

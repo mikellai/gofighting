@@ -1,3 +1,4 @@
+import { resetWind } from './wind';
 import { STAGE_MARGIN, STAGE_W } from '../data/constants';
 import { hurtRects } from './boxes';
 import { turnCharge } from './charge';
@@ -54,7 +55,7 @@ export function runThrows(s: MatchState, ev: SimEvent[], slam: (who: 0 | 1, dama
     // 伸手或抓空途中被打到
     if (!held(g) && a.state !== 'grab') { s.grips[i] = null; continue; }
     const was = g.phase, r = G.step(g, actor(a, i), actor(b, j), { tech: b.techPress || (clash && i === 0) });
-    if (r.event === 'grab' || (r.event === 'tech' && was === 'start')) { seize(a); seize(b); enter(a, 'throw'); enter(b, 'thrown'); s.grips[j] = null; }
+    if (r.event === 'grab' || (r.event === 'tech' && was === 'start')) { seize(a); seize(b); resetWind(b); enter(a, 'throw'); enter(b, 'thrown'); s.grips[j] = null; }
     if (r.done) { s.grips[i] = null; release(a, b, was !== 'start' && was !== 'miss'); if (was === 'down') guard[j] = G.rules.protection; continue; }
     if (g.phase === 'miss' && was === 'start') ev.push({ type: 'throwMiss', who: i });
     if (r.a) put(a, r.a); else if (a.state === 'throw') { a.throwPose = null; enter(a, 'idle'); }

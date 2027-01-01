@@ -11,7 +11,7 @@ export const SWIPE = 20, SP_HOLD = 18;
 interface Finger { key: SimpleKey; dx: number; dy: number; t: number; up: boolean; done: boolean }
 type Swipe = 'tap' | 'up' | 'down' | 'right';
 /** 角色差異：以腳鍵發動的招式，以及需要按住的招式 */
-export interface PadStyle { kicks: readonly SimpleKey[]; holds: readonly SimpleKey[] }
+export interface PadStyle { kicks: readonly SimpleKey[]; holds: readonly SimpleKey[]; /** 按住期間送出的雙鍵：極限迴旋拳 */ pair?: { key: SimpleKey; mask: number } }
 export const PAD_DEFAULT: PadStyle = { kicks: ['S3'], holds: ['S4'] };
 const ART: Partial<Record<SimpleKey, number>> = { S1: Btn.S1, S2: Btn.S2, S3: Btn.S3, S4: Btn.S4, S5: Btn.S5 };
 
@@ -31,7 +31,7 @@ export class SimplePad {
   get active(): SimpleKey[] { return [...this.fingers.values()].map((f) => f.key); }
 
   step(): number {
-    const fs = [...this.fingers.values()], p = fs.find((f) => f.key === 'P' && !f.done), art = fs.find((f) => ART[f.key] !== undefined && f.t <= EX_TICKS && (!f.done || this.style.holds.includes(f.key)));
+    const fs = [...this.fingers.values()], p = fs.find((f) => f.key === 'P' && !f.done), art = fs.find((f) => ART[f.key] !== undefined && f.key !== this.style.pair?.key && f.t <= EX_TICKS && (!f.done || this.style.holds.includes(f.key)));
     let held = 0;
     if (p && art && Math.abs(p.t - art.t) <= EX_TICKS && p.t <= EX_TICKS && swipe(p) === 'tap') {
       // S4 在按下當步就已送出中拳，這裡補上第二顆拳；其餘一次送出兩鍵
@@ -40,12 +40,13 @@ export class SimplePad {
     }
     for (const [id, f] of this.fingers) {
       held |= this.advance(f); f.t++;
-      if (f.up && (f.done || f.key === 'CH')) this.fingers.delete(id);
+      if (f.up && (f.done || f.key === 'CH' || f.key === this.style.pair?.key)) this.fingers.delete(id);
     }
     return held | (this.out.shift() ?? 0);
   }
   private press(m: number): void { this.out.push(m, 0); }
   private advance(f: Finger): number {
+    if (f.key === this.style.pair?.key) return f.up && f.t > 0 ? 0 : this.style.pair.mask;
     if (this.style.holds.includes(f.key) || f.key === 'CH') {
       // 蓄力與集氣從最初按下起算，立刻送出並保持到放開
       const m = (ART[f.key] ?? Btn.CH) | Btn.MP, first = f.t === 0 && !f.done;

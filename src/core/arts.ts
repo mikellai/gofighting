@@ -51,12 +51,12 @@ function commit(f: FighterState, a: ArtDef, button: AttackButton, ver: ArtVersio
 
 /**
  * 六鍵角色的指令辨識。回傳 true 表示這一步的按鍵已由指令技使用，不再當成普通技。
- * 只有指令成立時才暫存第一顆鍵等待同按，普通技沒有額外延遲。
+ * 只有指令成立時才暫存第一顆鍵等待同按，普通技沒有額外延遲。superOnly 只認超必殺，不推進任何計時。
  */
-export function readArts(f: FighterState, mask: InputMask, pressed: number): boolean {
+export function readArts(f: FighterState, mask: InputMask, pressed: number, superOnly = false): boolean {
   const arts = CHARS[f.char].arts!, b = f.buffer, p = f.pend;
-  if (b?.art && !b.released) { b.age!++; if (!(mask & b.held!)) b.released = true; }
-  if (p) {
+  if (b?.art && !b.released && !superOnly) { b.age!++; if (!(mask & b.held!)) b.released = true; }
+  if (p && !superOnly) {
     const a = arts.find((x) => x.id === p.art)!, keys = a.key === 'P' ? PUNCH : KICK, other = pressed & keys & ~Btn[p.button];
     p.t++; if (!(mask & Btn[p.button])) p.released = true;
     if (other || p.t >= C.EX_TICKS) { f.pend = null; commit(f, a, p.button, other ? 'EX' : VER[p.button[0]], p.t, p.released, Btn[p.button]); }
@@ -64,15 +64,17 @@ export function readArts(f: FighterState, mask: InputMask, pressed: number): boo
   }
   if (!pressed) return false;
   const air = f.y < 0, now = f.state === 'attack' && f.move ? CHARS[f.char].moves[f.move] : undefined;
+  // 空襲途中的按鍵全部留給分支
+  if (now?.branch) return false;
   let short = false;
   for (const a of arts) {
     // 只辨識當下允許的招式：派生窗口內只認超必殺，疾走中只認疾走能接的指令技，其餘按鍵留給派生
-    if ((f.follow > 0 && !a.super) || (now?.run && !now.run.arts[a.id])) continue;
-    const keys = pressed & (a.key === 'P' ? PUNCH : KICK), quick = (mask & a.shortcut) !== 0;
-    if (!keys || (air && !a.air) || !(a.charge ? chargeMatches(f, a, quick) : quick || matches(f.hist, a))) { short ||= !!a.charge && quick && !!keys && !air; continue; }
+    if (((f.follow > 0 || superOnly) && !a.super) || (now?.run && !now.run.arts[a.id])) continue;
+    const quick = (mask & a.shortcut) !== 0, keys = pressed & ((quick && a.quick ? a.quick : a.key) === 'P' ? PUNCH : KICK);
+    if (!keys || (air ? !a.air : !a.ground.L) || !(a.charge ? chargeMatches(f, a, quick) : quick || matches(f.hist, a))) { short ||= !!a.charge && quick && !!keys && !air; continue; }
     spend(f, a);
-    const button = strongest(keys), n = count(keys), table = a.ground;
-    if (!table.EX) commit(f, a, button, VER[button[0]], 0, false, keys, quick && a.super ? C.HOLD_BUFFER : undefined);
+    const button = strongest(keys), n = count(keys);
+    if (!a.ground.EX && !a.air?.EX) commit(f, a, button, VER[button[0]], 0, false, keys, quick && a.super ? C.HOLD_BUFFER : undefined);
     else if (n > 1) commit(f, a, button, 'EX', 0, false, keys);
     else f.pend = { art: a.id, button, t: 0, released: false };
     return true;

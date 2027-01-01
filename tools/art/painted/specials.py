@@ -6,17 +6,17 @@ import base64, io, json, os, re, sys
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import numpy as np
 from PIL import Image
-import parts, hits, kenji6, rex6, rin6, victor6
+import parts, diego6, hits, kenji6, luna6, rex6, rin6, victor6
 from parts import ROOT, tint
 PACK = os.path.join(ROOT, 'provide_data', 'Breakwater_Specials_PNG'); OUT = os.path.join(ROOT, 'public', 'assets', 'specials'); IDS = ('rex', 'rin', 'kenji', 'victor', 'luna', 'diego'); U = 2.86
 
 # 六鍵角色：必殺圖只留勝利動作，招式姿勢由各自的模組產生
-SIX = dict(kenji=kenji6, rin=rin6, rex=rex6, victor=victor6)
+SIX = dict(kenji=kenji6, rin=rin6, rex=rex6, victor=victor6, luna=luna6, diego=diego6)
 # 騰空招式落地後的最後幾步改用基本圖集的落地姿勢
-LAND = {('luna', 'special3'): 4}
+LAND = {}
 # 揮擊弧光沿用 fx.webp 的形狀，依角色識別色重新上色（暗、中、亮）；REX 改為火焰
 ARC = dict(rex=((110, 14, 0), (255, 110, 20), (255, 244, 190)), rin=((44, 8, 120), (156, 74, 248), (248, 234, 255)), kenji=((4, 34, 128), (44, 138, 255), (226, 246, 255)), victor=((40, 70, 4), (142, 214, 34), (250, 255, 206)), luna=((120, 0, 62), (255, 62, 128), (255, 238, 170)), diego=((70, 8, 116), (240, 104, 40), (255, 240, 190)))
-ARCS = dict(rex=(), rin=(), kenji=('rise', 'sweep'), victor=(), luna=('kick', 'moon', 'rise'), diego=('kick', 'rise'))
+ARCS = dict(rex=(), rin=(), kenji=('rise', 'sweep'), victor=(), luna=(), diego=())
 # P2 換色：高過腰帶的大腿範圍，以及拳頭高過頭頂時的頭髮中心
 THIGH = dict(rex={},
              rin={'special1-0': [(200, 95), (270, 85), (270, 278), (200, 278)], 'special1-2': [(190, 95), (265, 85), (265, 278), (190, 278)], 'special3-0': [(150, 125), (240, 110), (240, 270), (150, 270)], 'special3-1': [(165, 180), (200, 130), (250, 20), (305, 20), (305, 110), (230, 250), (165, 250)],
@@ -30,7 +30,7 @@ for _c in THIGH: parts.THIGH[_c].update(THIGH[_c])
 
 MID = [f'mid-{i}' for i in range(27, 33)]
 # 其餘五人：姿勢時間表與補間格取自 Breakwater_Supers；階段界線為 (起效步, 有效步數)，與 src/data/moves.ts 相同
-SUPERS = os.path.join(ROOT, 'provide_data', 'Breakwater_Supers'); AREA = dict(luna=(10, 27), diego=(11, 11))
+SUPERS = os.path.join(ROOT, 'provide_data', 'Breakwater_Supers'); AREA = {}
 def timeline(c, ix):
     """依界線切開跨階段的格，讓每一步都對應到正確階段"""
     a, n = AREA[c]; out = []
@@ -78,7 +78,7 @@ def frames(c):
         im = Image.open(os.path.join(PACK, c, f['file'])).convert('RGBA'); px = f['pivotX']
         if man['nativeFacing'] == 'left': im = im.transpose(Image.FLIP_LEFT_RIGHT); px = f['w'] - px
         out.append((n, im, (px, f['pivotY'])))
-    if c in SIX:       # 只留勝利動作；招式姿勢另見 kenji6.py、rin6.py、rex6.py、victor6.py
+    if c in SIX:       # 只留勝利動作；招式姿勢另見 kenji6.py、rin6.py、rex6.py、victor6.py、luna6.py、diego6.py
         keep = {a['frame'] for a in man['animations']['victory']}; out = [q for q in out if q[0] in keep]; man['frames'] = {n: dict(index=i) for i, (n, *_) in enumerate(out)}
     for n, im, p in ([] if c in SIX else poses(c, man['nativeFacing'] == 'left')): man['frames'][n] = dict(index=len(out)); out.append((n, im, p))
     for n, im, p in grips(c): man['frames']['throw-' + n] = dict(index=len(out)); out.append((n, im, p))

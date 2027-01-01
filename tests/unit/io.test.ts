@@ -6,8 +6,7 @@ import { SimplePad, SP_HOLD, type SimpleKey } from '../../src/input/simple';
 import { Latch, padMask, padOwner } from '../../src/input/manager';
 import { stickAt, STICK_REACH, touchBits, TouchTracker } from '../../src/input/touch';
 import { fitCanvas, renderScale } from '../../src/services/layout';
-import { attackFrame, frameAt, isLow, poseOf } from '../../src/render/anim';
-import { moves as AREA } from '../../src/core/supers.mjs';
+import { attackFrame, isLow, poseOf } from '../../src/render/anim';
 import { mergeSpecials } from '../../src/services/specials';
 import { CHARS, CHAR_IDS } from '../../src/data/moves';
 import { isTide } from '../../src/data/tide';
@@ -146,21 +145,11 @@ describe('觸控簡易模式', () => {
   });
 });
 
-describe('必殺技素材與判定時間', () => {
-  type Pack = { moves: Record<string, { name: string; command: string | null; phaseTicks: number[] | null }>; fx: { ticks: Record<string, number[]> }; animations: Record<string, { ticks: number }[]> };
-  for (const c of PAINTED.filter((x) => !isSix(x))) it(`${c} 名稱、指令與三階段步數符合素材包，動畫步數等於出招時間`, () => {
+describe('勝利動作與命中特效', () => {
+  type Pack = { fx: { ticks: Record<string, number[]> }; animations: Record<string, { ticks: number }[]> };
+  // 六位手繪角色都已改為六鍵，招式步數見各自的測試；勝利動作與命中特效仍沿用素材包
+  for (const c of PAINTED) it(`${c} 的步數符合素材包`, () => {
     const pack = read<Pack>(`provide_data/Breakwater_Specials_PNG/${c}/specials.json`), m = merged(c), sp = read<SpecialsManifest>(`public/assets/specials/${c}.json`);
-    for (const k of ['special1', 'special2', 'special3', 'super']) {
-      const mv = CHARS[c].moves[`${c}_${k}`], q = pack.moves[k], a = m.anims[mv.id];
-      // 五人依 Breakwater_Supers：起效步取自 supers.mjs，全長取自 timing.json
-      const area = mv.area && AREA[mv.area], last = mv.area && read<Record<string, { frames: { at: number; ticks: number }[] }>>('provide_data/Breakwater_Supers/timing.json')[mv.area].frames.at(-1)!;
-      const ticks = area && last ? [area.start, mv.active, last.at + last.ticks - area.start - mv.active] : q.phaseTicks;
-      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { pulse: '', moon: '', flame: '', sonic: '', cross: '', shield: '', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪', fan: '', quake: '' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
-      const sum = (ph: string): number => a.frames.filter((f) => f.phase === ph).reduce((n, f) => n + f.ticks, 0);
-      expect(['s', 'a', 'r'].map(sum), mv.id).toEqual(ticks);
-      // 多段招式每一段都要換一張圖
-      if (mv.hits.length > 1) expect(new Set(mv.hits.map((h) => frameAt(a, mv.startup + h.from - 1))).size).toBe(mv.hits.length);
-    }
     expect(m.anims.win.frames.map((f) => f.ticks)).toEqual(pack.animations.victory.map((f) => f.ticks)); expect(m.anims.win.loop).toBe(false);
     for (const k of ['hit', 'superHit']) expect(sp.fx[k].map((f) => f.ticks)).toEqual(pack.fx.ticks[k]);
     expect(existsSync(`public/assets/specials/${sp.fxTexture}`)).toBe(true);
@@ -190,7 +179,7 @@ describe('素材清單', () => {
   });
   for (const c of PAINTED) it(`${c} 專屬摔技：六張圖依 frames.json 的錨點與倍率，維持原圖解析度`, () => {
     type Rec = { width: number; height: number; pivotX: number; pivotY: number; scale: number; nativeFacing: string };
-    const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - (c === 'rex' || c === 'victor' ? 2 : isSix(c) ? 3 : 1);      // 六鍵角色之後還有招式與連打受擊各一頁；REX、VICTOR 沒有連打受擊圖
+    const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - (c === 'rex' || c === 'victor' || c === 'luna' || c === 'diego' ? 2 : isSix(c) ? 3 : 1);      // 六鍵角色之後還有招式與連打受擊各一頁；REX、VICTOR、LUNA 沒有連打受擊圖
     for (let i = 0; i < 6; i++) {
       const q = src[`throw-${i}`], f = m.anims[`throw-${i}`].frames[0].f; expect(q.nativeFacing).toBe('right');
       expect(m.rects[f].slice(2)).toEqual([q.width, q.height, page]); expect(m.pivots[f]).toEqual([q.pivotX, q.pivotY]);

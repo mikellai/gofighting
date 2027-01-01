@@ -64,8 +64,12 @@ export const MOON_TEX = 'moon';
 export const FLAME_TEX = 'flame';
 /** VICTOR 的七組特效：每列一組、每組九格 */
 export const SONIC_TEX = 'sonic', SONIC_CELL = 300;
+/** LUNA 的月影特效圖集：格子大小與 SONIC 相同 */
+export const LUNAR_TEX = 'lunar';
+/** DIEGO 的拳風特效圖集：格子大小與 SONIC 相同 */
+export const IMPACT_TEX = 'impact';
 /** 六鍵角色的飛行物：只在該角色出場時載入 */
-const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp']] as const;
+const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp']] as const;
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
 /** 舊版氣功波的主體；目前沒有角色使用，不再載入 */
@@ -147,7 +151,7 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
   for (const [who, key, file] of ORBS) {
     if (!need.some(([c]) => c === who)) { if (scene.textures.exists(key)) scene.textures.remove(key); }
-    else if (!scene.textures.exists(key)) { if (key === SONIC_TEX) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
+    else if (!scene.textures.exists(key)) { if (key === SONIC_TEX || key === LUNAR_TEX || key === IMPACT_TEX) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
   }
   for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
 }

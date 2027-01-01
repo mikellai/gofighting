@@ -1,0 +1,2567 @@
+[
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mp",
+    "file": "sprites/LUNA_stand_mp.png",
+    "title": "站立中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 69,
+        "y": 0,
+        "w": 269,
+        "h": 421,
+        "pivotX": 128,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 469,
+        "y": 1,
+        "w": 292,
+        "h": 421,
+        "pivotX": 134,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 901,
+        "y": 6,
+        "w": 304,
+        "h": 416,
+        "pivotX": 139,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 52,
+        "y": 422,
+        "w": 317,
+        "h": 419,
+        "pivotX": 155,
+        "pivotY": 407,
+        "anchor": "ground"
+      },
+      {
+        "x": 441,
+        "y": 421,
+        "w": 340,
+        "h": 418,
+        "pivotX": 183,
+        "pivotY": 406,
+        "anchor": "ground"
+      },
+      {
+        "x": 867,
+        "y": 421,
+        "w": 339,
+        "h": 420,
+        "pivotX": 185,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 46,
+        "y": 840,
+        "w": 304,
+        "h": 414,
+        "pivotX": 159,
+        "pivotY": 405,
+        "anchor": "ground"
+      },
+      {
+        "x": 470,
+        "y": 839,
+        "w": 295,
+        "h": 415,
+        "pivotX": 139,
+        "pivotY": 406,
+        "anchor": "ground"
+      },
+      {
+        "x": 910,
+        "y": 838,
+        "w": 278,
+        "h": 416,
+        "pivotX": 130,
+        "pivotY": 407,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mk",
+    "file": "sprites/LUNA_stand_mk.png",
+    "title": "站立中腳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.99,
+    "frames": [
+      {
+        "x": 84,
+        "y": 0,
+        "w": 261,
+        "h": 417,
+        "pivotX": 127,
+        "pivotY": 405,
+        "anchor": "ground"
+      },
+      {
+        "x": 513,
+        "y": 1,
+        "w": 222,
+        "h": 414,
+        "pivotX": 129,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 952,
+        "y": 0,
+        "w": 194,
+        "h": 415,
+        "pivotX": 93,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 118,
+        "y": 412,
+        "w": 265,
+        "h": 425,
+        "pivotX": 78,
+        "pivotY": 413,
+        "anchor": "ground"
+      },
+      {
+        "x": 479,
+        "y": 412,
+        "w": 328,
+        "h": 426,
+        "pivotX": 79,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 946,
+        "y": 411,
+        "w": 207,
+        "h": 426,
+        "pivotX": 102,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 116,
+        "y": 833,
+        "w": 207,
+        "h": 421,
+        "pivotX": 104,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 498,
+        "y": 833,
+        "w": 272,
+        "h": 421,
+        "pivotX": 129,
+        "pivotY": 410,
+        "anchor": "ground"
+      },
+      {
+        "x": 918,
+        "y": 833,
+        "w": 265,
+        "h": 421,
+        "pivotX": 129,
+        "pivotY": 410,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mp",
+    "file": "sprites/LUNA_crouch_mp.png",
+    "title": "蹲下中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.7,
+    "frames": [
+      {
+        "x": 60,
+        "y": 6,
+        "w": 263,
+        "h": 407,
+        "pivotX": 139,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 471,
+        "y": 19,
+        "w": 258,
+        "h": 393,
+        "pivotX": 143,
+        "pivotY": 381,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 23,
+        "w": 270,
+        "h": 389,
+        "pivotX": 150,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 68,
+        "y": 441,
+        "w": 262,
+        "h": 389,
+        "pivotX": 142,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 470,
+        "y": 442,
+        "w": 365,
+        "h": 387,
+        "pivotX": 141,
+        "pivotY": 375,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 440,
+        "w": 255,
+        "h": 389,
+        "pivotX": 142,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 68,
+        "y": 856,
+        "w": 260,
+        "h": 393,
+        "pivotX": 141,
+        "pivotY": 381,
+        "anchor": "ground"
+      },
+      {
+        "x": 468,
+        "y": 858,
+        "w": 260,
+        "h": 392,
+        "pivotX": 134,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 889,
+        "y": 854,
+        "w": 258,
+        "h": 396,
+        "pivotX": 136,
+        "pivotY": 384,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mk",
+    "file": "sprites/LUNA_crouch_mk.png",
+    "title": "蹲下中腳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.72,
+    "frames": [
+      {
+        "x": 54,
+        "y": 3,
+        "w": 259,
+        "h": 412,
+        "pivotX": 141,
+        "pivotY": 400,
+        "anchor": "ground"
+      },
+      {
+        "x": 471,
+        "y": 15,
+        "w": 319,
+        "h": 401,
+        "pivotX": 104,
+        "pivotY": 389,
+        "anchor": "ground"
+      },
+      {
+        "x": 874,
+        "y": 58,
+        "w": 358,
+        "h": 358,
+        "pivotX": 107,
+        "pivotY": 346,
+        "anchor": "ground"
+      },
+      {
+        "x": 38,
+        "y": 450,
+        "w": 344,
+        "h": 373,
+        "pivotX": 86,
+        "pivotY": 361,
+        "anchor": "ground"
+      },
+      {
+        "x": 428,
+        "y": 456,
+        "w": 406,
+        "h": 368,
+        "pivotX": 78,
+        "pivotY": 356,
+        "anchor": "ground"
+      },
+      {
+        "x": 880,
+        "y": 449,
+        "w": 350,
+        "h": 374,
+        "pivotX": 125,
+        "pivotY": 362,
+        "anchor": "ground"
+      },
+      {
+        "x": 59,
+        "y": 852,
+        "w": 269,
+        "h": 398,
+        "pivotX": 124,
+        "pivotY": 386,
+        "anchor": "ground"
+      },
+      {
+        "x": 473,
+        "y": 843,
+        "w": 264,
+        "h": 407,
+        "pivotX": 119,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 903,
+        "y": 840,
+        "w": 250,
+        "h": 412,
+        "pivotX": 122,
+        "pivotY": 400,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mp",
+    "file": "sprites/LUNA_jump_mp.png",
+    "title": "跳躍中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "air",
+    "scale": 0.74,
+    "frames": [
+      {
+        "x": 108,
+        "y": 9,
+        "w": 228,
+        "h": 403,
+        "pivotX": 115,
+        "pivotY": 217,
+        "anchor": "air"
+      },
+      {
+        "x": 479,
+        "y": 9,
+        "w": 268,
+        "h": 404,
+        "pivotX": 158,
+        "pivotY": 217,
+        "anchor": "air"
+      },
+      {
+        "x": 908,
+        "y": 6,
+        "w": 255,
+        "h": 409,
+        "pivotX": 147,
+        "pivotY": 220,
+        "anchor": "air"
+      },
+      {
+        "x": 106,
+        "y": 424,
+        "w": 233,
+        "h": 400,
+        "pivotX": 123,
+        "pivotY": 215,
+        "anchor": "air"
+      },
+      {
+        "x": 510,
+        "y": 422,
+        "w": 236,
+        "h": 397,
+        "pivotX": 102,
+        "pivotY": 213,
+        "anchor": "air"
+      },
+      {
+        "x": 916,
+        "y": 422,
+        "w": 271,
+        "h": 393,
+        "pivotX": 96,
+        "pivotY": 211,
+        "anchor": "air"
+      },
+      {
+        "x": 97,
+        "y": 840,
+        "w": 242,
+        "h": 395,
+        "pivotX": 131,
+        "pivotY": 212,
+        "anchor": "air"
+      },
+      {
+        "x": 526,
+        "y": 840,
+        "w": 217,
+        "h": 383,
+        "pivotX": 110,
+        "pivotY": 206,
+        "anchor": "air"
+      },
+      {
+        "x": 940,
+        "y": 839,
+        "w": 223,
+        "h": 403,
+        "pivotX": 107,
+        "pivotY": 217,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mk",
+    "file": "sprites/LUNA_jump_mk.png",
+    "title": "跳躍中腳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "air",
+    "scale": 0.78,
+    "frames": [
+      {
+        "x": 98,
+        "y": 2,
+        "w": 237,
+        "h": 379,
+        "pivotX": 91,
+        "pivotY": 204,
+        "anchor": "air"
+      },
+      {
+        "x": 483,
+        "y": 1,
+        "w": 249,
+        "h": 407,
+        "pivotX": 138,
+        "pivotY": 219,
+        "anchor": "air"
+      },
+      {
+        "x": 896,
+        "y": 2,
+        "w": 231,
+        "h": 401,
+        "pivotX": 119,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 43,
+        "y": 418,
+        "w": 379,
+        "h": 366,
+        "pivotX": 144,
+        "pivotY": 197,
+        "anchor": "air"
+      },
+      {
+        "x": 431,
+        "y": 414,
+        "w": 397,
+        "h": 363,
+        "pivotX": 110,
+        "pivotY": 195,
+        "anchor": "air"
+      },
+      {
+        "x": 841,
+        "y": 415,
+        "w": 406,
+        "h": 391,
+        "pivotX": 144,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 42,
+        "y": 826,
+        "w": 366,
+        "h": 409,
+        "pivotX": 174,
+        "pivotY": 220,
+        "anchor": "air"
+      },
+      {
+        "x": 474,
+        "y": 824,
+        "w": 246,
+        "h": 347,
+        "pivotX": 144,
+        "pivotY": 186,
+        "anchor": "air"
+      },
+      {
+        "x": 900,
+        "y": 829,
+        "w": 224,
+        "h": 373,
+        "pivotX": 107,
+        "pivotY": 200,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S1",
+    "file": "sprites/LUNA_S1.png",
+    "title": "月影旋踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 76,
+        "y": 2,
+        "w": 279,
+        "h": 424,
+        "pivotX": 138,
+        "pivotY": 412,
+        "anchor": "ground"
+      },
+      {
+        "x": 491,
+        "y": 62,
+        "w": 256,
+        "h": 363,
+        "pivotX": 126,
+        "pivotY": 351,
+        "anchor": "ground"
+      },
+      {
+        "x": 921,
+        "y": 49,
+        "w": 216,
+        "h": 375,
+        "pivotX": 106,
+        "pivotY": 363,
+        "anchor": "ground"
+      },
+      {
+        "x": 5,
+        "y": 498,
+        "w": 395,
+        "h": 285,
+        "pivotX": 171,
+        "pivotY": 273,
+        "anchor": "ground"
+      },
+      {
+        "x": 418,
+        "y": 513,
+        "w": 412,
+        "h": 271,
+        "pivotX": 132,
+        "pivotY": 259,
+        "anchor": "ground"
+      },
+      {
+        "x": 856,
+        "y": 506,
+        "w": 364,
+        "h": 277,
+        "pivotX": 169,
+        "pivotY": 265,
+        "anchor": "ground"
+      },
+      {
+        "x": 70,
+        "y": 939,
+        "w": 252,
+        "h": 304,
+        "pivotX": 140,
+        "pivotY": 292,
+        "anchor": "ground"
+      },
+      {
+        "x": 489,
+        "y": 890,
+        "w": 266,
+        "h": 354,
+        "pivotX": 120,
+        "pivotY": 342,
+        "anchor": "ground"
+      },
+      {
+        "x": 898,
+        "y": 836,
+        "w": 286,
+        "h": 412,
+        "pivotX": 148,
+        "pivotY": 400,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S2",
+    "file": "sprites/LUNA_S2.png",
+    "title": "弦月升龍踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.0,
+    "frames": [
+      {
+        "x": 77,
+        "y": 0,
+        "w": 279,
+        "h": 420,
+        "pivotX": 135,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 504,
+        "y": 48,
+        "w": 211,
+        "h": 368,
+        "pivotX": 111,
+        "pivotY": 356,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 54,
+        "w": 258,
+        "h": 356,
+        "pivotX": 154,
+        "pivotY": 352,
+        "anchor": "ground"
+      },
+      {
+        "x": 117,
+        "y": 424,
+        "w": 193,
+        "h": 413,
+        "pivotX": 101,
+        "pivotY": 222,
+        "anchor": "air"
+      },
+      {
+        "x": 494,
+        "y": 421,
+        "w": 272,
+        "h": 388,
+        "pivotX": 122,
+        "pivotY": 209,
+        "anchor": "air"
+      },
+      {
+        "x": 896,
+        "y": 410,
+        "w": 305,
+        "h": 391,
+        "pivotX": 140,
+        "pivotY": 207,
+        "anchor": "air"
+      },
+      {
+        "x": 107,
+        "y": 838,
+        "w": 217,
+        "h": 379,
+        "pivotX": 122,
+        "pivotY": 204,
+        "anchor": "air"
+      },
+      {
+        "x": 509,
+        "y": 930,
+        "w": 214,
+        "h": 324,
+        "pivotX": 110,
+        "pivotY": 313,
+        "anchor": "ground"
+      },
+      {
+        "x": 914,
+        "y": 832,
+        "w": 279,
+        "h": 422,
+        "pivotX": 135,
+        "pivotY": 411,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S3",
+    "file": "sprites/LUNA_S3.png",
+    "title": "幻影突拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 83,
+        "y": 0,
+        "w": 277,
+        "h": 419,
+        "pivotX": 135,
+        "pivotY": 407,
+        "anchor": "ground"
+      },
+      {
+        "x": 493,
+        "y": 36,
+        "w": 265,
+        "h": 379,
+        "pivotX": 128,
+        "pivotY": 367,
+        "anchor": "ground"
+      },
+      {
+        "x": 912,
+        "y": 62,
+        "w": 295,
+        "h": 346,
+        "pivotX": 141,
+        "pivotY": 334,
+        "anchor": "ground"
+      },
+      {
+        "x": 50,
+        "y": 440,
+        "w": 321,
+        "h": 378,
+        "pivotX": 167,
+        "pivotY": 366,
+        "anchor": "ground"
+      },
+      {
+        "x": 422,
+        "y": 440,
+        "w": 412,
+        "h": 379,
+        "pivotX": 219,
+        "pivotY": 367,
+        "anchor": "ground"
+      },
+      {
+        "x": 843,
+        "y": 439,
+        "w": 388,
+        "h": 380,
+        "pivotX": 211,
+        "pivotY": 368,
+        "anchor": "ground"
+      },
+      {
+        "x": 37,
+        "y": 853,
+        "w": 343,
+        "h": 396,
+        "pivotX": 182,
+        "pivotY": 384,
+        "anchor": "ground"
+      },
+      {
+        "x": 468,
+        "y": 835,
+        "w": 323,
+        "h": 416,
+        "pivotX": 153,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 912,
+        "y": 829,
+        "w": 290,
+        "h": 422,
+        "pivotX": 138,
+        "pivotY": 410,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S4",
+    "file": "sprites/LUNA_S4.png",
+    "title": "月刃俯衝",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.99,
+    "frames": [
+      {
+        "x": 111,
+        "y": 2,
+        "w": 197,
+        "h": 362,
+        "pivotX": 107,
+        "pivotY": 195,
+        "anchor": "air"
+      },
+      {
+        "x": 505,
+        "y": 17,
+        "w": 227,
+        "h": 348,
+        "pivotX": 110,
+        "pivotY": 187,
+        "anchor": "air"
+      },
+      {
+        "x": 925,
+        "y": 9,
+        "w": 219,
+        "h": 379,
+        "pivotX": 103,
+        "pivotY": 204,
+        "anchor": "air"
+      },
+      {
+        "x": 63,
+        "y": 439,
+        "w": 281,
+        "h": 342,
+        "pivotX": 135,
+        "pivotY": 184,
+        "anchor": "air"
+      },
+      {
+        "x": 426,
+        "y": 439,
+        "w": 380,
+        "h": 362,
+        "pivotX": 129,
+        "pivotY": 195,
+        "anchor": "air"
+      },
+      {
+        "x": 844,
+        "y": 448,
+        "w": 393,
+        "h": 368,
+        "pivotX": 114,
+        "pivotY": 198,
+        "anchor": "air"
+      },
+      {
+        "x": 56,
+        "y": 849,
+        "w": 244,
+        "h": 323,
+        "pivotX": 111,
+        "pivotY": 173,
+        "anchor": "air"
+      },
+      {
+        "x": 471,
+        "y": 908,
+        "w": 261,
+        "h": 340,
+        "pivotX": 139,
+        "pivotY": 328,
+        "anchor": "ground"
+      },
+      {
+        "x": 874,
+        "y": 831,
+        "w": 315,
+        "h": 420,
+        "pivotX": 147,
+        "pivotY": 408,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5",
+    "file": "sprites/LUNA_S5.png",
+    "title": "幻月空襲",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 78,
+        "y": 0,
+        "w": 289,
+        "h": 416,
+        "pivotX": 150,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 478,
+        "y": 73,
+        "w": 258,
+        "h": 341,
+        "pivotX": 132,
+        "pivotY": 329,
+        "anchor": "ground"
+      },
+      {
+        "x": 925,
+        "y": 0,
+        "w": 220,
+        "h": 369,
+        "pivotX": 113,
+        "pivotY": 198,
+        "anchor": "air"
+      },
+      {
+        "x": 97,
+        "y": 440,
+        "w": 206,
+        "h": 301,
+        "pivotX": 103,
+        "pivotY": 162,
+        "anchor": "air"
+      },
+      {
+        "x": 512,
+        "y": 442,
+        "w": 218,
+        "h": 304,
+        "pivotX": 89,
+        "pivotY": 163,
+        "anchor": "air"
+      },
+      {
+        "x": 880,
+        "y": 442,
+        "w": 303,
+        "h": 253,
+        "pivotX": 142,
+        "pivotY": 136,
+        "anchor": "air"
+      },
+      {
+        "x": 74,
+        "y": 823,
+        "w": 276,
+        "h": 426,
+        "pivotX": 174,
+        "pivotY": 229,
+        "anchor": "air"
+      },
+      {
+        "x": 493,
+        "y": 837,
+        "w": 263,
+        "h": 364,
+        "pivotX": 165,
+        "pivotY": 196,
+        "anchor": "air"
+      },
+      {
+        "x": 888,
+        "y": 826,
+        "w": 352,
+        "h": 410,
+        "pivotX": 147,
+        "pivotY": 220,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5_A",
+    "file": "sprites/LUNA_S5_A.png",
+    "title": "空中下劈",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.95,
+    "frames": [
+      {
+        "x": 102,
+        "y": 2,
+        "w": 215,
+        "h": 351,
+        "pivotX": 111,
+        "pivotY": 189,
+        "anchor": "air"
+      },
+      {
+        "x": 484,
+        "y": 2,
+        "w": 222,
+        "h": 391,
+        "pivotX": 116,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 876,
+        "y": 0,
+        "w": 260,
+        "h": 401,
+        "pivotX": 102,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 79,
+        "y": 405,
+        "w": 252,
+        "h": 413,
+        "pivotX": 106,
+        "pivotY": 222,
+        "anchor": "air"
+      },
+      {
+        "x": 471,
+        "y": 412,
+        "w": 314,
+        "h": 388,
+        "pivotX": 120,
+        "pivotY": 209,
+        "anchor": "air"
+      },
+      {
+        "x": 870,
+        "y": 423,
+        "w": 340,
+        "h": 385,
+        "pivotX": 105,
+        "pivotY": 207,
+        "anchor": "air"
+      },
+      {
+        "x": 87,
+        "y": 839,
+        "w": 234,
+        "h": 386,
+        "pivotX": 124,
+        "pivotY": 207,
+        "anchor": "air"
+      },
+      {
+        "x": 505,
+        "y": 878,
+        "w": 226,
+        "h": 371,
+        "pivotX": 108,
+        "pivotY": 359,
+        "anchor": "ground"
+      },
+      {
+        "x": 889,
+        "y": 830,
+        "w": 285,
+        "h": 424,
+        "pivotX": 137,
+        "pivotY": 414,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5_B",
+    "file": "sprites/LUNA_S5_B.png",
+    "title": "低位滑踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.93,
+    "frames": [
+      {
+        "x": 86,
+        "y": 3,
+        "w": 234,
+        "h": 373,
+        "pivotX": 133,
+        "pivotY": 200,
+        "anchor": "air"
+      },
+      {
+        "x": 486,
+        "y": 21,
+        "w": 246,
+        "h": 424,
+        "pivotX": 125,
+        "pivotY": 228,
+        "anchor": "air"
+      },
+      {
+        "x": 898,
+        "y": 30,
+        "w": 303,
+        "h": 424,
+        "pivotX": 92,
+        "pivotY": 228,
+        "anchor": "air"
+      },
+      {
+        "x": 30,
+        "y": 513,
+        "w": 280,
+        "h": 279,
+        "pivotX": 152,
+        "pivotY": 267,
+        "anchor": "ground"
+      },
+      {
+        "x": 373,
+        "y": 537,
+        "w": 429,
+        "h": 254,
+        "pivotX": 151,
+        "pivotY": 242,
+        "anchor": "ground"
+      },
+      {
+        "x": 810,
+        "y": 514,
+        "w": 422,
+        "h": 277,
+        "pivotX": 150,
+        "pivotY": 265,
+        "anchor": "ground"
+      },
+      {
+        "x": 45,
+        "y": 895,
+        "w": 352,
+        "h": 349,
+        "pivotX": 131,
+        "pivotY": 337,
+        "anchor": "ground"
+      },
+      {
+        "x": 491,
+        "y": 878,
+        "w": 220,
+        "h": 370,
+        "pivotX": 99,
+        "pivotY": 358,
+        "anchor": "ground"
+      },
+      {
+        "x": 882,
+        "y": 826,
+        "w": 309,
+        "h": 425,
+        "pivotX": 146,
+        "pivotY": 413,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5_C",
+    "file": "sprites/LUNA_S5_C.png",
+    "title": "月影投摔",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.97,
+    "frames": [
+      {
+        "x": 101,
+        "y": 9,
+        "w": 213,
+        "h": 377,
+        "pivotX": 112,
+        "pivotY": 203,
+        "anchor": "air"
+      },
+      {
+        "x": 479,
+        "y": 7,
+        "w": 326,
+        "h": 375,
+        "pivotX": 104,
+        "pivotY": 202,
+        "anchor": "air"
+      },
+      {
+        "x": 879,
+        "y": 9,
+        "w": 342,
+        "h": 376,
+        "pivotX": 64,
+        "pivotY": 202,
+        "anchor": "air"
+      },
+      {
+        "x": 99,
+        "y": 422,
+        "w": 219,
+        "h": 374,
+        "pivotX": 73,
+        "pivotY": 201,
+        "anchor": "air"
+      },
+      {
+        "x": 464,
+        "y": 425,
+        "w": 252,
+        "h": 415,
+        "pivotX": 125,
+        "pivotY": 223,
+        "anchor": "air"
+      },
+      {
+        "x": 848,
+        "y": 451,
+        "w": 393,
+        "h": 390,
+        "pivotX": 185,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 41,
+        "y": 926,
+        "w": 354,
+        "h": 327,
+        "pivotX": 133,
+        "pivotY": 315,
+        "anchor": "ground"
+      },
+      {
+        "x": 462,
+        "y": 876,
+        "w": 306,
+        "h": 378,
+        "pivotX": 138,
+        "pivotY": 366,
+        "anchor": "ground"
+      },
+      {
+        "x": 868,
+        "y": 830,
+        "w": 288,
+        "h": 424,
+        "pivotX": 147,
+        "pivotY": 415,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CH",
+    "file": "sprites/LUNA_CH.png",
+    "title": "月影集中",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0,
+    "frames": [
+      {
+        "x": 81,
+        "y": 0,
+        "w": 278,
+        "h": 410,
+        "pivotX": 139,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 493,
+        "y": 15,
+        "w": 255,
+        "h": 395,
+        "pivotX": 127,
+        "pivotY": 383,
+        "anchor": "ground"
+      },
+      {
+        "x": 926,
+        "y": 38,
+        "w": 228,
+        "h": 371,
+        "pivotX": 116,
+        "pivotY": 359,
+        "anchor": "ground"
+      },
+      {
+        "x": 99,
+        "y": 443,
+        "w": 231,
+        "h": 381,
+        "pivotX": 112,
+        "pivotY": 369,
+        "anchor": "ground"
+      },
+      {
+        "x": 492,
+        "y": 425,
+        "w": 265,
+        "h": 405,
+        "pivotX": 130,
+        "pivotY": 393,
+        "anchor": "ground"
+      },
+      {
+        "x": 903,
+        "y": 414,
+        "w": 288,
+        "h": 417,
+        "pivotX": 149,
+        "pivotY": 405,
+        "anchor": "ground"
+      },
+      {
+        "x": 82,
+        "y": 829,
+        "w": 295,
+        "h": 425,
+        "pivotX": 160,
+        "pivotY": 417,
+        "anchor": "ground"
+      },
+      {
+        "x": 481,
+        "y": 832,
+        "w": 285,
+        "h": 422,
+        "pivotX": 140,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 832,
+        "w": 291,
+        "h": 422,
+        "pivotX": 142,
+        "pivotY": 413,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP1",
+    "file": "sprites/LUNA_SP1.png",
+    "title": "銀月極速踢",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 62,
+        "y": 0,
+        "w": 291,
+        "h": 419,
+        "pivotX": 147,
+        "pivotY": 407,
+        "anchor": "ground"
+      },
+      {
+        "x": 493,
+        "y": 65,
+        "w": 229,
+        "h": 346,
+        "pivotX": 129,
+        "pivotY": 334,
+        "anchor": "ground"
+      },
+      {
+        "x": 845,
+        "y": 78,
+        "w": 337,
+        "h": 336,
+        "pivotX": 208,
+        "pivotY": 324,
+        "anchor": "ground"
+      },
+      {
+        "x": 18,
+        "y": 519,
+        "w": 386,
+        "h": 293,
+        "pivotX": 146,
+        "pivotY": 281,
+        "anchor": "ground"
+      },
+      {
+        "x": 430,
+        "y": 453,
+        "w": 382,
+        "h": 358,
+        "pivotX": 119,
+        "pivotY": 346,
+        "anchor": "ground"
+      },
+      {
+        "x": 922,
+        "y": 420,
+        "w": 213,
+        "h": 392,
+        "pivotX": 111,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 26,
+        "y": 838,
+        "w": 360,
+        "h": 416,
+        "pivotX": 150,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 484,
+        "y": 841,
+        "w": 232,
+        "h": 412,
+        "pivotX": 103,
+        "pivotY": 400,
+        "anchor": "ground"
+      },
+      {
+        "x": 903,
+        "y": 833,
+        "w": 291,
+        "h": 421,
+        "pivotX": 146,
+        "pivotY": 409,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP2",
+    "file": "sprites/LUNA_SP2.png",
+    "title": "緋月破曉",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.97,
+    "frames": [
+      {
+        "x": 79,
+        "y": 0,
+        "w": 291,
+        "h": 416,
+        "pivotX": 150,
+        "pivotY": 412,
+        "anchor": "ground"
+      },
+      {
+        "x": 457,
+        "y": 31,
+        "w": 338,
+        "h": 389,
+        "pivotX": 161,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 880,
+        "y": 17,
+        "w": 326,
+        "h": 400,
+        "pivotX": 187,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 120,
+        "y": 416,
+        "w": 204,
+        "h": 426,
+        "pivotX": 103,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 469,
+        "y": 414,
+        "w": 327,
+        "h": 428,
+        "pivotX": 113,
+        "pivotY": 416,
+        "anchor": "ground"
+      },
+      {
+        "x": 925,
+        "y": 411,
+        "w": 214,
+        "h": 320,
+        "pivotX": 124,
+        "pivotY": 172,
+        "anchor": "air"
+      },
+      {
+        "x": 0,
+        "y": 845,
+        "w": 409,
+        "h": 317,
+        "pivotX": 167,
+        "pivotY": 170,
+        "anchor": "air"
+      },
+      {
+        "x": 458,
+        "y": 849,
+        "w": 353,
+        "h": 391,
+        "pivotX": 121,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 869,
+        "y": 917,
+        "w": 370,
+        "h": 304,
+        "pivotX": 103,
+        "pivotY": 292,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD1",
+    "file": "sprites/LUNA_CMD1.png",
+    "title": "瞬步肘擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0,
+    "frames": [
+      {
+        "x": 72,
+        "y": 0,
+        "w": 268,
+        "h": 416,
+        "pivotX": 137,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 496,
+        "y": 30,
+        "w": 241,
+        "h": 382,
+        "pivotX": 125,
+        "pivotY": 370,
+        "anchor": "ground"
+      },
+      {
+        "x": 887,
+        "y": 42,
+        "w": 333,
+        "h": 370,
+        "pivotX": 163,
+        "pivotY": 358,
+        "anchor": "ground"
+      },
+      {
+        "x": 39,
+        "y": 430,
+        "w": 313,
+        "h": 400,
+        "pivotX": 182,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 442,
+        "y": 427,
+        "w": 346,
+        "h": 403,
+        "pivotX": 215,
+        "pivotY": 391,
+        "anchor": "ground"
+      },
+      {
+        "x": 869,
+        "y": 431,
+        "w": 338,
+        "h": 399,
+        "pivotX": 217,
+        "pivotY": 387,
+        "anchor": "ground"
+      },
+      {
+        "x": 54,
+        "y": 836,
+        "w": 280,
+        "h": 414,
+        "pivotX": 169,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 488,
+        "y": 840,
+        "w": 291,
+        "h": 410,
+        "pivotX": 124,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 916,
+        "y": 836,
+        "w": 269,
+        "h": 415,
+        "pivotX": 132,
+        "pivotY": 403,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD2",
+    "file": "sprites/LUNA_CMD2.png",
+    "title": "反手截擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.98,
+    "frames": [
+      {
+        "x": 76,
+        "y": 0,
+        "w": 286,
+        "h": 416,
+        "pivotX": 143,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 488,
+        "y": 0,
+        "w": 288,
+        "h": 415,
+        "pivotX": 141,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 905,
+        "y": 0,
+        "w": 287,
+        "h": 415,
+        "pivotX": 146,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 70,
+        "y": 413,
+        "w": 288,
+        "h": 420,
+        "pivotX": 147,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 484,
+        "y": 413,
+        "w": 292,
+        "h": 420,
+        "pivotX": 159,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 412,
+        "w": 297,
+        "h": 420,
+        "pivotX": 161,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 69,
+        "y": 831,
+        "w": 293,
+        "h": 422,
+        "pivotX": 159,
+        "pivotY": 410,
+        "anchor": "ground"
+      },
+      {
+        "x": 487,
+        "y": 831,
+        "w": 296,
+        "h": 422,
+        "pivotX": 148,
+        "pivotY": 410,
+        "anchor": "ground"
+      },
+      {
+        "x": 909,
+        "y": 830,
+        "w": 291,
+        "h": 423,
+        "pivotX": 144,
+        "pivotY": 411,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD3",
+    "file": "sprites/LUNA_CMD3.png",
+    "title": "疾風膝擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 0.99,
+    "frames": [
+      {
+        "x": 63,
+        "y": 0,
+        "w": 265,
+        "h": 421,
+        "pivotX": 137,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 475,
+        "y": 6,
+        "w": 319,
+        "h": 415,
+        "pivotX": 145,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 933,
+        "y": 6,
+        "w": 250,
+        "h": 414,
+        "pivotX": 111,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 114,
+        "y": 421,
+        "w": 192,
+        "h": 414,
+        "pivotX": 106,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 497,
+        "y": 421,
+        "w": 225,
+        "h": 416,
+        "pivotX": 129,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 951,
+        "y": 413,
+        "w": 189,
+        "h": 330,
+        "pivotX": 98,
+        "pivotY": 177,
+        "anchor": "air"
+      },
+      {
+        "x": 101,
+        "y": 839,
+        "w": 190,
+        "h": 413,
+        "pivotX": 101,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 477,
+        "y": 843,
+        "w": 303,
+        "h": 411,
+        "pivotX": 142,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 905,
+        "y": 834,
+        "w": 282,
+        "h": 420,
+        "pivotX": 140,
+        "pivotY": 412,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX01",
+    "file": "fx/LUNA_FX01.png",
+    "title": "地面旋踢氣旋",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX02",
+    "file": "fx/LUNA_FX02.png",
+    "title": "升龍月牙刃",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX03",
+    "file": "fx/LUNA_FX03.png",
+    "title": "高速突進殘影",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 437,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 855,
+        "y": 418,
+        "w": 399,
+        "h": 418,
+        "pivotX": 190,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX04",
+    "file": "fx/LUNA_FX04.png",
+    "title": "空中俯衝氣流",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 417,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 835,
+        "y": 418,
+        "w": 419,
+        "h": 418,
+        "pivotX": 210,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX05",
+    "file": "fx/LUNA_FX05.png",
+    "title": "踢擊命中衝擊",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": true,
+    "id": "FX06",
+    "file": "fx/LUNA_FX06.png",
+    "title": "月影集中氣場",
+    "sourceFacing": "right",
+    "sourceWidth": 1247,
+    "sourceHeight": 1261,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 415,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 415,
+        "y": 0,
+        "w": 416,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 831,
+        "y": 0,
+        "w": 416,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 420,
+        "w": 415,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 415,
+        "y": 420,
+        "w": 416,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 831,
+        "y": 420,
+        "w": 416,
+        "h": 420,
+        "pivotX": 208,
+        "pivotY": 210,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 840,
+        "w": 415,
+        "h": 421,
+        "pivotX": 208,
+        "pivotY": 211,
+        "anchor": "center"
+      },
+      {
+        "x": 415,
+        "y": 840,
+        "w": 416,
+        "h": 421,
+        "pivotX": 208,
+        "pivotY": 211,
+        "anchor": "center"
+      },
+      {
+        "x": 831,
+        "y": 840,
+        "w": 416,
+        "h": 421,
+        "pivotX": 208,
+        "pivotY": 211,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX07",
+    "file": "fx/LUNA_FX07.png",
+    "title": "超必殺終結爆發",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  }
+]

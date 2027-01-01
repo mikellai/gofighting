@@ -83,7 +83,7 @@ describe('輸入：同按容許 2 步，單鍵與必殺不受影響', () => {
   });
   it('單按輕拳、輕腳當步就出招', () => { for (const b of ['LP', 'LK'] as const) { const s = new Sim(); s.tick(B[b]); expect(s.a.move).toBe(`5${b}`); } });
   it('指令完成時必殺優先', () => {
-    for (const late of [false, true]) { const s = new Sim('diego'); s.run(2, k(2)); s.run(2, k(3)); s.tick(k(6) | Btn.LP | (late ? 0 : Btn.LK)); if (late) s.tick(k(6) | T); expect(s.a.move).toBe('diego_special1'); expect(count(s, 'throwStart')).toBe(0); }
+    for (const late of [false, true]) { const s = new Sim('nagi'); s.run(2, k(2)); s.run(2, k(3)); s.tick(k(6) | Btn.LP | (late ? 0 : Btn.LK)); if (late) s.tick(k(6) | T); expect(s.a.move).toBe('nagi_special1'); expect(count(s, 'throwStart')).toBe(0); }
     const r = new Sim('rin'); r.run(2, k(2)); r.run(2, k(3)); r.tick(k(6) | T); r.run(3); expect(r.a.move).toMatch(/^rin_s[12]_l$/); expect(count(r, 'throwStart')).toBe(0);
   });
   it('空中同按仍是空中輕攻擊；連段 LP → HP → 必殺不變', () => {
@@ -122,7 +122,7 @@ describe('清理與其他系統', () => {
   it('抓住後飛行物打不到雙方；抓到起手中的超必殺會取消', () => {
     const s = new Sim('kenji', 'rex').gap(60); grab(s); s.run(8);
     s.s.shots.push({ id: 'rex', kind: 'thunder', move: 'rex_s1_m', owner: 1, x: s.a.x + 30, y: -73, dir: -1, age: 3, travel: 20, origin: s.a.x + 40 } as never); s.run(20); expect(s.a.hp).toBe(MAX_HP);
-    const c = new Sim('kenji', 'luna').gap(60); c.b.meter = 300; grab(c); c.run(2); c.b.state = 'attack'; c.b.move = 'luna_super'; c.b.moveT = 1; c.b.attackId = 99; c.s.casts.push({ id: 'luna', owner: 1, x: c.b.x, y: 0, dir: -1, move: 'luna_super', t: 0, attackId: 99, base: -1, hits: 0 } as never); c.run(50); expect(count(c, 'slam')).toBe(1); expect(c.s.casts).toHaveLength(0); expect(c.a.hp).toBe(MAX_HP);
+    const c = new Sim('kenji', 'diego').gap(60); c.b.meter = 300; grab(c); c.run(2); c.b.state = 'attack'; c.b.move = 'diego_super'; c.b.moveT = 1; c.b.attackId = 99; c.s.casts.push({ id: 'diego', owner: 1, x: c.b.x, y: 0, dir: -1, move: 'diego_super', t: 0, attackId: 99, base: -1, hits: 0 } as never); c.run(50); expect(count(c, 'slam')).toBe(1); expect(c.s.casts).toHaveLength(0); expect(c.a.hp).toBe(MAX_HP);
   });
   it('貼身抓取時間距漸進拉開', () => { const s = grab(new Sim().gap(28)); s.run(5); const seen = [s.b.x - s.a.x]; for (let i = 0; i < 6; i++) { s.run(1); seen.push(s.b.x - s.a.x); } expect(seen[0]).toBeLessThan(36); expect(seen.at(-1)).toBeCloseTo(throws.rex.grip); });
   it('begin 拒絕離地、KO 或忙碌的攻方', () => { const a = { id: 0 as const, x: 300, hp: 1, facing: 1 as const, grounded: true }, b = { ...a, id: 1 as const, x: 350 }; expect(begin({ ...a, grounded: false }, b)).toBeNull(); expect(begin({ ...a, busy: true }, b)).toBeNull(); expect(begin(a, { ...b, hp: 0 })).toBeNull(); expect(advance(null, a, b).done).toBe(true); });

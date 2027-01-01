@@ -46,18 +46,19 @@ describe('出招判定', () => {
     expect(t.ev.filter((e) => e.type === 'moveStart')).toHaveLength(1);
   });
   it('受擊中不能出招，恢復前 5 步可預輸入', () => {
-    const t = new Sim('luna').gap(40); t.tick(Btn.HP); t.run(8);
+    const t = new Sim('nagi').gap(40); t.tick(Btn.LP);
+    for (let i = 0; i < 60 && t.b.state !== 'hitstun'; i++) t.tick();
     expect(t.b.state).toBe('hitstun');
-    t.run(7); // 打擊停頓
-    t.run(16); expect(t.b.stun).toBe(4);
+    for (let i = 0; i < 60 && t.b.stun > 4; i++) t.tick();
+    expect(t.b.stun).toBe(4);
     t.tick(0, Btn.LK); expect(t.b.state).toBe('hitstun');
     t.run(5); expect(t.b.state).toBe('attack');
   });
 });
 
 describe('指令', () => {
-  // VICTOR 的蓄力指令見 victor.test.ts
-  const cases = CHAR_IDS.filter((c) => c !== 'victor').flatMap((c) => CHARS[c].specials.map((x) => [x.move, c, [...x.motion], x.button] as const));
+  // VICTOR、DIEGO 的蓄力指令見各自的測試
+  const cases = CHAR_IDS.filter((c) => c !== 'victor' && c !== 'diego').flatMap((c) => CHARS[c].specials.map((x) => [x.move, c, [...x.motion], x.button] as const));
   for (const side of ['左', '右']) for (const [id, c, seq, b] of cases) {
     it(`${side}側 ${id}`, () => {
       const t = new Sim(c, 'rex'); if (side === '右') { t.swap(140); expect(t.a.facing).toBe(-1); }
@@ -65,7 +66,7 @@ describe('指令', () => {
       expect(t.a.move).toBe(id);
     });
   }
-  for (const side of ['左', '右']) for (const [c, id, b] of CHAR_IDS.filter((x) => x !== 'victor').map((x) => [x, CHARS[x].supers[0].move, CHARS[x].supers[0].button] as const)) {
+  for (const side of ['左', '右']) for (const [c, id, b] of CHAR_IDS.filter((x) => x !== 'victor' && x !== 'diego').map((x) => [x, CHARS[x].supers[0].move, CHARS[x].supers[0].button] as const)) {
     it(`${side}側 雙 236 ${id}`, () => {
       const t = new Sim(c, 'rex'); if (side === '右') t.swap(140);
       const cost = moveOf(c, id).cost ?? 300; t.a.meter = 300; t.seq([2, 3, 6, 2, 3, 6], b); t.run(isSix(c) ? 5 : 1);
@@ -78,14 +79,14 @@ describe('指令', () => {
     });
   }
   it('缺方向不成立', () => { const t = new Sim(); t.seq([2, 6], 'LP'); expect(t.a.move).toBe('5LP'); });
-  it('單組 236 不會觸發超必殺', () => { const t = new Sim('diego'); t.a.meter = 300; t.seq([2, 3, 6], 'HP'); expect(t.a.move).toBe('5HP'); });
+  it('單組 236 不會觸發超必殺', () => { const t = new Sim('nagi'); t.a.meter = 300; t.seq([2, 3, 6], 'LP'); expect(t.a.move).toBe('nagi_special1'); });
   it('超過 15 步不成立', () => { const t = new Sim(); t.seq([2, 3, 6], 'LP', 9); expect(t.a.move).toBe('5LP'); });
   it('最後方向 4 步內有效，超過則失效', () => {
-    const t = new Sim('diego'); t.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(3).tick(Btn.LP); expect(t.a.move).toBe('diego_special1');
-    const u = new Sim('diego'); u.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(5).tick(Btn.LP); expect(u.a.move).toBe('5LP');
+    const t = new Sim('nagi'); t.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(3).tick(Btn.LP); expect(t.a.move).toBe('nagi_special1');
+    const u = new Sim('nagi'); u.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(5).tick(Btn.LP); expect(u.a.move).toBe('5LP');
   });
   it('成功後消耗指令', () => {
-    const t = new Sim('diego'); t.seq([2, 3, 6], 'LP', 1); expect(t.a.move).toBe('diego_special1');
+    const t = new Sim('nagi'); t.seq([2, 3, 6], 'LP', 1); expect(t.a.move).toBe('nagi_special1');
     t.run(1); t.tick(Btn.LP); expect(t.a.buffer?.special).toBeUndefined();
   });
   it('互斥方向視為中立', () => { const t = new Sim(); t.run(3, Btn.L | Btn.R); expect(t.a.state).toBe('idle'); });
@@ -152,13 +153,13 @@ describe('防禦與反擊', () => {
 });
 
 describe('連段', () => {
-  it('DIEGO 40px LP→HP→赤焰肘：三連擊，依 100／90／80% 折減', () => {
+  it('DIEGO 40px LP→HP→幻步閃拳：三連擊，依 100／90／80% 折減', () => {
     const t = new Sim('diego').gap(40); t.tick(Btn.LP); t.run(5); t.tick(Btn.HP);
     while (t.hits().length < 2) t.tick();
-    t.seq([2, 3, 6], 'LP'); t.run(14);
-    const want = ['5LP', '5HP', 'diego_special1'].map((m, i) => Math.floor((moveOf('diego', m).hits[0].damage * (100 - i * 10)) / 100)); expect(t.hits().map((h) => h.damage)).toEqual(want);
+    t.seq([2, 1, 4], 'LP', 1); t.run(34);
+    const want = ['5LP', '5HP', 'diego_s4_l'].map((m, i) => Math.floor((moveOf('diego', m).hits[0].damage * (100 - i * 10)) / 100)); expect(t.hits().map((h) => h.damage)).toEqual(want);
     expect(t.b.comboHits).toBe(3); expect(1000 - t.b.hp).toBe(want.reduce((a, b) => a + b)); expect(t.a.maxCombo).toBe(3);
-    t.run(40); expect(t.b.comboHits).toBe(0);
+    t.run(50); expect(t.b.comboHits).toBe(0);
     expect(t.ev.find((e) => e.type === 'comboEnd')).toMatchObject({ hits: 3, damage: want.reduce((a, b) => a + b) });
   });
   it('揮空與被擋不能取消', () => {

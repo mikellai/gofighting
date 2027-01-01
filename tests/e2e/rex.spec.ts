@@ -110,7 +110,7 @@ test('REX 對 KENJI：雙人同時輸入，氣彈相撞抵銷', async ({ page: p
 
 test('REX 鏡像換色；換角後不留下專用貼圖', async ({ page: p }) => {
   await open(p, 'versus', 'rex'); await place(p, 350, 400); await input(p, DP, ['Numpad6'], 'rex_s2_h', { who: 1, left: true }); await freeze(p, 's.f[1].move === "rex_s2_h" && s.f[1].moveT > 13', 'mirror'); await idle(p); expect(await get(p, 's.f[0].hp')).toBe(855);
-  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'training', 'victor', 'stand', 'luna'); expect(await p.evaluate(() => __bw.game.textures.exists('flame'))).toBe(false);
+  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'training', 'victor', 'stand', 'diego'); expect(await p.evaluate(() => __bw.game.textures.exists('flame'))).toBe(false);
 });
 
 for (const foe of ['kenji', 'rin', 'nera']) test(`電腦對戰：REX 與 ${foe} 完整打完一場`, async ({ page: p }) => {

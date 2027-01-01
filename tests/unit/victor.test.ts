@@ -13,7 +13,7 @@ import { D, VicRing } from './victorkit';
 
 const M = CHARS.victor.moves, SIDES = [false, true], V = ['l', 'm', 'h', 'ex'] as const, sum = (a: number[]): number => a.reduce((x, y) => x + y, 0);
 const key = (v: string, k: 'P' | 'K'): (keyof typeof Btn)[] => (v === 'ex' ? [`L${k}`, `M${k}`] : [`${v.toUpperCase()}${k}`]) as (keyof typeof Btn)[];
-const far = (o: ConstructorParameters<typeof Ring>[2] = {}, gap = 300): VicRing => { const r = new VicRing('luna', gap, { meter: 300, ...o }); r.guard = 'never'; return r; };
+const far = (o: ConstructorParameters<typeof Ring>[2] = {}, gap = 300): VicRing => { const r = new VicRing('diego', gap, { meter: 300, ...o }); r.guard = 'never'; return r; };
 const dmg = (r: Ring): number[] => r.hits().map((h) => h.damage), denied = (r: Ring): string[] => r.ev.flatMap((e) => (e.type === 'deny' ? [e.reason] : []));
 
 describe('REX 不受影響', () => { it('資料、電腦設定、全部招式的左右攻防與對戰紀錄和 VICTOR 改版前逐位元相同', () => { expect(JSON.parse(JSON.stringify(sixBaseline('rex')))).toEqual(rex6); }, 60_000); });
@@ -21,7 +21,7 @@ describe('REX 不受影響', () => { it('資料、電腦設定、全部招式的
 describe('普通技與方向技', () => {
   it.each((['5', '2', 'j'] as const).flatMap((p) => ATTACK_BUTTONS.map((b) => [p + b, p, b] as const)))('%s：招式、判定與傷害，只命中一次', (id, p, b) => {
     for (const left of SIDES) {
-      const r = new VicRing('luna', p === 'j' ? 112 : 45, { left }); r.guard = 'never';
+      const r = new VicRing('diego', p === 'j' ? 112 : 45, { left }); r.guard = 'never';
       if (p === 'j') { r.dir(9).until((q) => q.a.state === 'air' && q.a.vy > 0 && q.a.y > -50).btn(b); } else r.keys([p === '2' ? 2 : 5], [b]);
       r.until((q) => q.hits().length > 0, 40).wait(40); expect(r.moves()).toEqual([id]); expect(r.hits()).toHaveLength(1); expect(r.hits()[0]).toMatchObject({ move: id, damage: VICTOR_DAMAGE[b] });
     }
@@ -29,17 +29,17 @@ describe('普通技與方向技', () => {
   });
   it('傷害為 30／55／100／35／70／105；輕拳＋輕腳在地面仍是摔技', () => {
     expect((['LP', 'MP', 'HP', 'LK', 'MK', 'HK'] as const).map((b) => VICTOR_DAMAGE[b])).toEqual([30, 55, 100, 35, 70, 105]);
-    const r = new VicRing('luna', 45); r.guard = 'never'; r.keys([5], ['LP', 'LK']).wait(90); expect(r.count('slam')).toBe(1);
+    const r = new VicRing('diego', 45); r.guard = 'never'; r.keys([5], ['LP', 'LK']).wait(90); expect(r.count('slam')).toBe(1);
   });
   it('突進拳前進 12%、飛膝 15%、迴旋踢大幅擊退', () => {
     for (const left of SIDES) {
       const go = (d: number, b: keyof typeof Btn): number => { const r = far({ left }); const x = r.a.x; r.dir(d, 1, b).wait(50); return Math.abs(r.a.x - x); };
       expect(go(6, 'HP')).toBeCloseTo(58, 0); expect(go(6, 'MK')).toBeCloseTo(72, 0); expect(go(4, 'HK')).toBeLessThan(2);
-      for (const [d, b, id, n] of [[6, 'HP', 'victor_strike', 105], [6, 'MK', 'victor_knee', 75], [4, 'HK', 'victor_reverse', 110]] as const) { const r = new VicRing('luna', 60, { left }); r.dir(d, 1, b).wait(60); expect([r.moves(), dmg(r)]).toEqual([[id], [n]]); }
+      for (const [d, b, id, n] of [[6, 'HP', 'victor_strike', 105], [6, 'MK', 'victor_knee', 75], [4, 'HK', 'victor_reverse', 110]] as const) { const r = new VicRing('diego', 60, { left }); r.dir(d, 1, b).wait(60); expect([r.moves(), dmg(r)]).toEqual([[id], [n]]); }
     }
-    const push = (d: number): number => { const r = new VicRing('luna', 55); r.guard = 'never'; const x = r.b.x; r.dir(d, 1, 'HK').wait(70); return r.b.x - x; }; expect(push(4)).toBeGreaterThan(push(5) * 1.5);
+    const push = (d: number): number => { const r = new VicRing('diego', 55); r.guard = 'never'; const x = r.b.x; r.dir(d, 1, 'HK').wait(70); return r.b.x - x; }; expect(push(4)).toBeGreaterThan(push(5) * 1.5);
   });
-  it('飛膝命中可接輕拳或中拳', () => { for (const left of SIDES) for (const b of ['LP', 'MP'] as const) { const r = new VicRing('luna', 90, { left }); r.dir(6, 1, 'MK').cancel().btn(b).wait(40); expect(r.moves()).toEqual(['victor_knee', `5${b}`]); expect(r.chained).toBe(true); } });
+  it('飛膝命中可接輕拳或中拳', () => { for (const left of SIDES) for (const b of ['LP', 'MP'] as const) { const r = new VicRing('diego', 90, { left }); r.dir(6, 1, 'MK').cancel().btn(b).wait(40); expect(r.moves()).toEqual(['victor_knee', `5${b}`]); expect(r.chained).toBe(true); } });
 });
 
 describe('方向蓄力', () => {
@@ -72,15 +72,15 @@ describe('方向蓄力', () => {
   });
   it('出招、受擊期間可以繼續蓄；換邊清掉水平與左下，按住的下保留且同一步不重算', () => {
     const r = far().hold(20, 1).dir(1, 1, 'LP').hold(24, 1); expect(r.moves()).toEqual(['2LP']); expect(r.a.sonic!.n.back).toBe(45);
-    const h = new VicRing('luna', 45); h.a.state = 'hitstun'; h.a.stun = 60; expect(h.hold(45, 1).a.sonic!.n.back).toBe(45);
+    const h = new VicRing('diego', 45); h.a.state = 'hitstun'; h.a.stun = 60; expect(h.hold(45, 1).a.sonic!.n.back).toBe(45);
     const c = far().hold(50, 1); const x = c.a.x; c.a.x = c.b.x; c.b.x = x; c.tick(D(3, -1)); expect(c.a.facing).toBe(-1); expect([c.a.sonic!.n.back, c.a.sonic!.n.diag]).toEqual([0, 0]); expect(c.a.sonic!.n.down).toBeGreaterThanOrEqual(50);
   });
   it('回合重置全部清除；沒有蓄力技的角色沒有這份狀態', () => {
     const r = far().hold(60, 1); r.a.boost = true; resetRound(r.s); expect(r.s.f[0].sonic!.n).toEqual({ back: 0, down: 0, diag: 0 }); expect([r.s.f[0].boost, r.s.shots]).toEqual([false, []]);
-    for (const c of CHAR_IDS) expect(createMatch({ p1: c, p2: 'luna', training: true, infiniteMeter: false }).f[0].sonic !== null, c).toBe(c === 'victor');
+    for (const c of CHAR_IDS) expect(createMatch({ p1: c, p2: 'diego', training: true, infiniteMeter: false }).f[0].sonic !== null, c).toBe(c === 'victor' || c === 'diego');
   });
   it('畫面 30／60／120 FPS 結果完全相同；暫停時不累積', () => {
-    const run = (fps: number): string => { const s = createMatch({ p1: 'victor', p2: 'luna', training: true, infiniteMeter: false }); let n = 0; const st = new FixedStepper(), one = (): void => { step(s, n < 45 ? D(1, 1) : n === 45 ? D(6, 1, 'MP') : 0, 0); n++; }; for (let i = 0; i < 2 * fps; i++) for (let k = st.advance(1000 / fps); k > 0; k--) one(); expect(n).toBeGreaterThan(115); while (n < 125) one(); return JSON.stringify(s.f.map((f) => [f.hp, f.x, f.move])); };
+    const run = (fps: number): string => { const s = createMatch({ p1: 'victor', p2: 'diego', training: true, infiniteMeter: false }); let n = 0; const st = new FixedStepper(), one = (): void => { step(s, n < 45 ? D(1, 1) : n === 45 ? D(6, 1, 'MP') : 0, 0); n++; }; for (let i = 0; i < 2 * fps; i++) for (let k = st.advance(1000 / fps); k > 0; k--) one(); expect(n).toBeGreaterThan(115); while (n < 125) one(); return JSON.stringify(s.f.map((f) => [f.hp, f.x, f.move])); };
     expect(run(30)).toBe(run(60)); expect(run(120)).toBe(run(60));
   });
 });
@@ -121,18 +121,18 @@ describe('優先序、EX 與能量', () => {
 describe('特殊技', () => {
   it.each(V)('%s 音速裂空波：傷害、段數與速度', (v) => {
     const i = V.indexOf(v), m = M[`victor_s1_${v}`]; expect([m.startup, sum(m.hits.map((h) => h.damage)), m.hits.length]).toEqual([[12, 12, 12, 9][i], [60, 65, 70, 120][i], v === 'ex' ? 2 : 1]); expect(m.pulse!.speed).toBeCloseTo(SONIC_SPEED * [0.7, 1, 1.35, 1.6][i], 2);
-    for (const left of SIDES) { const r = new VicRing('luna', 120, { meter: 300, left }); r.use(m.id).wait(120); expect(sum(dmg(r))).toBe([60, 65, 70, 120][i]); expect(r.chained).toBe(true); }
+    for (const left of SIDES) { const r = new VicRing('diego', 120, { meter: 300, left }); r.use(m.id).wait(120); expect(sum(dmg(r))).toBe([60, 65, 70, 120][i]); expect(r.chained).toBe(true); }
   });
   it.each(V)('%s 閃光翻月踢：1～4 段，落空有落地硬直；只有 EX 起手無敵 5 步', (v) => {
     const i = V.indexOf(v), m = M[`victor_s2_${v}`]; expect([m.hits.length, sum(m.hits.map((h) => h.damage)), m.invuln ?? 0]).toEqual([i + 1, [90, 120, 150, 185][i], v === 'ex' ? 5 : 0]);
-    for (const left of SIDES) { const r = new VicRing('luna', 60, { meter: 300, left }); r.use(m.id).wait(150); expect(sum(dmg(r))).toBe([90, 120, 150, 185][i]); expect(r.chained).toBe(true); }
+    for (const left of SIDES) { const r = new VicRing('diego', 60, { meter: 300, left }); r.use(m.id).wait(150); expect(sum(dmg(r))).toBe([90, 120, 150, 185][i]); expect(r.chained).toBe(true); }
     const w = far().hold(45, 2).end([8], key(v, 'K')).until((q) => q.a.y < 0).until((q) => q.a.y === 0); let n = 0; while (w.a.state === 'attack') { expect(w.a.y).toBe(0); w.tick(); n++; } expect(n).toBeGreaterThanOrEqual(13);
   });
   it('真空刃盾：前方 1.2 身寬、存在 90 步、同時一面；碰到對手一段 50；擋一枚氣彈', () => {
     for (const left of SIDES) {
       const r = far({ left }).use('victor_s3').until((q) => q.s.shots.length === 1); const x = r.s.shots[0].x; expect(Math.abs(x - r.a.x)).toBeCloseTo(53, 0); let n = 1; while (r.tick(), r.s.shots.length) { expect(r.s.shots[0].x).toBe(x); n++; } expect(n).toBe(90);
       const t = far({ left }).use('victor_s3').until((q) => q.s.shots.length === 1).free(); t.use('victor_s3').wait(12); expect(t.moves()).toEqual(['victor_s3']); expect(denied(t)).toEqual(['shot']);
-      const h = new VicRing('luna', 52, { left }); h.use('victor_s3').wait(40); expect(dmg(h)).toEqual([50]); expect(h.s.shots).toEqual([]);
+      const h = new VicRing('diego', 52, { left }); h.use('victor_s3').wait(40); expect(dmg(h)).toEqual([50]); expect(h.s.shots).toEqual([]);
       const g = new VicRing('kenji', 300, { left }); g.use('victor_s3').until((q) => q.s.shots.length === 1); g.s.shots.push({ ...g.s.shots[0], owner: 1, x: g.b.x, y: -88, dir: g.b.facing, origin: g.b.x, age: 2, kind: 'pulse', move: 'kenji_s1_m', atk: 99 }); g.until((q) => q.count('clash') === 1, 90); expect(g.s.shots).toEqual([]); expect(g.a.hp).toBe(1000);
     }
   });
@@ -141,7 +141,7 @@ describe('特殊技', () => {
     r.use('victor_ch', 5).wait(3); expect(r.moves()).toEqual(['victor_ch']); expect(denied(r)).toEqual(['boost']);
   });
   it('超載在生效那一步才消耗：之前被打斷仍保留；EX 與超必殺不消耗', () => {
-    for (const [id, want, n] of [['victor_s1_m', 78, 2], ['victor_s2_m', 138, 2]] as const) { const r = new VicRing('luna', 60, { boost: true }); r.use(id).wait(120); expect([sum(dmg(r)), r.hits().length, r.a.boost]).toEqual([want, n, false]); }
+    for (const [id, want, n] of [['victor_s1_m', 78, 2], ['victor_s2_m', 138, 2]] as const) { const r = new VicRing('diego', 60, { boost: true }); r.use(id).wait(120); expect([sum(dmg(r)), r.hits().length, r.a.boost]).toEqual([want, n, false]); }
     const s3 = far({ boost: true }).use('victor_s3').until((q) => q.s.shots.length === 1); expect(s3.a.boost).toBe(false); let n = 1; while (s3.tick(), s3.s.shots.length) n++; expect(n).toBe(150);
     const cut = far({ boost: true }).use('victor_s1_m').wait(6); expect(cut.a.boost).toBe(true); cut.a.state = 'hitstun'; cut.a.stun = 10; cut.a.move = null; expect(cut.wait(30).a.boost).toBe(true);
     for (const id of ['victor_s1_ex', 'victor_s2_ex', 'victor_sp1']) { const r = far({ boost: true }).use(id).wait(60); expect(r.a.boost, id).toBe(true); expect(r.a.meter, id).toBeLessThan(300); }
@@ -183,7 +183,7 @@ describe('十字音爆波：融合', () => {
 });
 
 describe('空中摔', () => {
-  const air = (gap: number, foeY: number, left = false): VicRing => { const r = new VicRing('luna', gap, { left }); r.guard = 'never'; r.dir(8, 2).until((q) => q.a.state === 'air' && q.a.y < -50); Object.assign(r.b, { state: 'air', y: foeY, vy: 0, vx: 0 }); return r; };
+  const air = (gap: number, foeY: number, left = false): VicRing => { const r = new VicRing('diego', gap, { left }); r.guard = 'never'; r.dir(8, 2).until((q) => q.a.state === 'air' && q.a.y < -50); Object.assign(r.b, { state: 'air', y: foeY, vy: 0, vx: 0 }); return r; };
   it('雙方都在空中且夠近才抓得到；傷害 150，落地後雙方恢復', () => { for (const left of SIDES) { const r = air(45, -55, left); r.dir(5, 1, 'LP', 'LK').until((q) => q.count('grab') === 1, 12); const y = r.a.y; expect(y).toBeLessThan(-30); r.wait(33); expect(dmg(r)).toEqual([150]); r.until((q) => q.a.state === 'idle' && q.b.state === 'idle', 200); expect([r.a.y, r.b.y, r.b.throwPose]).toEqual([0, 0, null]); } });
   it('另一鍵晚兩步到也成立', () => { const r = air(45, -55); r.dir(5, 1, 'LP').dir(5, 1, 'LP', 'LK').wait(50); expect(r.moves()).toContain('victor_airthrow'); expect(dmg(r)).toContain(150); });
   it('對手在地面、太遠或受擊中都落空，不移動對手', () => {
@@ -191,7 +191,7 @@ describe('空中摔', () => {
   });
   it('中途被打斷或重置會解除鎖定；牆角不出界', () => {
     const r = air(45, -55).dir(5, 1, 'LP', 'LK').until((q) => q.count('grab') === 1, 12); r.wait(8); r.a.state = 'hitstun'; r.a.stun = 20; r.a.move = null; r.wait(2); expect(r.b.state).not.toBe('thrown'); expect(r.b.throwPose).toBeNull(); r.wait(80); expect(r.hits()).toEqual([]);
-    for (const left of SIDES) { const w = new VicRing('luna', 45, { wall: true, left }); w.guard = 'never'; w.dir(8, 2).until((q) => q.a.state === 'air' && q.a.y < -50); Object.assign(w.b, { state: 'air', y: -55, vy: 0, vx: 0 }); w.dir(5, 1, 'LP', 'LK'); for (let i = 0; i < 90; i++) { w.tick(); for (const f of w.s.f) { expect(f.x).toBeGreaterThanOrEqual(14); expect(f.x).toBeLessThanOrEqual(754); expect(f.y).toBeLessThanOrEqual(0); } } expect(dmg(w)).toEqual([150]); }
+    for (const left of SIDES) { const w = new VicRing('diego', 45, { wall: true, left }); w.guard = 'never'; w.dir(8, 2).until((q) => q.a.state === 'air' && q.a.y < -50); Object.assign(w.b, { state: 'air', y: -55, vy: 0, vx: 0 }); w.dir(5, 1, 'LP', 'LK'); for (let i = 0; i < 90; i++) { w.tick(); for (const f of w.s.f) { expect(f.x).toBeGreaterThanOrEqual(14); expect(f.x).toBeLessThanOrEqual(754); expect(f.y).toBeLessThanOrEqual(0); } } expect(dmg(w)).toEqual([150]); }
   });
 });
 
@@ -233,5 +233,5 @@ describe('電腦、假人與確定性', () => {
     for (const b of CHAR_IDS) for (let g = 1; g <= 4; g++) game(b, g); expect(game('rin', 9)).toBe(game('rin', 9));
     for (const id of ['victor_s1_l', 'victor_s1_m', 'victor_s1_h', 'victor_s2_h', 'victor_s3', 'victor_ch', 'victor_sp1', 'victor_sp2', 'victor_strike', 'victor_knee', 'victor_reverse']) expect([...used]).toContain(id); expect(fuse).toBeGreaterThan(10);
   }, 60_000);
-  it('訓練假人的定時氣功波會先按住後方蓄力', () => { const s = createMatch({ p1: 'luna', p2: 'victor', training: true, infiniteMeter: false }), d = new TrainingDummy('shoot'); let n = 0; for (let i = 0; i < 600; i++) for (const e of step(s, 0, d.next(s, 1)).events) if (e.type === 'moveStart' && e.who === 1) { expect(e.move).toBe('victor_s1_m'); n++; } expect(n).toBeGreaterThan(0); });
+  it('訓練假人的定時氣功波會先按住後方蓄力', () => { const s = createMatch({ p1: 'diego', p2: 'victor', training: true, infiniteMeter: false }), d = new TrainingDummy('shoot'); let n = 0; for (let i = 0; i < 600; i++) for (const e of step(s, 0, d.next(s, 1)).events) if (e.type === 'moveStart' && e.who === 1) { expect(e.move).toBe('victor_s1_m'); n++; } expect(n).toBeGreaterThan(0); });
 });

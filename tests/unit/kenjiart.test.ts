@@ -40,7 +40,7 @@ describe('KENJI 素材包：13 組 117 格', () => {
     }
   });
   it('六組中攻擊只在第 5 張伸展時有攻擊判定', () => { for (const id of ['5MP', '5MK', '2MP', '2MK', 'jMP', 'jMK']) { const m = moveOf('kenji', id), a = M.anims[id]; for (let t = m.startup + 1; t <= m.startup + m.active; t++) expect(idOf(a.frames[attackFrame(a, m.startup, m.active, m.recovery, t)].f)).toMatch(/-4$/); expect(m.hits).toHaveLength(1); } });
-  it('其他角色的倍率不受影響', () => { expect(CHARS.kenji.layout).toBe('sixKey'); for (const c of ['luna', 'diego']) { const s = read<SpecialsManifest>(`public/assets/specials/${c}.json`); expect(mergeSpecials(read<FighterManifest>(`public/assets/fighters/${c}.json`), s).scales).toBeUndefined(); } });
+  it('一般動作圖的倍率不受影響', () => { expect(CHARS.kenji.layout).toBe('sixKey'); for (const c of ['kenji', 'rin', 'rex', 'victor', 'luna', 'diego']) { const s = read<SpecialsManifest>(`public/assets/specials/${c}.json`), base = read<FighterManifest>(`public/assets/fighters/${c}.json`), m = mergeSpecials(base, s); expect(new Set(m.scales!.slice(0, base.rects.length))).toEqual(new Set([1 / base.scale!])); } });
 });
 
 describe('雷氣凝聚的九張圖與狀態', () => {

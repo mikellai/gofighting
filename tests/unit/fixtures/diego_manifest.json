@@ -1,0 +1,2852 @@
+[
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mp",
+    "file": "sprites/DIEGO_stand_mp.png",
+    "title": "站立中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0156,
+    "frames": [
+      {
+        "x": 59,
+        "y": 3,
+        "w": 280,
+        "h": 409,
+        "pivotX": 135,
+        "pivotY": 397,
+        "anchor": "ground"
+      },
+      {
+        "x": 462,
+        "y": 16,
+        "w": 307,
+        "h": 396,
+        "pivotX": 146,
+        "pivotY": 384,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 11,
+        "w": 309,
+        "h": 400,
+        "pivotX": 143,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 52,
+        "y": 421,
+        "w": 314,
+        "h": 404,
+        "pivotX": 147,
+        "pivotY": 392,
+        "anchor": "ground"
+      },
+      {
+        "x": 454,
+        "y": 420,
+        "w": 360,
+        "h": 405,
+        "pivotX": 151,
+        "pivotY": 393,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 422,
+        "w": 311,
+        "h": 403,
+        "pivotX": 141,
+        "pivotY": 391,
+        "anchor": "ground"
+      },
+      {
+        "x": 52,
+        "y": 839,
+        "w": 314,
+        "h": 407,
+        "pivotX": 147,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 463,
+        "y": 839,
+        "w": 303,
+        "h": 407,
+        "pivotX": 142,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 894,
+        "y": 838,
+        "w": 297,
+        "h": 408,
+        "pivotX": 138,
+        "pivotY": 396,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_mk",
+    "file": "sprites/DIEGO_stand_mk.png",
+    "title": "站立中段擺拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0156,
+    "frames": [
+      {
+        "x": 71,
+        "y": 2,
+        "w": 280,
+        "h": 408,
+        "pivotX": 130,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 483,
+        "y": 10,
+        "w": 304,
+        "h": 400,
+        "pivotX": 134,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 899,
+        "y": 17,
+        "w": 306,
+        "h": 392,
+        "pivotX": 136,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 59,
+        "y": 430,
+        "w": 309,
+        "h": 397,
+        "pivotX": 139,
+        "pivotY": 385,
+        "anchor": "ground"
+      },
+      {
+        "x": 469,
+        "y": 435,
+        "w": 319,
+        "h": 391,
+        "pivotX": 143,
+        "pivotY": 379,
+        "anchor": "ground"
+      },
+      {
+        "x": 885,
+        "y": 434,
+        "w": 324,
+        "h": 392,
+        "pivotX": 143,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 56,
+        "y": 851,
+        "w": 316,
+        "h": 395,
+        "pivotX": 142,
+        "pivotY": 383,
+        "anchor": "ground"
+      },
+      {
+        "x": 481,
+        "y": 842,
+        "w": 298,
+        "h": 408,
+        "pivotX": 134,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 903,
+        "y": 840,
+        "w": 290,
+        "h": 410,
+        "pivotX": 132,
+        "pivotY": 398,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mp",
+    "file": "sprites/DIEGO_crouch_mp.png",
+    "title": "蹲下中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1293,
+    "sourceHeight": 1216,
+    "anchor": "ground",
+    "scale": 0.8165,
+    "frames": [
+      {
+        "x": 51,
+        "y": 2,
+        "w": 322,
+        "h": 391,
+        "pivotX": 158,
+        "pivotY": 379,
+        "anchor": "ground"
+      },
+      {
+        "x": 481,
+        "y": 27,
+        "w": 323,
+        "h": 366,
+        "pivotX": 159,
+        "pivotY": 354,
+        "anchor": "ground"
+      },
+      {
+        "x": 912,
+        "y": 25,
+        "w": 323,
+        "h": 369,
+        "pivotX": 153,
+        "pivotY": 357,
+        "anchor": "ground"
+      },
+      {
+        "x": 51,
+        "y": 422,
+        "w": 322,
+        "h": 376,
+        "pivotX": 139,
+        "pivotY": 364,
+        "anchor": "ground"
+      },
+      {
+        "x": 482,
+        "y": 424,
+        "w": 393,
+        "h": 374,
+        "pivotX": 123,
+        "pivotY": 362,
+        "anchor": "ground"
+      },
+      {
+        "x": 913,
+        "y": 425,
+        "w": 322,
+        "h": 373,
+        "pivotX": 139,
+        "pivotY": 361,
+        "anchor": "ground"
+      },
+      {
+        "x": 51,
+        "y": 829,
+        "w": 322,
+        "h": 375,
+        "pivotX": 154,
+        "pivotY": 363,
+        "anchor": "ground"
+      },
+      {
+        "x": 482,
+        "y": 824,
+        "w": 322,
+        "h": 380,
+        "pivotX": 152,
+        "pivotY": 368,
+        "anchor": "ground"
+      },
+      {
+        "x": 913,
+        "y": 817,
+        "w": 322,
+        "h": 387,
+        "pivotX": 154,
+        "pivotY": 375,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_mk",
+    "file": "sprites/DIEGO_crouch_mk.png",
+    "title": "蹲下腹部勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1263,
+    "sourceHeight": 1246,
+    "anchor": "ground",
+    "scale": 0.7925,
+    "frames": [
+      {
+        "x": 50,
+        "y": 10,
+        "w": 323,
+        "h": 398,
+        "pivotX": 160,
+        "pivotY": 386,
+        "anchor": "ground"
+      },
+      {
+        "x": 466,
+        "y": 14,
+        "w": 322,
+        "h": 395,
+        "pivotX": 161,
+        "pivotY": 383,
+        "anchor": "ground"
+      },
+      {
+        "x": 885,
+        "y": 13,
+        "w": 324,
+        "h": 396,
+        "pivotX": 147,
+        "pivotY": 384,
+        "anchor": "ground"
+      },
+      {
+        "x": 50,
+        "y": 423,
+        "w": 321,
+        "h": 400,
+        "pivotX": 143,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 462,
+        "y": 425,
+        "w": 333,
+        "h": 399,
+        "pivotX": 193,
+        "pivotY": 387,
+        "anchor": "ground"
+      },
+      {
+        "x": 882,
+        "y": 421,
+        "w": 361,
+        "h": 403,
+        "pivotX": 222,
+        "pivotY": 391,
+        "anchor": "ground"
+      },
+      {
+        "x": 48,
+        "y": 839,
+        "w": 326,
+        "h": 401,
+        "pivotX": 147,
+        "pivotY": 389,
+        "anchor": "ground"
+      },
+      {
+        "x": 465,
+        "y": 842,
+        "w": 328,
+        "h": 398,
+        "pivotX": 148,
+        "pivotY": 386,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 842,
+        "w": 323,
+        "h": 398,
+        "pivotX": 151,
+        "pivotY": 386,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mp",
+    "file": "sprites/DIEGO_jump_mp.png",
+    "title": "跳躍中拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1263,
+    "sourceHeight": 1246,
+    "anchor": "air",
+    "scale": 0.8289,
+    "frames": [
+      {
+        "x": 93,
+        "y": 6,
+        "w": 212,
+        "h": 391,
+        "pivotX": 99,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 475,
+        "y": 6,
+        "w": 240,
+        "h": 393,
+        "pivotX": 127,
+        "pivotY": 211,
+        "anchor": "air"
+      },
+      {
+        "x": 898,
+        "y": 6,
+        "w": 251,
+        "h": 394,
+        "pivotX": 132,
+        "pivotY": 212,
+        "anchor": "air"
+      },
+      {
+        "x": 79,
+        "y": 415,
+        "w": 271,
+        "h": 401,
+        "pivotX": 108,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 494,
+        "y": 416,
+        "w": 348,
+        "h": 401,
+        "pivotX": 97,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 924,
+        "y": 416,
+        "w": 301,
+        "h": 400,
+        "pivotX": 91,
+        "pivotY": 215,
+        "anchor": "air"
+      },
+      {
+        "x": 81,
+        "y": 832,
+        "w": 229,
+        "h": 404,
+        "pivotX": 106,
+        "pivotY": 217,
+        "anchor": "air"
+      },
+      {
+        "x": 506,
+        "y": 831,
+        "w": 219,
+        "h": 373,
+        "pivotX": 115,
+        "pivotY": 200,
+        "anchor": "air"
+      },
+      {
+        "x": 936,
+        "y": 832,
+        "w": 213,
+        "h": 386,
+        "pivotX": 107,
+        "pivotY": 207,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_mk",
+    "file": "sprites/DIEGO_jump_mk.png",
+    "title": "跳躍中段擺拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1274,
+    "sourceHeight": 1235,
+    "anchor": "air",
+    "scale": 0.8069,
+    "frames": [
+      {
+        "x": 87,
+        "y": 0,
+        "w": 231,
+        "h": 402,
+        "pivotX": 113,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 487,
+        "y": 0,
+        "w": 260,
+        "h": 399,
+        "pivotX": 119,
+        "pivotY": 214,
+        "anchor": "air"
+      },
+      {
+        "x": 923,
+        "y": 1,
+        "w": 256,
+        "h": 399,
+        "pivotX": 123,
+        "pivotY": 215,
+        "anchor": "air"
+      },
+      {
+        "x": 63,
+        "y": 409,
+        "w": 267,
+        "h": 401,
+        "pivotX": 128,
+        "pivotY": 216,
+        "anchor": "air"
+      },
+      {
+        "x": 496,
+        "y": 410,
+        "w": 276,
+        "h": 397,
+        "pivotX": 101,
+        "pivotY": 213,
+        "anchor": "air"
+      },
+      {
+        "x": 923,
+        "y": 410,
+        "w": 317,
+        "h": 397,
+        "pivotX": 101,
+        "pivotY": 213,
+        "anchor": "air"
+      },
+      {
+        "x": 76,
+        "y": 818,
+        "w": 240,
+        "h": 412,
+        "pivotX": 98,
+        "pivotY": 222,
+        "anchor": "air"
+      },
+      {
+        "x": 505,
+        "y": 817,
+        "w": 229,
+        "h": 386,
+        "pivotX": 91,
+        "pivotY": 207,
+        "anchor": "air"
+      },
+      {
+        "x": 956,
+        "y": 818,
+        "w": 229,
+        "h": 401,
+        "pivotX": 103,
+        "pivotY": 216,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_lk",
+    "file": "sprites/DIEGO_stand_lk.png",
+    "title": "站立短勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1274,
+    "sourceHeight": 1234,
+    "anchor": "ground",
+    "scale": 1.0026,
+    "frames": [
+      {
+        "x": 68,
+        "y": 0,
+        "w": 274,
+        "h": 415,
+        "pivotX": 129,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 483,
+        "y": 6,
+        "w": 301,
+        "h": 408,
+        "pivotX": 135,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 909,
+        "y": 6,
+        "w": 302,
+        "h": 408,
+        "pivotX": 133,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 58,
+        "y": 410,
+        "w": 311,
+        "h": 411,
+        "pivotX": 148,
+        "pivotY": 399,
+        "anchor": "ground"
+      },
+      {
+        "x": 476,
+        "y": 411,
+        "w": 316,
+        "h": 410,
+        "pivotX": 157,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 908,
+        "y": 411,
+        "w": 307,
+        "h": 410,
+        "pivotX": 141,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 62,
+        "y": 819,
+        "w": 304,
+        "h": 414,
+        "pivotX": 140,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 488,
+        "y": 820,
+        "w": 287,
+        "h": 413,
+        "pivotX": 130,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 914,
+        "y": 820,
+        "w": 291,
+        "h": 413,
+        "pivotX": 133,
+        "pivotY": 401,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "stand_hk",
+    "file": "sprites/DIEGO_stand_hk.png",
+    "title": "站立重型擺拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0078,
+    "frames": [
+      {
+        "x": 63,
+        "y": 1,
+        "w": 286,
+        "h": 412,
+        "pivotX": 135,
+        "pivotY": 400,
+        "anchor": "ground"
+      },
+      {
+        "x": 473,
+        "y": 9,
+        "w": 303,
+        "h": 403,
+        "pivotX": 137,
+        "pivotY": 391,
+        "anchor": "ground"
+      },
+      {
+        "x": 892,
+        "y": 13,
+        "w": 308,
+        "h": 400,
+        "pivotX": 142,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 50,
+        "y": 429,
+        "w": 314,
+        "h": 401,
+        "pivotX": 149,
+        "pivotY": 389,
+        "anchor": "ground"
+      },
+      {
+        "x": 451,
+        "y": 429,
+        "w": 337,
+        "h": 400,
+        "pivotX": 154,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 867,
+        "y": 436,
+        "w": 368,
+        "h": 391,
+        "pivotX": 161,
+        "pivotY": 379,
+        "anchor": "ground"
+      },
+      {
+        "x": 33,
+        "y": 845,
+        "w": 331,
+        "h": 402,
+        "pivotX": 149,
+        "pivotY": 390,
+        "anchor": "ground"
+      },
+      {
+        "x": 462,
+        "y": 844,
+        "w": 320,
+        "h": 406,
+        "pivotX": 140,
+        "pivotY": 394,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 839,
+        "w": 305,
+        "h": 411,
+        "pivotX": 139,
+        "pivotY": 399,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_lk",
+    "file": "sprites/DIEGO_crouch_lk.png",
+    "title": "蹲下低位短拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.7946,
+    "frames": [
+      {
+        "x": 50,
+        "y": 6,
+        "w": 303,
+        "h": 405,
+        "pivotX": 144,
+        "pivotY": 393,
+        "anchor": "ground"
+      },
+      {
+        "x": 466,
+        "y": 13,
+        "w": 304,
+        "h": 397,
+        "pivotX": 135,
+        "pivotY": 385,
+        "anchor": "ground"
+      },
+      {
+        "x": 886,
+        "y": 17,
+        "w": 304,
+        "h": 393,
+        "pivotX": 144,
+        "pivotY": 381,
+        "anchor": "ground"
+      },
+      {
+        "x": 50,
+        "y": 436,
+        "w": 348,
+        "h": 392,
+        "pivotX": 124,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 465,
+        "y": 439,
+        "w": 367,
+        "h": 389,
+        "pivotX": 129,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 887,
+        "y": 438,
+        "w": 303,
+        "h": 390,
+        "pivotX": 133,
+        "pivotY": 378,
+        "anchor": "ground"
+      },
+      {
+        "x": 51,
+        "y": 853,
+        "w": 302,
+        "h": 392,
+        "pivotX": 140,
+        "pivotY": 380,
+        "anchor": "ground"
+      },
+      {
+        "x": 466,
+        "y": 851,
+        "w": 303,
+        "h": 395,
+        "pivotX": 156,
+        "pivotY": 383,
+        "anchor": "ground"
+      },
+      {
+        "x": 885,
+        "y": 850,
+        "w": 304,
+        "h": 396,
+        "pivotX": 144,
+        "pivotY": 384,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "crouch_hk",
+    "file": "sprites/DIEGO_crouch_hk.png",
+    "title": "蹲下低位重勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1312,
+    "sourceHeight": 1199,
+    "anchor": "ground",
+    "scale": 0.8444,
+    "frames": [
+      {
+        "x": 56,
+        "y": 12,
+        "w": 303,
+        "h": 377,
+        "pivotX": 156,
+        "pivotY": 365,
+        "anchor": "ground"
+      },
+      {
+        "x": 488,
+        "y": 14,
+        "w": 315,
+        "h": 375,
+        "pivotX": 162,
+        "pivotY": 363,
+        "anchor": "ground"
+      },
+      {
+        "x": 927,
+        "y": 11,
+        "w": 334,
+        "h": 378,
+        "pivotX": 158,
+        "pivotY": 366,
+        "anchor": "ground"
+      },
+      {
+        "x": 52,
+        "y": 409,
+        "w": 335,
+        "h": 378,
+        "pivotX": 168,
+        "pivotY": 366,
+        "anchor": "ground"
+      },
+      {
+        "x": 475,
+        "y": 409,
+        "w": 345,
+        "h": 378,
+        "pivotX": 194,
+        "pivotY": 366,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 413,
+        "w": 395,
+        "h": 374,
+        "pivotX": 212,
+        "pivotY": 362,
+        "anchor": "ground"
+      },
+      {
+        "x": 45,
+        "y": 809,
+        "w": 337,
+        "h": 379,
+        "pivotX": 163,
+        "pivotY": 367,
+        "anchor": "ground"
+      },
+      {
+        "x": 494,
+        "y": 816,
+        "w": 313,
+        "h": 372,
+        "pivotX": 160,
+        "pivotY": 360,
+        "anchor": "ground"
+      },
+      {
+        "x": 935,
+        "y": 817,
+        "w": 310,
+        "h": 372,
+        "pivotX": 162,
+        "pivotY": 360,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_lk",
+    "file": "sprites/DIEGO_jump_lk.png",
+    "title": "空中短勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1292,
+    "sourceHeight": 1218,
+    "anchor": "air",
+    "scale": 0.8026,
+    "frames": [
+      {
+        "x": 72,
+        "y": 0,
+        "w": 239,
+        "h": 405,
+        "pivotX": 112,
+        "pivotY": 218,
+        "anchor": "air"
+      },
+      {
+        "x": 507,
+        "y": 0,
+        "w": 246,
+        "h": 403,
+        "pivotX": 104,
+        "pivotY": 217,
+        "anchor": "air"
+      },
+      {
+        "x": 925,
+        "y": 6,
+        "w": 276,
+        "h": 396,
+        "pivotX": 115,
+        "pivotY": 213,
+        "anchor": "air"
+      },
+      {
+        "x": 67,
+        "y": 409,
+        "w": 270,
+        "h": 396,
+        "pivotX": 126,
+        "pivotY": 213,
+        "anchor": "air"
+      },
+      {
+        "x": 493,
+        "y": 410,
+        "w": 300,
+        "h": 394,
+        "pivotX": 116,
+        "pivotY": 212,
+        "anchor": "air"
+      },
+      {
+        "x": 928,
+        "y": 411,
+        "w": 259,
+        "h": 385,
+        "pivotX": 110,
+        "pivotY": 207,
+        "anchor": "air"
+      },
+      {
+        "x": 78,
+        "y": 813,
+        "w": 247,
+        "h": 391,
+        "pivotX": 108,
+        "pivotY": 210,
+        "anchor": "air"
+      },
+      {
+        "x": 515,
+        "y": 812,
+        "w": 219,
+        "h": 363,
+        "pivotX": 114,
+        "pivotY": 195,
+        "anchor": "air"
+      },
+      {
+        "x": 951,
+        "y": 810,
+        "w": 227,
+        "h": 396,
+        "pivotX": 102,
+        "pivotY": 213,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "jump_hk",
+    "file": "sprites/DIEGO_jump_hk.png",
+    "title": "空中重勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "air",
+    "scale": 0.78,
+    "frames": [
+      {
+        "x": 103,
+        "y": 0,
+        "w": 225,
+        "h": 411,
+        "pivotX": 100,
+        "pivotY": 220,
+        "anchor": "air"
+      },
+      {
+        "x": 468,
+        "y": 0,
+        "w": 278,
+        "h": 416,
+        "pivotX": 150,
+        "pivotY": 224,
+        "anchor": "air"
+      },
+      {
+        "x": 879,
+        "y": 0,
+        "w": 295,
+        "h": 417,
+        "pivotX": 157,
+        "pivotY": 223,
+        "anchor": "air"
+      },
+      {
+        "x": 80,
+        "y": 415,
+        "w": 258,
+        "h": 412,
+        "pivotX": 131,
+        "pivotY": 222,
+        "anchor": "air"
+      },
+      {
+        "x": 481,
+        "y": 415,
+        "w": 325,
+        "h": 408,
+        "pivotX": 126,
+        "pivotY": 219,
+        "anchor": "air"
+      },
+      {
+        "x": 902,
+        "y": 421,
+        "w": 312,
+        "h": 403,
+        "pivotX": 124,
+        "pivotY": 217,
+        "anchor": "air"
+      },
+      {
+        "x": 95,
+        "y": 834,
+        "w": 231,
+        "h": 417,
+        "pivotX": 106,
+        "pivotY": 224,
+        "anchor": "air"
+      },
+      {
+        "x": 509,
+        "y": 829,
+        "w": 217,
+        "h": 406,
+        "pivotX": 93,
+        "pivotY": 218,
+        "anchor": "air"
+      },
+      {
+        "x": 931,
+        "y": 831,
+        "w": 218,
+        "h": 410,
+        "pivotX": 92,
+        "pivotY": 220,
+        "anchor": "air"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S1",
+    "file": "sprites/DIEGO_S1.png",
+    "title": "重砲突拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9774,
+    "frames": [
+      {
+        "x": 57,
+        "y": 0,
+        "w": 291,
+        "h": 426,
+        "pivotX": 131,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 463,
+        "y": 28,
+        "w": 320,
+        "h": 397,
+        "pivotX": 132,
+        "pivotY": 385,
+        "anchor": "ground"
+      },
+      {
+        "x": 884,
+        "y": 27,
+        "w": 325,
+        "h": 397,
+        "pivotX": 142,
+        "pivotY": 385,
+        "anchor": "ground"
+      },
+      {
+        "x": 10,
+        "y": 433,
+        "w": 400,
+        "h": 393,
+        "pivotX": 178,
+        "pivotY": 381,
+        "anchor": "ground"
+      },
+      {
+        "x": 407,
+        "y": 431,
+        "w": 426,
+        "h": 389,
+        "pivotX": 222,
+        "pivotY": 377,
+        "anchor": "ground"
+      },
+      {
+        "x": 835,
+        "y": 433,
+        "w": 402,
+        "h": 390,
+        "pivotX": 198,
+        "pivotY": 378,
+        "anchor": "ground"
+      },
+      {
+        "x": 22,
+        "y": 840,
+        "w": 375,
+        "h": 414,
+        "pivotX": 165,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 496,
+        "y": 834,
+        "w": 214,
+        "h": 420,
+        "pivotX": 98,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 886,
+        "y": 833,
+        "w": 314,
+        "h": 421,
+        "pivotX": 137,
+        "pivotY": 411,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S2",
+    "file": "sprites/DIEGO_S2.png",
+    "title": "震地腹拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9677,
+    "frames": [
+      {
+        "x": 52,
+        "y": 0,
+        "w": 292,
+        "h": 430,
+        "pivotX": 135,
+        "pivotY": 418,
+        "anchor": "ground"
+      },
+      {
+        "x": 459,
+        "y": 26,
+        "w": 312,
+        "h": 404,
+        "pivotX": 129,
+        "pivotY": 392,
+        "anchor": "ground"
+      },
+      {
+        "x": 867,
+        "y": 62,
+        "w": 312,
+        "h": 368,
+        "pivotX": 126,
+        "pivotY": 356,
+        "anchor": "ground"
+      },
+      {
+        "x": 22,
+        "y": 466,
+        "w": 401,
+        "h": 341,
+        "pivotX": 194,
+        "pivotY": 329,
+        "anchor": "ground"
+      },
+      {
+        "x": 448,
+        "y": 491,
+        "w": 370,
+        "h": 312,
+        "pivotX": 178,
+        "pivotY": 300,
+        "anchor": "ground"
+      },
+      {
+        "x": 839,
+        "y": 496,
+        "w": 403,
+        "h": 308,
+        "pivotX": 195,
+        "pivotY": 296,
+        "anchor": "ground"
+      },
+      {
+        "x": 30,
+        "y": 862,
+        "w": 321,
+        "h": 390,
+        "pivotX": 189,
+        "pivotY": 378,
+        "anchor": "ground"
+      },
+      {
+        "x": 468,
+        "y": 829,
+        "w": 281,
+        "h": 424,
+        "pivotX": 136,
+        "pivotY": 412,
+        "anchor": "ground"
+      },
+      {
+        "x": 885,
+        "y": 827,
+        "w": 300,
+        "h": 427,
+        "pivotX": 138,
+        "pivotY": 415,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S3",
+    "file": "sprites/DIEGO_S3.png",
+    "title": "雷霆上勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "mixed",
+    "scale": 1.013,
+    "frames": [
+      {
+        "x": 78,
+        "y": 0,
+        "w": 287,
+        "h": 409,
+        "pivotX": 136,
+        "pivotY": 397,
+        "anchor": "ground"
+      },
+      {
+        "x": 478,
+        "y": 45,
+        "w": 298,
+        "h": 362,
+        "pivotX": 148,
+        "pivotY": 350,
+        "anchor": "ground"
+      },
+      {
+        "x": 897,
+        "y": 43,
+        "w": 290,
+        "h": 363,
+        "pivotX": 147,
+        "pivotY": 351,
+        "anchor": "ground"
+      },
+      {
+        "x": 67,
+        "y": 428,
+        "w": 286,
+        "h": 402,
+        "pivotX": 154,
+        "pivotY": 390,
+        "anchor": "ground"
+      },
+      {
+        "x": 469,
+        "y": 421,
+        "w": 267,
+        "h": 409,
+        "pivotX": 157,
+        "pivotY": 397,
+        "anchor": "ground"
+      },
+      {
+        "x": 917,
+        "y": 401,
+        "w": 232,
+        "h": 429,
+        "pivotX": 129,
+        "pivotY": 231,
+        "anchor": "air"
+      },
+      {
+        "x": 74,
+        "y": 843,
+        "w": 252,
+        "h": 399,
+        "pivotX": 135,
+        "pivotY": 387,
+        "anchor": "ground"
+      },
+      {
+        "x": 476,
+        "y": 888,
+        "w": 267,
+        "h": 352,
+        "pivotX": 139,
+        "pivotY": 340,
+        "anchor": "ground"
+      },
+      {
+        "x": 898,
+        "y": 834,
+        "w": 287,
+        "h": 409,
+        "pivotX": 136,
+        "pivotY": 397,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S4",
+    "file": "sprites/DIEGO_S4.png",
+    "title": "幻步閃拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.975,
+    "frames": [
+      {
+        "x": 59,
+        "y": 0,
+        "w": 292,
+        "h": 422,
+        "pivotX": 141,
+        "pivotY": 410,
+        "anchor": "ground"
+      },
+      {
+        "x": 474,
+        "y": 39,
+        "w": 313,
+        "h": 383,
+        "pivotX": 145,
+        "pivotY": 371,
+        "anchor": "ground"
+      },
+      {
+        "x": 892,
+        "y": 45,
+        "w": 312,
+        "h": 377,
+        "pivotX": 142,
+        "pivotY": 365,
+        "anchor": "ground"
+      },
+      {
+        "x": 53,
+        "y": 482,
+        "w": 296,
+        "h": 347,
+        "pivotX": 175,
+        "pivotY": 335,
+        "anchor": "ground"
+      },
+      {
+        "x": 464,
+        "y": 432,
+        "w": 305,
+        "h": 397,
+        "pivotX": 159,
+        "pivotY": 385,
+        "anchor": "ground"
+      },
+      {
+        "x": 864,
+        "y": 429,
+        "w": 374,
+        "h": 400,
+        "pivotX": 172,
+        "pivotY": 388,
+        "anchor": "ground"
+      },
+      {
+        "x": 26,
+        "y": 844,
+        "w": 347,
+        "h": 410,
+        "pivotX": 172,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 458,
+        "y": 832,
+        "w": 312,
+        "h": 422,
+        "pivotX": 150,
+        "pivotY": 412,
+        "anchor": "ground"
+      },
+      {
+        "x": 894,
+        "y": 832,
+        "w": 298,
+        "h": 422,
+        "pivotX": 139,
+        "pivotY": 412,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "S5",
+    "file": "sprites/DIEGO_S5.png",
+    "title": "極限迴旋拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9873,
+    "frames": [
+      {
+        "x": 52,
+        "y": 0,
+        "w": 295,
+        "h": 416,
+        "pivotX": 140,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 466,
+        "y": 4,
+        "w": 315,
+        "h": 411,
+        "pivotX": 144,
+        "pivotY": 399,
+        "anchor": "ground"
+      },
+      {
+        "x": 875,
+        "y": 8,
+        "w": 331,
+        "h": 407,
+        "pivotX": 163,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 36,
+        "y": 434,
+        "w": 315,
+        "h": 394,
+        "pivotX": 159,
+        "pivotY": 382,
+        "anchor": "ground"
+      },
+      {
+        "x": 425,
+        "y": 426,
+        "w": 396,
+        "h": 402,
+        "pivotX": 186,
+        "pivotY": 390,
+        "anchor": "ground"
+      },
+      {
+        "x": 864,
+        "y": 423,
+        "w": 366,
+        "h": 406,
+        "pivotX": 167,
+        "pivotY": 394,
+        "anchor": "ground"
+      },
+      {
+        "x": 29,
+        "y": 838,
+        "w": 344,
+        "h": 416,
+        "pivotX": 148,
+        "pivotY": 405,
+        "anchor": "ground"
+      },
+      {
+        "x": 462,
+        "y": 836,
+        "w": 318,
+        "h": 418,
+        "pivotX": 138,
+        "pivotY": 406,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 836,
+        "w": 311,
+        "h": 418,
+        "pivotX": 141,
+        "pivotY": 407,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CH",
+    "file": "sprites/DIEGO_CH.png",
+    "title": "拳王鬥氣",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9726,
+    "frames": [
+      {
+        "x": 66,
+        "y": 0,
+        "w": 279,
+        "h": 423,
+        "pivotX": 131,
+        "pivotY": 411,
+        "anchor": "ground"
+      },
+      {
+        "x": 455,
+        "y": 14,
+        "w": 336,
+        "h": 408,
+        "pivotX": 150,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 896,
+        "y": 15,
+        "w": 311,
+        "h": 407,
+        "pivotX": 131,
+        "pivotY": 395,
+        "anchor": "ground"
+      },
+      {
+        "x": 48,
+        "y": 429,
+        "w": 344,
+        "h": 411,
+        "pivotX": 152,
+        "pivotY": 399,
+        "anchor": "ground"
+      },
+      {
+        "x": 457,
+        "y": 411,
+        "w": 353,
+        "h": 429,
+        "pivotX": 162,
+        "pivotY": 417,
+        "anchor": "ground"
+      },
+      {
+        "x": 877,
+        "y": 412,
+        "w": 353,
+        "h": 428,
+        "pivotX": 165,
+        "pivotY": 416,
+        "anchor": "ground"
+      },
+      {
+        "x": 40,
+        "y": 834,
+        "w": 355,
+        "h": 420,
+        "pivotX": 149,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 503,
+        "y": 831,
+        "w": 213,
+        "h": 423,
+        "pivotX": 103,
+        "pivotY": 414,
+        "anchor": "ground"
+      },
+      {
+        "x": 904,
+        "y": 832,
+        "w": 282,
+        "h": 422,
+        "pivotX": 123,
+        "pivotY": 413,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP1",
+    "file": "sprites/DIEGO_SP1.png",
+    "title": "百裂重砲拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9974,
+    "frames": [
+      {
+        "x": 59,
+        "y": 1,
+        "w": 286,
+        "h": 421,
+        "pivotX": 132,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 434,
+        "y": 39,
+        "w": 316,
+        "h": 381,
+        "pivotX": 180,
+        "pivotY": 369,
+        "anchor": "ground"
+      },
+      {
+        "x": 868,
+        "y": 17,
+        "w": 371,
+        "h": 404,
+        "pivotX": 173,
+        "pivotY": 392,
+        "anchor": "ground"
+      },
+      {
+        "x": 36,
+        "y": 427,
+        "w": 356,
+        "h": 408,
+        "pivotX": 163,
+        "pivotY": 396,
+        "anchor": "ground"
+      },
+      {
+        "x": 451,
+        "y": 445,
+        "w": 315,
+        "h": 390,
+        "pivotX": 173,
+        "pivotY": 378,
+        "anchor": "ground"
+      },
+      {
+        "x": 869,
+        "y": 444,
+        "w": 330,
+        "h": 390,
+        "pivotX": 169,
+        "pivotY": 378,
+        "anchor": "ground"
+      },
+      {
+        "x": 35,
+        "y": 844,
+        "w": 351,
+        "h": 410,
+        "pivotX": 161,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 520,
+        "y": 844,
+        "w": 196,
+        "h": 410,
+        "pivotX": 111,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 842,
+        "w": 311,
+        "h": 412,
+        "pivotX": 142,
+        "pivotY": 403,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "SP2",
+    "file": "sprites/DIEGO_SP2.png",
+    "title": "拳王終極審判",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 1.0656,
+    "frames": [
+      {
+        "x": 67,
+        "y": 3,
+        "w": 277,
+        "h": 410,
+        "pivotX": 126,
+        "pivotY": 398,
+        "anchor": "ground"
+      },
+      {
+        "x": 421,
+        "y": 35,
+        "w": 409,
+        "h": 374,
+        "pivotX": 206,
+        "pivotY": 362,
+        "anchor": "ground"
+      },
+      {
+        "x": 877,
+        "y": 40,
+        "w": 315,
+        "h": 371,
+        "pivotX": 141,
+        "pivotY": 359,
+        "anchor": "ground"
+      },
+      {
+        "x": 39,
+        "y": 444,
+        "w": 315,
+        "h": 387,
+        "pivotX": 156,
+        "pivotY": 375,
+        "anchor": "ground"
+      },
+      {
+        "x": 444,
+        "y": 423,
+        "w": 356,
+        "h": 406,
+        "pivotX": 139,
+        "pivotY": 394,
+        "anchor": "ground"
+      },
+      {
+        "x": 861,
+        "y": 427,
+        "w": 374,
+        "h": 402,
+        "pivotX": 160,
+        "pivotY": 390,
+        "anchor": "ground"
+      },
+      {
+        "x": 34,
+        "y": 828,
+        "w": 330,
+        "h": 421,
+        "pivotX": 165,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 446,
+        "y": 873,
+        "w": 279,
+        "h": 374,
+        "pivotX": 132,
+        "pivotY": 362,
+        "anchor": "ground"
+      },
+      {
+        "x": 793,
+        "y": 857,
+        "w": 458,
+        "h": 390,
+        "pivotX": 231,
+        "pivotY": 378,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD1",
+    "file": "sprites/DIEGO_CMD1.png",
+    "title": "跨步直拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.975,
+    "frames": [
+      {
+        "x": 56,
+        "y": 0,
+        "w": 289,
+        "h": 422,
+        "pivotX": 133,
+        "pivotY": 410,
+        "anchor": "ground"
+      },
+      {
+        "x": 464,
+        "y": 8,
+        "w": 313,
+        "h": 412,
+        "pivotX": 136,
+        "pivotY": 400,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 7,
+        "w": 311,
+        "h": 415,
+        "pivotX": 135,
+        "pivotY": 403,
+        "anchor": "ground"
+      },
+      {
+        "x": 29,
+        "y": 424,
+        "w": 368,
+        "h": 414,
+        "pivotX": 161,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 443,
+        "y": 424,
+        "w": 379,
+        "h": 413,
+        "pivotX": 170,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 864,
+        "y": 424,
+        "w": 348,
+        "h": 413,
+        "pivotX": 173,
+        "pivotY": 401,
+        "anchor": "ground"
+      },
+      {
+        "x": 31,
+        "y": 840,
+        "w": 353,
+        "h": 414,
+        "pivotX": 153,
+        "pivotY": 406,
+        "anchor": "ground"
+      },
+      {
+        "x": 500,
+        "y": 833,
+        "w": 206,
+        "h": 421,
+        "pivotX": 99,
+        "pivotY": 413,
+        "anchor": "ground"
+      },
+      {
+        "x": 895,
+        "y": 833,
+        "w": 295,
+        "h": 421,
+        "pivotX": 130,
+        "pivotY": 412,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD2",
+    "file": "sprites/DIEGO_CMD2.png",
+    "title": "重型下砸拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1261,
+    "sourceHeight": 1247,
+    "anchor": "ground",
+    "scale": 0.9824,
+    "frames": [
+      {
+        "x": 73,
+        "y": 0,
+        "w": 287,
+        "h": 421,
+        "pivotX": 135,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 475,
+        "y": 2,
+        "w": 267,
+        "h": 418,
+        "pivotX": 144,
+        "pivotY": 406,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 0,
+        "w": 316,
+        "h": 420,
+        "pivotX": 151,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 53,
+        "y": 414,
+        "w": 325,
+        "h": 406,
+        "pivotX": 155,
+        "pivotY": 394,
+        "anchor": "ground"
+      },
+      {
+        "x": 448,
+        "y": 432,
+        "w": 341,
+        "h": 387,
+        "pivotX": 173,
+        "pivotY": 375,
+        "anchor": "ground"
+      },
+      {
+        "x": 863,
+        "y": 451,
+        "w": 354,
+        "h": 368,
+        "pivotX": 200,
+        "pivotY": 356,
+        "anchor": "ground"
+      },
+      {
+        "x": 52,
+        "y": 829,
+        "w": 320,
+        "h": 416,
+        "pivotX": 156,
+        "pivotY": 404,
+        "anchor": "ground"
+      },
+      {
+        "x": 472,
+        "y": 825,
+        "w": 308,
+        "h": 420,
+        "pivotX": 140,
+        "pivotY": 408,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 824,
+        "w": 296,
+        "h": 421,
+        "pivotX": 133,
+        "pivotY": 409,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "fighter",
+    "loop": false,
+    "id": "CMD3",
+    "file": "sprites/DIEGO_CMD3.png",
+    "title": "後撤反勾拳",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "ground",
+    "scale": 0.9726,
+    "frames": [
+      {
+        "x": 64,
+        "y": 0,
+        "w": 280,
+        "h": 423,
+        "pivotX": 128,
+        "pivotY": 411,
+        "anchor": "ground"
+      },
+      {
+        "x": 471,
+        "y": 9,
+        "w": 304,
+        "h": 414,
+        "pivotX": 118,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 902,
+        "y": 19,
+        "w": 328,
+        "h": 403,
+        "pivotX": 134,
+        "pivotY": 391,
+        "anchor": "ground"
+      },
+      {
+        "x": 58,
+        "y": 426,
+        "w": 318,
+        "h": 414,
+        "pivotX": 149,
+        "pivotY": 402,
+        "anchor": "ground"
+      },
+      {
+        "x": 467,
+        "y": 419,
+        "w": 311,
+        "h": 421,
+        "pivotX": 151,
+        "pivotY": 409,
+        "anchor": "ground"
+      },
+      {
+        "x": 888,
+        "y": 412,
+        "w": 319,
+        "h": 429,
+        "pivotX": 165,
+        "pivotY": 417,
+        "anchor": "ground"
+      },
+      {
+        "x": 55,
+        "y": 830,
+        "w": 308,
+        "h": 424,
+        "pivotX": 160,
+        "pivotY": 416,
+        "anchor": "ground"
+      },
+      {
+        "x": 504,
+        "y": 830,
+        "w": 215,
+        "h": 424,
+        "pivotX": 95,
+        "pivotY": 416,
+        "anchor": "ground"
+      },
+      {
+        "x": 891,
+        "y": 830,
+        "w": 310,
+        "h": 424,
+        "pivotX": 132,
+        "pivotY": 416,
+        "anchor": "ground"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX01",
+    "file": "fx/DIEGO_FX01.png",
+    "title": "高速突拳拳風",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 416,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 416,
+        "y": 418,
+        "w": 420,
+        "h": 418,
+        "pivotX": 211,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX02",
+    "file": "fx/DIEGO_FX02.png",
+    "title": "低位腹拳衝擊波",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX03",
+    "file": "fx/DIEGO_FX03.png",
+    "title": "上勾拳弧形氣刃",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX04",
+    "file": "fx/DIEGO_FX04.png",
+    "title": "閃避移動殘影",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX05",
+    "file": "fx/DIEGO_FX05.png",
+    "title": "極限重拳爆發",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 386,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 386,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 386,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 386,
+        "w": 399,
+        "h": 450,
+        "pivotX": 209,
+        "pivotY": 241,
+        "anchor": "center"
+      },
+      {
+        "x": 399,
+        "y": 386,
+        "w": 445,
+        "h": 450,
+        "pivotX": 228,
+        "pivotY": 241,
+        "anchor": "center"
+      },
+      {
+        "x": 844,
+        "y": 386,
+        "w": 410,
+        "h": 450,
+        "pivotX": 201,
+        "pivotY": 241,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": true,
+    "id": "FX06",
+    "file": "fx/DIEGO_FX06.png",
+    "title": "拳王鬥氣光環",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 418,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 836,
+        "w": 418,
+        "h": 418,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      }
+    ]
+  },
+  {
+    "type": "effect",
+    "loop": false,
+    "id": "FX07",
+    "file": "fx/DIEGO_FX07.png",
+    "title": "超必殺終結衝擊波",
+    "sourceFacing": "right",
+    "sourceWidth": 1254,
+    "sourceHeight": 1254,
+    "anchor": "center",
+    "scale": 1,
+    "frames": [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 418,
+        "h": 388,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 0,
+        "w": 418,
+        "h": 388,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 0,
+        "w": 418,
+        "h": 388,
+        "pivotX": 209,
+        "pivotY": 209,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 388,
+        "w": 418,
+        "h": 434,
+        "pivotX": 209,
+        "pivotY": 239,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 388,
+        "w": 414,
+        "h": 434,
+        "pivotX": 209,
+        "pivotY": 239,
+        "anchor": "center"
+      },
+      {
+        "x": 832,
+        "y": 388,
+        "w": 422,
+        "h": 434,
+        "pivotX": 213,
+        "pivotY": 239,
+        "anchor": "center"
+      },
+      {
+        "x": 0,
+        "y": 822,
+        "w": 418,
+        "h": 432,
+        "pivotX": 209,
+        "pivotY": 223,
+        "anchor": "center"
+      },
+      {
+        "x": 418,
+        "y": 822,
+        "w": 418,
+        "h": 432,
+        "pivotX": 209,
+        "pivotY": 223,
+        "anchor": "center"
+      },
+      {
+        "x": 836,
+        "y": 822,
+        "w": 418,
+        "h": 432,
+        "pivotX": 209,
+        "pivotY": 223,
+        "anchor": "center"
+      }
+    ]
+  }
+]

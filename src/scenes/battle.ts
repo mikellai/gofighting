@@ -6,6 +6,8 @@ import { FxPool } from '../render/fx';
 import { ChiView } from '../render/chi';
 import { FlameView, FLAME_TONE } from '../render/flame';
 import { SonicView, SONIC_TONE } from '../render/sonic';
+import { BoxerView, BOXER_TONE } from '../render/boxer';
+import { LunarView, LUNAR_TONE } from '../render/lunar';
 import { MoonView, MOON_TONE } from '../render/moon';
 import { WaveView } from '../render/waves';
 import { SuperView, SUPER_TONE } from '../render/supers';
@@ -45,7 +47,6 @@ const DUMMY: readonly DummyMode[] = ['stand', 'guard', 'crouchGuard', 'afterHit'
 const DIR_ARROW = ['', '↙', '↓', '↘', '←', '', '→', '↖', '↑', '↗'];
 /** 揮擊弧光（顏色依角色）：名稱、出現步（相對起手結束）、偏移。打擊特效另由命中事件產生。 */
 const SWING: Record<string, { fx: string; at: number; x: number; y: number }[]> = {
-  luna_special1: [{ fx: 'kick', at: 0, x: 8, y: -92 }], luna_special2: [{ fx: 'moon', at: 0, x: 0, y: 0 }], luna_special3: [{ fx: 'rise', at: 0, x: 0, y: 0 }],
   diego_special2: [{ fx: 'rise', at: 0, x: 6, y: 0 }], diego_special3: [{ fx: 'kick', at: 0, x: 8, y: -72 }],
 };
 
@@ -55,7 +56,7 @@ export class BattleScene extends BaseScene {
   arena!: Stage;
   /** 場景特效的時鐘，暫停時不前進，每場從頭開始 */
   private arenaT = 0;
-  private stageV!: StageView; private views!: [FighterView, FighterView]; private fx!: FxPool; private chi!: ChiView; private shake = new ScreenShake(); private waves!: WaveView; private tide!: TideView; private moon!: MoonView; private flame!: FlameView; private sonic!: SonicView; private supers!: SuperView; private superNames!: [UiText, UiText];
+  private stageV!: StageView; private views!: [FighterView, FighterView]; private fx!: FxPool; private chi!: ChiView; private shake = new ScreenShake(); private waves!: WaveView; private tide!: TideView; private moon!: MoonView; private flame!: FlameView; private sonic!: SonicView; private lunar!: LunarView; private boxer!: BoxerView; private supers!: SuperView; private superNames!: [UiText, UiText];
   /** 招名旁框目前顯示的招式，超必殺有兩招時才需要更換 */
   private superShown = ['', '']; private hud!: Hud;
   private world!: Phaser.GameObjects.Container; private dim!: Phaser.GameObjects.Rectangle; private flashR!: Phaser.GameObjects.Rectangle;
@@ -96,8 +97,8 @@ export class BattleScene extends BaseScene {
     this.views = [new FighterView(this, st.p1, pals[0]), new FighterView(this, st.p2, pals[1])];
     const fxLayer = this.add.container(0, 0);
     this.fx = new FxPool(this, fxLayer);
-    this.shake.clear(); this.chi = new ChiView(this, this.shake); this.supers = new SuperView(this, this.chi, this.shake, [st.p1, st.p2]); this.waves = new WaveView(this, this.chi, this.shake); this.tide = new TideView(this, this.chi, this.shake); this.moon = new MoonView(this, this.chi, this.shake); this.flame = new FlameView(this, this.chi, this.shake); this.sonic = new SonicView(this, this.chi, this.shake);
-    this.world = this.add.container(0, 0, [this.stageV.back, this.dim, this.views[0].shadow, this.views[1].shadow, this.chi.back, this.moon.back, this.flame.back, this.sonic.back, this.supers.back, this.views[1].sprite, this.supers.mid, this.views[0].sprite, this.supers.front, this.waves.layer, this.tide.layer, this.moon.front, this.flame.front, this.sonic.front, this.chi.front, fxLayer, this.stageV.front]);
+    this.shake.clear(); this.chi = new ChiView(this, this.shake); this.supers = new SuperView(this, this.chi, this.shake, [st.p1, st.p2]); this.waves = new WaveView(this, this.chi, this.shake); this.tide = new TideView(this, this.chi, this.shake); this.moon = new MoonView(this, this.chi, this.shake); this.flame = new FlameView(this, this.chi, this.shake); this.sonic = new SonicView(this, this.chi, this.shake); this.lunar = new LunarView(this, this.chi, this.shake); this.boxer = new BoxerView(this, this.chi, this.shake);
+    this.world = this.add.container(0, 0, [this.stageV.back, this.dim, this.views[0].shadow, this.views[1].shadow, this.chi.back, this.moon.back, this.flame.back, this.sonic.back, this.lunar.back, this.boxer.back, this.supers.back, this.views[1].sprite, this.supers.mid, this.views[0].sprite, this.supers.front, this.waves.layer, this.tide.layer, this.moon.front, this.flame.front, this.sonic.front, this.lunar.front, this.boxer.front, this.chi.front, fxLayer, this.stageV.front]);
     this.dbg = this.add.graphics();
     this.hud = new Hud(this.ui, this.state, st.mode === 'cpu');
     this.flashR = this.add.rectangle(0, 0, VIEW_W, 270, 0xfff0ca, 0.26).setOrigin(0).setVisible(false);
@@ -108,7 +109,7 @@ export class BattleScene extends BaseScene {
       const m = moveOf(c, CHARS[c].supers[0].move), b = this.ui.box(0, 58, VIEW_W, 62, { cls: 'supername', z: 3, html: '<i></i><b></b><small></small>' });
       b.el.children[1].textContent = m.name; b.el.children[2].textContent = m.en ?? '';
       if (c === 'kenji') for (const [k, v] of [['--b1', '#0a2a9c'], ['--b2', '#1f7bff'], ['--ink', '#04123f'], ['--glow', '#58c8ff'], ['--sub', '#b8ecff']]) b.el.style.setProperty(k, v);
-      else { const T = c === 'rin' ? MOON_TONE : c === 'rex' ? FLAME_TONE : c === 'victor' ? SONIC_TONE : isTide(c) ? TIDE_TONE[c] : SUPER_TONE[c]; for (const [k, v] of [['--b1', T.brush[0]], ['--b2', T.brush[1]], ['--ink', T.ink], ['--glow', T.glow], ['--sub', T.glow]]) b.el.style.setProperty(k, v); }
+      else { const T = c === 'rin' ? MOON_TONE : c === 'rex' ? FLAME_TONE : c === 'victor' ? SONIC_TONE : c === 'luna' ? LUNAR_TONE : c === 'diego' ? BOXER_TONE : isTide(c) ? TIDE_TONE[c] : SUPER_TONE[c]; for (const [k, v] of [['--b1', T.brush[0]], ['--b2', T.brush[1]], ['--ink', T.ink], ['--glow', T.glow], ['--sub', T.glow]]) b.el.style.setProperty(k, v); }
       return b;
     }) as [UiText, UiText]; this.superShown = [CHARS[st.p1].supers[0].move, CHARS[st.p2].supers[0].move];
     this.dbgLabels = [this.ui.text(6, 42, '', { size: 7.5, min: 9 }).show(false), this.ui.text(474, 42, '', { size: 7.5, min: 9, align: 'right' }).show(false)];
@@ -152,7 +153,7 @@ export class BattleScene extends BaseScene {
   private cycleDummy(): void { if (!this.dummy) return; this.dummy.mode = DUMMY[(DUMMY.indexOf(this.dummy.mode) + 1) % DUMMY.length]; this.dummy.reset(); session.dummy = this.dummy.mode; audio.play('move'); this.paintTraining(); }
   private toggleMeter(): void { session.infinite = !session.infinite; this.state.cfg.infiniteMeter = session.infinite; audio.play('move'); this.paintTraining(); }
   private resetTraining(): void {
-    resetRound(this.state); this.state.f[0].maxCombo = 0; this.dummy?.reset(); this.fx.clear(); this.chi.clear(); this.supers.clear(); this.tide.clear(); this.moon.clear(); this.flame.clear(); this.sonic.clear(); this.shake.clear(); this.shakeT = this.flashT = this.noticeT = 0; this.notice.show(false);
+    resetRound(this.state); this.state.f[0].maxCombo = 0; this.dummy?.reset(); this.fx.clear(); this.chi.clear(); this.supers.clear(); this.tide.clear(); this.moon.clear(); this.flame.clear(); this.sonic.clear(); this.lunar.clear(); this.boxer.clear(); this.shake.clear(); this.shakeT = this.flashT = this.noticeT = 0; this.notice.show(false);
     this.hist = []; this.lastHist = ''; this.histN = 0; this.histEl?.set(''); this.lastDmg = 0; this.lastCombo = [0, 0]; this.comboMax = 0;
     input.releaseAll(); releaseTouch(); audio.play('ok'); this.paintTraining();
   }
@@ -220,7 +221,7 @@ export class BattleScene extends BaseScene {
     col(24, 42, '普通技', N.map((r) => `${r.button}　${keyLabel(keys[r.button])}`), '#ffd9a0');
     ['站姿', '蹲姿（按住下）', '空中'].forEach((h, i) => col([112, 218, 346][i], 42, h, N.map((r) => r.cells[i])));
     const own = commandRows(id); if (own.length) put(24, 134, own.join('\n'), '#ffd9a0');
-    put(24, 134 + own.length * 13, ['前衝／後撤：同方向連按兩下　　防禦：按住後方；低段須蹲防，中段須站防', ...(who === 0 && layout.isTouch ? [`簡易觸控：拳、腳點按為輕，上滑為中，右滑為重；${id === 'kenji' ? 'S1～S3' : id === 'rex' ? 'S1～S5' : id === 'victor' ? 'S1～S3' : 'S1～S4'} 點按為中，下滑為輕，上滑為重`, `招式鍵與拳同時按為 EX；超必殺短按為${moveOf(id, CHARS[id].supers[0].move).name}，按住為${moveOf(id, CHARS[id].supers[1].move).name}`] : [])].join('\n'), NOTE);
+    put(24, 134 + own.length * 13, ['前衝／後撤：同方向連按兩下　　防禦：按住後方；低段須蹲防，中段須站防', ...(who === 0 && layout.isTouch ? [`簡易觸控：拳、腳點按為輕，上滑為中，右滑為重；${id === 'kenji' ? 'S1～S3' : id === 'rex' || id === 'luna' ? 'S1～S5' : id === 'victor' ? 'S1～S3' : 'S1～S4'} 點按為中，下滑為輕，上滑為重${CHARS[id].wind ? '；S5 按住蓄力、放開出拳' : ''}`, `招式鍵與拳同時按為 EX；超必殺短按為${moveOf(id, CHARS[id].supers[0].move).name}，按住為${moveOf(id, CHARS[id].supers[1].move).name}`] : [])].join('\n'), NOTE);
   }
   private openPanel(title: string, items: { t: string; f: () => void }[], x: number, y: number, w: number, h: number, top: number, gap: number): void {
     this.closePanel();
@@ -276,8 +277,8 @@ export class BattleScene extends BaseScene {
     const { events } = step(s, m1, m2);
     if (this.dummy) this.recordHistory(m1);
     this.moveFx();
-    for (const e of events) { this.react(e); this.chi.react(e, s); this.waves.react(e); this.supers.react(e); this.tide.react(e, s); this.moon.react(e, s); this.flame.react(e, s); this.sonic.react(e, s); }
-    this.fx.tick(); this.supers.tick(s); this.waves.tick(s); this.tide.tick(s); this.moon.tick(s); this.flame.tick(s); this.sonic.tick(s); this.chi.tick(s); this.shake.tick(); this.hud.tick(s);
+    for (const e of events) { this.react(e); this.chi.react(e, s); this.waves.react(e); this.supers.react(e); this.tide.react(e, s); this.moon.react(e, s); this.flame.react(e, s); this.sonic.react(e, s); this.lunar.react(e, s); this.boxer.react(e, s); }
+    this.fx.tick(); this.supers.tick(s); this.waves.tick(s); this.tide.tick(s); this.moon.tick(s); this.flame.tick(s); this.sonic.tick(s); this.lunar.tick(s); this.boxer.tick(s); this.chi.tick(s); this.shake.tick(); this.hud.tick(s);
     if (this.shakeT > 0) this.shakeT--; if (this.flashT > 0) this.flashT--;
     if (this.bannerT > 0) this.bannerT--;
     if (this.noticeT > 0 && --this.noticeT === 0) this.notice.show(false);
@@ -313,11 +314,11 @@ export class BattleScene extends BaseScene {
         const a = s.f[e.attacker], k = moveOf(a.char, e.move).kind;
         const big = e.ko || k === 'super';
         // 必殺用角色專屬特效；多段超必殺只有最後一段用大型特效
-        const own = e.shot?.kind === 'tide' ? this.fx.spawnChar('rin', 'hit', e.x, e.y, e.shot.dir === -1) : e.shot || e.area || isTide(a.char) ? true : k !== 'normal' && this.fx.spawnChar(a.char, k === 'super' && e.last ? 'superHit' : 'hit', e.x, e.y, a.facing === -1);
+        const own = e.shot?.kind === 'tide' ? this.fx.spawnChar('rin', 'hit', e.x, e.y, e.shot.dir === -1) : e.shot || e.area || isTide(a.char) || ((a.char === 'luna' || a.char === 'diego') && k !== 'normal') ? true : k !== 'normal' && this.fx.spawnChar(a.char, k === 'super' && e.last ? 'superHit' : 'hit', e.x, e.y, a.facing === -1);
         if (!own) this.fx.spawn(big ? 'hitS' : e.heavy ? 'hitH' : 'hitL', e.x, e.y, e.attacker === 1, 3);
         audio.play(big ? 'hitS' : e.heavy ? 'hitH' : 'hitL');
         if (!settings.value.reduceFlash) this.views[1 - e.attacker].flash = 2;
-        if (e.counter) this.say('反擊！', '#8ff6ff', 36);
+        if (e.counter) this.say('反擊！', '#8ff6ff', 36); if (e.armor) this.say('硬吃一擊！', '#ffd98a', 30);
         // 超必殺有自己的震動，不疊加一般震動
         if (e.heavy && k !== 'super') this.shakeT = 5;
         if (big && (e.last || e.ko) && !settings.value.reduceFlash) this.flashT = 2;
@@ -339,8 +340,8 @@ export class BattleScene extends BaseScene {
       case 'crush': audio.play('hitS'); audio.play('down', 0.9); this.say('破防！', '#ffb35c', 50); if (!settings.value.reduceFlash) { this.views[1 - e.attacker].flash = 3; this.flashT = 2; } break;
       case 'parry': audio.play('parry'); this.say('招架！', '#80b8ff', 40); break;
       case 'reflect': audio.play('parry'); this.say('反射！', '#d49cff', 40); break;
-      case 'deny': if (e.who === 0 || !this.cpu) { audio.play('deny', 0.8); this.say(e.reason === 'meter' ? `能量不足（需要 ${e.need}）` : e.reason === 'charge' ? '方向蓄力不足' : e.reason === 'boost' ? (s.f[e.who].char === 'victor' ? '音速超載已就緒' : '雷氣已凝聚') : s.f[e.who].char === 'victor' && s.shots.some((q) => q.owner === e.who && q.kind === 'shield') ? '氣彈或刃盾還在場上' : `${shotName(s.f[e.who].char)}還在場上`, '#a9b4d6', 32); } break;
-      case 'boost': audio.play(e.used ? 'parry' : 'ok', e.used ? 0.6 : 1); if (!e.used) { audio.play('hitH', 0.6); if (s.f[e.who].char === 'victor') this.say('音速超載！', '#c8ff6a', 40); else this.say('雷氣凝聚！', '#8fd8ff', 40); } break;
+      case 'deny': if (e.who === 0 || !this.cpu) { audio.play('deny', 0.8); this.say(e.reason === 'meter' ? `能量不足（需要 ${e.need}）` : e.reason === 'charge' ? '方向蓄力不足' : e.reason === 'boost' ? (s.f[e.who].char === 'victor' ? '音速超載已就緒' : s.f[e.who].char === 'luna' ? '月影已集中' : s.f[e.who].char === 'diego' ? '鬥氣已凝聚' : '雷氣已凝聚') : s.f[e.who].char === 'victor' && s.shots.some((q) => q.owner === e.who && q.kind === 'shield') ? '氣彈或刃盾還在場上' : `${shotName(s.f[e.who].char)}還在場上`, '#a9b4d6', 32); } break;
+      case 'boost': audio.play(e.used ? 'parry' : 'ok', e.used ? 0.6 : 1); if (!e.used) { audio.play('hitH', 0.6); if (s.f[e.who].char === 'victor') this.say('音速超載！', '#c8ff6a', 40); else if (s.f[e.who].char === 'luna') this.say('月影集中！', '#dcc2ff', 40); else if (s.f[e.who].char === 'diego') this.say('拳王鬥氣！', '#ffd98a', 40); else this.say('雷氣凝聚！', '#8fd8ff', 40); } break;
       case 'bounce': audio.play('hitH'); audio.play('down', 0.8); this.say(e.floor ? '砸地反彈！' : '牆壁反彈！', '#8ff6ff', 30); break;
       case 'fuse': audio.play('parry', 0.8); audio.play('whiffH'); this.say('十字音爆波！', '#c8ff6a', 30); break;
       case 'clash': audio.play('block'); audio.play('hitL', 0.7); break;
@@ -348,7 +349,7 @@ export class BattleScene extends BaseScene {
       case 'charged': audio.play('ok', 0.8); if (this.dummy) this.say('蓄滿', '#ffd24a', 24); break;
       case 'throwStart': audio.play('whiffL'); break;
       case 'throwMiss': if (this.dummy) this.say('抓空', '#a9b4d6', 24); break;
-      case 'grab': audio.play('land'); this.fx.spawn('hitL', s.f[1 - e.who].x - 8 * s.f[e.who].facing, GROUND_Y - 98); if (this.dummy) this.say('可拆摔　LP＋LK', '#ffd24a', 9); break;
+      case 'grab': audio.play('land'); this.fx.spawn('hitL', s.f[1 - e.who].x - 8 * s.f[e.who].facing, GROUND_Y - 98); if (this.dummy && s.grips[e.who]) this.say('可拆摔　LP＋LK', '#ffd24a', 9); break;
       case 'tech':
         audio.play('parry'); this.say('拆摔！', '#8ff6ff', 40); this.shake.hit(1.6, 6);
         this.fx.spawn('parry', e.x, GROUND_Y - 86); this.fx.spawn('dust', s.f[0].x, GROUND_Y + 1); this.fx.spawn('dust', s.f[1].x, GROUND_Y + 1);
@@ -416,8 +417,8 @@ export class BattleScene extends BaseScene {
     const top = this.supers.caster ?? (ACTING.has(s.f[1].state) && !ACTING.has(s.f[0].state) ? 1 : 0);
     this.world.moveBelow(this.views[1 - top].sprite, this.views[top].sprite); this.world.moveBelow<Phaser.GameObjects.GameObject>(this.supers.mid, this.views[top].sprite);
     s.f.forEach((f, i) => this.views[i].update(f, cam, this.clock, s.hitstop > 0, s.freeze, s.f[1 - i]));
-    const sprites = this.views.map((v) => v.sprite), dark = Math.max(this.chi.dark, this.supers.dark, this.tide.dark, this.moon.dark, this.flame.dark, this.sonic.dark);
-    this.fx.draw(cam); this.supers.draw(cam, sprites); this.waves.draw(s, cam); this.tide.draw(s, cam); this.moon.draw(s, cam, sprites); this.flame.draw(s, cam, sprites); this.sonic.draw(s, cam, sprites); this.chi.draw(s, cam, sprites); this.paintSuperName();
+    const sprites = this.views.map((v) => v.sprite), dark = Math.max(this.chi.dark, this.supers.dark, this.tide.dark, this.moon.dark, this.flame.dark, this.sonic.dark, this.lunar.dark, this.boxer.dark);
+    this.fx.draw(cam); this.supers.draw(cam, sprites); this.waves.draw(s, cam); this.tide.draw(s, cam); this.moon.draw(s, cam, sprites); this.flame.draw(s, cam, sprites); this.sonic.draw(s, cam, sprites); this.lunar.draw(s, cam, sprites); this.boxer.draw(s, cam, sprites); this.chi.draw(s, cam, sprites); this.paintSuperName();
     this.shake.apply(this.world);
     const amp = settings.value.shake * 2;
     if (this.shakeT > 0 && amp) { this.world.x += this.shakeT % 2 ? amp : -amp; this.world.y += (this.shakeT % 3 === 0 ? 1 : 0) * settings.value.shake; }

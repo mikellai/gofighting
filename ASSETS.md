@@ -42,11 +42,15 @@ python3 tools/art/build.py
 | `specials/rex_arts_{p1,p2}.webp` | 4096×3954，20 組 180 格 | REX 六組中攻擊、五招特殊技與三種迅雷派生、烈焰疾走與三種派生、兩招超必殺，兩配色；統一縮到每單位 2.95 像素以符合 4096 上限，素材 ID 記於 `rex.json` 的 `arts` | 正式（取自 `provide_data/0101/REX_Claude_Kit.zip`） |
 | `specials/victor_arts_{p1,p2}.webp` | 17 組 153 格，單頁不超過 4096 | VICTOR 六組中攻擊、四招特殊技、音速超載、三招方向技、空中摔與兩招超必殺，兩配色；統一縮到每單位 2.7 像素，素材 ID 記於 `victor.json` 的 `arts` | 正式（取自 `provide_data/0101/VICTOR_Claude_Kit.zip`） |
 | `specials/victor_sonic.webp` | 2700×2100，7 列 9 欄 | 七組獨立特效 63 格：彈心、命中、上踢弧線、刃盾、十字彈、旋風、終結爆發 | 正式（同上） |
+| `specials/luna_arts_{p1,p2}.webp` | 20 組 180 格，單頁不超過 4096 | LUNA 六組中攻擊、五招特殊技、空襲三種分支、月影集中、三招方向技與兩招超必殺，兩配色；統一縮到每單位 2.7 像素，素材 ID 記於 `luna.json` 的 `arts` | 正式（取自 `provide_data/0101/LUNA_Claude_Kit.zip`） |
+| `specials/luna_moonlight.webp` | 2700×2100，7 列 9 欄，每格 300×300 | LUNA 旋踢氣旋、升龍月牙、突進殘影、俯衝氣流、命中衝擊、集中氣場、終結爆發 | 正式（同上素材包） |
+| `specials/diego_arts_{p1,p2}.webp` | 23 組 207 格，單頁 4096×3760 | DIEGO 十二組中攻擊與腳鍵拳擊、五招特殊技、拳王鬥氣、三招方向技與兩招超必殺，兩配色；統一縮到每單位 2.5 像素，素材 ID 記於 `diego.json` 的 `arts` | 正式（取自 `provide_data/0101/DIEGO_Claude_Kit.zip`） |
+| `specials/diego_impact.webp` | 2700×2100，7 列 9 欄，每格 300×300 | DIEGO 直拳拳風、貼地震波、上勾拳勢、閃步殘影、命中爆發、鬥氣火環、終結爆發 | 正式（同上素材包） |
 | `specials/rex_flame.webp` | 透明 | 烈焰氣功彈本體，裁自 S1 第 7 格 | 正式（同上） |
 | `specials/rin_moon.webp` | 透明 | 紫月氣功彈本體 | 正式（同上） |
 | `specials/kenji_pulse.webp` | 透明 | 蒼雷彈本體 | 正式（同上） |
 | `fx/chi.png`、`fx/nova.png` | 1536×1024 | 舊版 KENJI 飛行物，遊戲已不使用；與 `provide_data` 內原檔相同，可刪除 | 停用 |
-| `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效（RIN、REX、VICTOR 改版後不再使用 `rin.png`、`rex.png`、`victor.png`）；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
+| `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效（五人都改六鍵後已不再載入，只留作素材包對照）；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
 | `fx/waves/rex.png`、`rin.png` | 1536×1024、1254×1254，透明 | 舊版 REX 蒼雷穿波與 RIN 碧潮輪的主體，兩人改版後遊戲已不載入 | 停用（原檔取自 `provide_data/Breakwater_Duo/`，未重新壓縮） |
 | `icon/{48,180,192,512}.png` | 方形 | 網頁與手機主畫面圖示，由 `tools/art/hd/icon.py` 從主選單原圖裁出 | 正式 |
 | `title/logo.svg` | 向量 | 首頁字標 GO FIGHTING，由 `tools/art/hd/logo.py` 產生 | 正式 |
@@ -88,6 +92,20 @@ python3 tools/art/build.py
 |---|---|---|
 | VICTOR 專屬語音與音速音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
 | VICTOR 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
+
+## LUNA 待補素材
+
+| 項目 | 目前做法 | 位置 |
+|---|---|---|
+| LUNA 專屬語音與踢擊音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| LUNA 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
+
+## DIEGO 待補素材
+
+| 項目 | 目前做法 | 位置 |
+|---|---|---|
+| DIEGO 專屬語音與拳擊音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| DIEGO 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
 
 ## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
 
@@ -138,6 +156,8 @@ python3 tools/art/build.py
 - 連打受擊圖：`python3 tools/art/painted/hits.py` 只重做這一頁（`specials/{角色}_hit_{p1,p2}.webp`，清單的 `hits` 與動作 `combo-hit`），來源為 `provide_data/0101/Combo_Hit_Batch01.zip`。
 - REX 六鍵圖頁：`tools/art/painted/rex6.py`，由 `specials.py rex` 一併產生；`SEQ` 的步數要與 `src/data/rex.ts` 對應，各組倍率在 `HEAD`，原圖人物畫得較小的格在 `FIX` 逐格放大（雙龍爆炎拳四格），P2 換色依 `MARK` 逐格標記的腰帶與腿部位置區分夾克和褲子。
 - VICTOR 六鍵圖頁：`tools/art/painted/victor6.py`，由 `specials.py victor` 一併產生；`SEQ` 的步數要與 `src/data/victor.ts` 對應，各組倍率在 `HEAD`，原圖人物畫得較小的格在 `FIX` 逐格放大，把離地高度畫進定位點的格列在 `GROUND`。特效圖集依清單定位點置中。
+- LUNA 六鍵圖頁：`tools/art/painted/luna6.py`，由 `specials.py luna` 一併產生；`SEQ` 的步數要與 `src/data/luna.ts` 對應。清單中的空中格定位點在身體中心，離地高度逐格記在 `LIFT`，貼地的格列在 `GROUND`，人物較小的格在 `FIX` 放大。
+- DIEGO 六鍵圖頁：`tools/art/painted/diego6.py`，由 `specials.py diego` 一併產生；`SEQ` 的步數要與 `src/data/diego.ts` 對應，各組倍率在 `HEAD`，把離地高度畫進定位點的格列在 `GROUND`。輸出時會清掉出拳格周圍的淡色雜點。輕拳與重拳沿用原本圖頁。
 - REX `special1` 與 RIN `special2` 的補間格（mid-18～23）與步數取自 `provide_data/Breakwater_Duo/`，請勿移動或改名。
 - 載入時由 `src/services/specials.ts` 接在基本圖集後面。這些動作標示 `exact`，影格步數與 `src/data/moves.ts` 的起手／有效／收招逐步對應；改時間時兩邊要一起改，測試會檢查。
 - 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。

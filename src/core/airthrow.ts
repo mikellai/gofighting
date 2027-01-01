@@ -4,10 +4,12 @@ import type { FighterState, MatchState, SimEvent } from './types';
 
 /** 空中摔：只在雙方都離地、對手可以被抓且夠近時成立。抓住後由 rush 的鎖定演出帶到地面，傷害在落地那一步結算 */
 const free = (d: FighterState): boolean => d.y < 0 && (d.state === 'air' || d.state === 'attack') && d.throwGuard <= 0 && !d.throwPose && hurtRects(d).length > 0;
+/** 由空中抓地面的對手：受擊、防禦硬直、起跳、倒地與防抓期間都抓不到 */
+const stood = (d: FighterState): boolean => d.y === 0 && ['idle', 'walkF', 'walkB', 'crouch', 'attack', 'land', 'dash', 'backdash'].includes(d.state) && d.throwGuard <= 0 && !d.throwPose && hurtRects(d).length > 0;
 function reaches(a: FighterState, d: FighterState): string | null {
   const m = a.state === 'attack' && a.move ? moveOf(a.char, a.move) : null, g = m?.airGrab; if (!m || !g || a.segHit || a.y >= 0) return null;
   const k = a.moveT - m.startup, dx = (d.x - a.x) * a.facing;
-  return k >= 1 && k <= m.active && dx > -12 && dx <= g.reach && Math.abs(d.y - a.y) <= g.height && free(d) ? g.hold : null;
+  return k >= 1 && k <= m.active && dx > -12 && dx <= g.reach && Math.abs(d.y - a.y) <= g.height && (g.ground ? stood(d) : free(d)) ? g.hold : null;
 }
 export function runAirThrows(s: MatchState, ev: SimEvent[], lock: (who: 0 | 1, move: string) => void): void {
   const [a, b] = s.f, p = reaches(a, b), q = reaches(b, a);

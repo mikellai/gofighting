@@ -10,7 +10,7 @@ export const D = (dir: number, facing: 1 | -1, ...b: B[]): InputMask => b.reduce
 export const artOf = (move: string): ArtDef => VICTOR_ARTS.find((a) => Object.values(a.ground).includes(move.replace(/\+$/, '')))!;
 /** VICTOR 的測試場：蓄力技先真的按住方向 */
 export class VicRing extends Ring {
-  constructor(foe: CharId = 'luna', gap = 45, o: ConstructorParameters<typeof Ring>[2] = {}) { super(foe, gap, { ...o, me: 'victor' }); }
+  constructor(foe: CharId = 'diego', gap = 45, o: ConstructorParameters<typeof Ring>[2] = {}) { super(foe, gap, { ...o, me: 'victor' }); }
   dir(d: number, n = 1, ...b: B[]): this { for (let i = 0; i < n; i++) this.tick(D(d, this.a.facing, ...b)); return this; }
   /** 按住蓄力方向 n 步；預設用蹲防 */
   hold(n: number, d = 1): this { return this.dir(d, n); }

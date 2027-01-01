@@ -57,7 +57,7 @@ for (const c of CASE) {
     await p.waitForFunction(() => { const b = __bw.game.scene.getScene('Battle'); if (!b.state.shots[0]) return false; b.pause(); return true; });
     const x = await get<number>(p, 's.shots[0].x'); await p.waitForTimeout(400); expect(await get(p, 's.shots[0].x')).toBe(x); await p.keyboard.press('Escape');
     await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'roundEnd'); expect(await get(p, '[s.shots, s.wins]')).toEqual([[], [1, 0]]);
-    await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title')); await open(p, 'training', 'kenji', 'luna'); expect(await get(p, 'b.fxCount')).toBe(0);
+    await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title')); await open(p, 'training', 'kenji', 'diego'); expect(await get(p, 'b.fxCount')).toBe(0);
     expect(await p.evaluate(() => __bw.game.textures.getTextureKeys().filter((k: string) => /^(wave|vfx_wave)_|^flame$/.test(k)))).toEqual([]);
   });
 }

@@ -113,9 +113,29 @@
 - 招式欄位都是選用，只有 VICTOR 使用：`over`（生效那一步才消耗超載）、`focusEnd`、`shield`、`fuse`、`pose`、`resume`、`airGrab`、`draw`（旋風吸附）、rush 的 `sink` 與 `vary`，角色的 `overload`、`airThrow`。
 - 往上收尾的蓄力技優先於跳躍：起跳準備 4 步內指令完成就改為出招。用掉後或下的蓄力時，左下一併歸零，同一次蓄力不能再接天空破滅閃。
 - 規格未定的初值（出招步數、判定框、硬直、彈速 4.8、各段傷害分配、旋風位置）都在 `victor.ts` 的資料表。
-- 回歸：KENJI、RIN、REX 與八位四鍵角色以改版前程式重錄的紀錄比對（`fixtures/kenji6.json`、`rin6.json`、`rex6.json`、`legacy4.json`），對手改用四鍵的 LUNA。
+- 回歸：KENJI、RIN、REX 與八位四鍵角色以改版前程式重錄的紀錄比對（`fixtures/kenji6.json`、`rin6.json`、`rex6.json`、`legacy4.json`），對手用四鍵角色（LUNA 改版後為 DIEGO）。
 - 舊四招（鋼肩突進、重錘落、鐵靴衝、斷層・翡翠崩城）已移除；舊編號對應到新招。`supers.mjs` 的 VICTOR 資料只供素材包對照測試使用。
 - 普通難度電腦互打（264 場），VICTOR 整體勝率約 53%。
+
+## LUNA 月影跆拳（六鍵）
+
+- 素材與規格在 `provide_data/0101/LUNA_Claude_Kit.zip`；招式在 `src/data/luna.ts`，圖頁由 `tools/art/painted/luna6.py` 產生，特效在 `src/render/lunar.ts`。
+- 共用核心新增的欄位都是選用，只有 LUNA 使用：`leap`（俯衝與空襲的速度）、`landTo`（落地換招）、`branch`（空襲分支窗口）、`shotproof`（只對飛行物免疫）、`minHeight`、`airGrab.ground`（可抓地面對手）、rush 的 `sink.own`、指令的 `quick`（觸控超必殺短按與長按），以及角色的 `dashRate`。月影集中沿用 VICTOR 的 `over`。
+- 空襲分支在翻轉後輸入，每次只能用一種；`↓＋腳` 先於 `腳` 判斷，不會同時觸發。EX 只在空襲開始時扣一次能量。
+- 規格未定的初值（出招步數、判定框、硬直、各段傷害分配）都在 `luna.ts` 的資料表。平衡時把月影旋踢與幻影突拳的收招加長 2～6 步。
+- 回歸：KENJI、RIN、REX、VICTOR 與七位四鍵角色以改版前程式重錄的紀錄比對（`fixtures/kenji6.json`、`rin6.json`、`rex6.json`、`victor6.json`、`legacy4.json`），對手用 DIEGO。
+- 舊四招（旋風側踢、星落踵、疾風膝、星蝕・三日月）已移除；舊編號對應到新招。`supers.mjs` 的 LUNA 資料只供素材包對照測試使用。
+- 普通難度電腦互打（880 場），LUNA 整體勝率約 50%。
+
+## DIEGO 重砲拳擊（六鍵）
+
+- 素材與規格在 `provide_data/0101/DIEGO_Claude_Kit.zip`；招式在 `src/data/diego.ts`，圖頁由 `tools/art/painted/diego6.py` 產生，特效在 `src/render/boxer.ts`。
+- 共用核心新增的欄位都是選用，只有 DIEGO 使用：角色的 `wind`（雙鍵蓄力的兩鍵、等級與招式，規則在 `src/core/wind.ts`）、招式的 `armor`（起手吸收一次普通攻擊）、rush 的 `blast`（最後一擊打飛）。方向蓄力沿用 `charge.ts`，鬥氣沿用 `over`。
+- 極限迴旋拳：單按重拳或重腳立即出普通技；3 步內補按另一顆時收回剛起手的那招並改為蓄力。計時在打擊停頓與超必殺定格時照走。放開後保留 5 步，只在可行動時出招。
+- 規格未定的初值（出招步數、判定框、硬直、各段傷害分配）都在 `diego.ts` 的資料表。平衡時把特殊技與跨步直拳的起手、收招加長 1～6 步。蹲重拳的原圖是蹲姿向前直拳，判定框照圖，不能當對空技。
+- 回歸：KENJI、RIN、REX、VICTOR、LUNA 與六位兵器角色以改版前程式重錄的紀錄比對（`fixtures/*6.json`、`legacy4.json`），對手用 NAGI。
+- 舊四招（赤焰肘、騰龍膝、裂風脛、焚天・鳳凰膝）已移除；舊編號對應到新招。已沒有角色使用範圍型超必殺，`supers.mjs` 的判定由 `tests/unit/supers.test.ts` 以測試用角色驗證。
+- 普通難度電腦互打（1320 場），DIEGO 整體勝率約 52%；對 NAGI 71%、REX 35%、VICTOR 40%。
 
 ## 五位角色的超必殺
 

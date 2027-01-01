@@ -100,8 +100,11 @@ body { font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti 
 /* KENJI 已凝聚的雷氣：未凝聚時只剩淡淡輪廓 */
 .hud .bolt { opacity: .28; } .hud .bolt polygon { fill: #6d7ca8; stroke: #0c0b24; stroke-width: 3px; paint-order: stroke; } .hud .bolt text { font-size: 25px; font-weight: 700; fill: #9fc4ff; visibility: hidden; paint-order: stroke; stroke: #0c0b24; stroke-width: 6px; }
 .hud .bolt.sonic.on { filter: drop-shadow(0 0 7px #7be04a); } .hud .bolt.sonic.on polygon { fill: #d8ff9a; } .hud .bolt.sonic text { fill: #c8ff6a; }
+.hud .bolt.lunar path { fill: #6d7ca8; stroke: #0c0b24; stroke-width: 3px; paint-order: stroke; } .hud .bolt.lunar text { fill: #dcc2ff; }
 .hud .charge text { font-size: 22px; font-weight: 700; fill: #b8c2e0; paint-order: stroke; stroke: #0c0b24; stroke-width: 4px; } .hud .charge .rail { fill: #141a38; stroke: #0c0b24; stroke-width: 3px; } .hud .charge .gain { fill: #5a7f58; } .hud .charge .on .gain { fill: #7be04a; } .hud .charge .max .gain { fill: #f0ffc0; }
-.hud .bolt.on { opacity: 1; filter: drop-shadow(0 0 7px #48b4ff); } .hud .bolt.on polygon { fill: #d6f6ff; } .hud .bolt.on text { visibility: visible; }
+.hud .bolt.spirit path { fill: #6d7ca8; stroke: #0c0b24; stroke-width: 3px; paint-order: stroke; } .hud .bolt.spirit text { fill: #ffd98a; }
+.hud .windup text { font-size: 22px; font-weight: 700; fill: #b8c2e0; paint-order: stroke; stroke: #0c0b24; stroke-width: 4px; } .hud .windup .rail { fill: #141a38; stroke: #0c0b24; stroke-width: 3px; } .hud .windup .gain { fill: #8a5a34; } .hud .windup line { stroke: #0c0b24; stroke-width: 2px; } .hud .windup.on .gain { fill: #ff9a2e; } .hud .windup.max .gain { fill: #fff0c8; } .hud .windup.on .lv { fill: #ffd98a; }
+.hud .bolt.on { opacity: 1; filter: drop-shadow(0 0 7px #48b4ff); } .hud .bolt.on polygon { fill: #d6f6ff; } .hud .bolt.on text { visibility: visible; } .hud .bolt.lunar.on { filter: drop-shadow(0 0 7px #a45cff); } .hud .bolt.lunar.on path { fill: #f2eaff; } .hud .bolt.spirit.on { filter: drop-shadow(0 0 7px #ff8a1e); } .hud .bolt.spirit.on path { fill: #ffe2a0; }
 .hud .timer { font-size: 84px; fill: #fff3d6; }
 .hud .timer.hurry { fill: #ff8748; }
 .hud .combo { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 60); opacity: 0; }
