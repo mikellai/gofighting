@@ -49,8 +49,9 @@ export class ChiView {
       case 'hit': case 'block': this.strike(e, s); break;
       case 'clash': this.wave(e.x, e.y, 24, 150, 18, ICE); this.wave(e.x, e.y, 10, 90, 14, 0xffffff); this.sparkle(e.x, e.y, 26, 6, [0xffffff, ICE, SKY], 18); this.arcs(e.x, e.y, 4, 60); this.shake.hit(2.4, 8); break;
       case 'crush': if (s.f[e.attacker].char === 'kenji') this.quake(e.x, 1.2); break;
-      case 'bounce': { const d = s.f[e.who].x > 300 ? 1 : -1; this.parts.emit({ tex: VFX.wave, x: e.x + d * 14, y: e.y, life: 18, size: 20, to: 78, ratio: 2, tint: ICE }); this.sparkle(e.x + d * 14, e.y, 20, 5, [0xffffff, ICE, 0xffd8b0], 18); this.arcs(e.x, e.y, 3, 60); this.shake.hit(5, 12); break; }
+      case 'bounce': { if (e.floor) break; const d = s.f[e.who].x > 300 ? 1 : -1; this.parts.emit({ tex: VFX.wave, x: e.x + d * 14, y: e.y, life: 18, size: 20, to: 78, ratio: 2, tint: ICE }); this.sparkle(e.x + d * 14, e.y, 20, 5, [0xffffff, ICE, 0xffd8b0], 18); this.arcs(e.x, e.y, 3, 60); this.shake.hit(5, 12); break; }
       case 'boost': {
+        if (s.f[e.who].char !== 'kenji') break;
         const f = s.f[e.who], y = GROUND_Y + f.y - 78;
         this.wave(f.x, y, 30, e.used ? 110 : 210, 20, SKY); this.sparkle(f.x, y, e.used ? 12 : 30, e.used ? 4 : 7, [0xffffff, ICE, SKY], 20); this.arcs(f.x, y, e.used ? 3 : 6, 74);
         if (!e.used) { this.gust(f.x, 12, 3.6); this.shake.hit(2.4, 9); }

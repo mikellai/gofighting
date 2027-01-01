@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { hurtBoxes } from '../../src/core/boxes';
 import { CHARS, CHAR_IDS, maxHp, moveOf } from '../../src/data/moves';
+import { isSix } from '../../src/core/arts';
 import type { CharId } from '../../src/core/types';
 import { Sim } from './helpers';
 
 const charOf = (id: string): CharId => id.split('_')[0] as CharId;
 const buffer = (t: Sim, id: string): void => { t.a.buffer = { special: id, button: moveOf(t.a.char, id).command.slice(-2) as 'LP', ttl: 5, crouch: false }; };
-const ANTI_AIR = ['rex_special2', 'rin_special3', 'luna_special3', 'diego_special2', 'nagi_special3', 'akane_special3', 'ganzo_special3', 'sumire_special3', 'hayate_special3', 'nera_special3'];
-// KENJI 的指令技依強度分版本，只有 EX 昇擊無敵；見 kenji.test.ts
-const SPECIALS = CHAR_IDS.filter((c) => c !== 'kenji').flatMap((c) => CHARS[c].specials.map((s) => s.move)).filter((id) => { const m = moveOf(charOf(id), id); return !m.parry && !m.reflect; });
+const ANTI_AIR = ['luna_special3', 'diego_special2', 'nagi_special3', 'akane_special3', 'ganzo_special3', 'sumire_special3', 'hayate_special3', 'nera_special3'];
+// 六鍵角色的指令技依強度分版本，只有 EX 對空技無敵；見 kenji.test.ts、rin.test.ts、rex.test.ts
+const SPECIALS = CHAR_IDS.filter((c) => !isSix(c)).flatMap((c) => CHARS[c].specials.map((s) => s.move)).filter((id) => { const m = moveOf(charOf(id), id); return !m.parry && !m.reflect; });
 
 describe('必殺的攻擊距離', () => {
   it.each(SPECIALS)('%s 比重腳更遠，重拳在最遠處命中後也接得到', (id) => {
@@ -25,7 +26,7 @@ describe('必殺的攻擊距離', () => {
 
 describe('對空技的出招無敵', () => {
   it('只有對空技與 NERA 的反斬有無敵，且收招時沒有', () => {
-    expect(CHAR_IDS.flatMap((c) => Object.values(CHARS[c].moves).filter((m) => m.invuln && m.id !== 'nera_riposte' && m.id !== 'kenji_s2_ex').map((m) => m.id)).sort()).toEqual([...ANTI_AIR].sort());
+    expect(CHAR_IDS.flatMap((c) => Object.values(CHARS[c].moves).filter((m) => m.invuln && m.id !== 'nera_riposte' && !(m.art?.ver === 'EX')).map((m) => m.id)).sort()).toEqual([...ANTI_AIR].sort());
     for (const id of ANTI_AIR) { const m = moveOf(charOf(id), id); expect(m.invuln).toBe(m.startup + 2); expect(m.invuln).toBeLessThan(m.startup + m.active); }
   });
   it.each(ANTI_AIR)('%s 無敵期間沒有受擊框，結束後恢復', (id) => {

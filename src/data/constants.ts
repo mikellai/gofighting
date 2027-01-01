@@ -57,9 +57,14 @@ export const METER = { hitNormal: 25, hitSpecial: 35, blocked: 10, hurt: 15, gua
 
 /** 兩個同類攻擊鍵相差幾步內算 EX；只在方向指令成立時才等待 */
 export const EX_TICKS = 3;
+/** 方向蓄力：離開方向後保留的步數，以及超必殺鎖定快照後輸入其餘指令的時限 */
+export const CHARGE_KEEP = 6;
+export const CHARGE_CHAIN = 15;
 /** 觸控長按超必殺時，按住期間最多保留幾步等待取消窗 */
 export const HOLD_BUFFER = 45;
 /** 被牆壁反彈後的速度與可再追打的招數 */
 export const BOUNCE = { vx: 0.7, vy: -4.8, juggle: 2 } as const;
 /** 雷氣強化的傷害倍率 */
 export const BOOST_RATE = 1.2;
+/** 砸地反彈：彈起的初速與可再追打的招數 */
+export const FLOOR = { vx: 0.35, vy: -5.4, juggle: 1 } as const;

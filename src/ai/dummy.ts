@@ -38,7 +38,8 @@ export class TrainingDummy {
       if (shot) {
         const d = Math.abs(me.x - foe.x);
         if (d < 150 && me.x > 60 && me.x < 708) return toMask({ dir: 4 }, me.facing);
-        this.keys = shot.motion.map((dir, i, a) => ({ dir, btn: i === a.length - 1 ? shot.button : undefined }));
+        const hold = CHARS[me.char].arts?.find((a) => a.ground.M === shot.move)?.charge?.ticks ?? 1;
+        this.keys = shot.motion.flatMap((dir, i, a) => Array.from({ length: i === 0 ? hold : 1 }, () => ({ dir, btn: i === a.length - 1 ? shot.button : undefined })));
       } else {
         const b = moveOf(me.char, '5HP').box!;
         if (Math.abs(me.x - foe.x) > b[0] + b[2] + 6) return toMask({ dir: 6 }, me.facing);

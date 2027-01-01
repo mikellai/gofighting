@@ -117,7 +117,7 @@ for (const [w, h] of [[844, 390], [390, 844]] as const) test(`手機六鍵 ${w}�
   await p.evaluate(() => __bw.settings.update({ touchMode: 'simple' })); await enter(p, 'training', 'rex'); await expect(easy).toBeVisible(); await expect(six).toBeHidden(); await apart(['.pad-easy', '.pad-dir', '.pad-throw', '.pad-pause']); await p.screenshot({ path: `docs/screenshots/kenji-easy-${w}.png` });
   await fire('.pad-easy [data-key="S1"]', 'pointerdown', 32); await p.waitForTimeout(90); await fire('.pad-easy [data-key="S1"]', 'pointerup', 32); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_s1_m', null, { timeout: 2500 });
   await idle(p); await meter(p, 300); await fire('.pad-easy [data-key="SP"]', 'pointerdown', 33); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_sp2', null, { timeout: 2500 }); await fire('.pad-easy [data-key="SP"]', 'pointerup', 33);
-  await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'rex', p2: 'kenji', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await expect(four).toBeVisible(); await expect(easy).toBeHidden(); await expect(six).toBeHidden(); await c.close();
+  await p.evaluate(() => { __bw.session.setup = { mode: 'training', p1: 'luna', p2: 'kenji', difficulty: 'normal' }; __bw.game.scene.getScenes(true)[0].go('Battle'); }); await expect(four).toBeVisible(); await expect(easy).toBeHidden(); await expect(six).toBeHidden(); await c.close();
 });
 
 test('操作設定：六鍵改鍵、解除、取消變更，手把頁與觸控模式', async ({ page: p }) => {
@@ -140,7 +140,7 @@ test('素材包：遊戲實際載入 13 組 117 格，左右朝向與兩配色�
   await open(p, 'versus', 'kenji'); await get(p, '(b.pause(), 1)');
   const r = await p.evaluate(() => {
     const g = __bw.game, b = g.scene.getScene('Battle'), sp = g.cache.json.get('sp_kenji'), ids: string[] = sp.arts.ids, bad: string[] = [], keys = new Set<string>(); let n = 0;
-    const page = b.textures.getTextureKeys().filter((k: string) => k.startsWith('fighter_kenji_p1_')).length - 1, off = b.textures.get(`fighter_kenji_p1_${page}`).getFrameNames().map((k: string) => Number(k.slice(1))).sort((x: number, y: number) => x - y)[0];
+    const page = b.textures.getTextureKeys().filter((k: string) => k.startsWith('fighter_kenji_p1_')).length - 2, off = b.textures.get(`fighter_kenji_p1_${page}`).getFrameNames().map((k: string) => Number(k.slice(1))).sort((x: number, y: number) => x - y)[0];
     for (const v of b.views) for (const f of [1, -1]) ids.forEach((id, i) => {
       v.frame(off + i, 200, 228, f); const q = v.sprite, [, , w, h] = sp.arts.rects[i], [px, py] = sp.arts.pivots[i], s = sp.arts.scales[i]; keys.add(q.texture.key); n++;
       const left = q.x - q.displayWidth * q.originX, top = q.y - q.displayHeight * q.originY, want = f === 1 ? 200 - px * s : 200 - (w - px) * s;

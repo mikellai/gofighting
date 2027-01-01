@@ -15,15 +15,15 @@ const open = async (p: Page, mode: string, p1: string, p2: string, dummy = 'stan
   await p.waitForFunction(() => __bw.game.scene.isActive('Battle') && __bw.game.scene.getScene('Battle').state?.phase === 'fight', null, { timeout: 20_000 }); await p.waitForTimeout(150);
 };
 const place = (p: Page, a: number, b: number): Promise<unknown> => get(p, `(s.f[0].x = ${a}, s.f[1].x = ${b}, 1)`);
-/** 實際鍵盤輸入：REX 236+LP、RIN 214+LP；left 為面向左 */
+/** 實際鍵盤輸入：REX 236+LP；left 為面向左 */
 const cast = async (p: Page, id: string, left = false, expected = MOVE[id]): Promise<void> => {
   const k = p.keyboard, side = (id === 'rex') !== left ? 'KeyD' : 'KeyA', d = id === 'rex' ? [2, 3, 6] : [2, 1, 4];
   const dir = (n: number): Promise<unknown> => p.waitForFunction((x) => __bw.game.scene.getScene('Battle').state.f[0].hist.at(-1)?.dir === x, n);
   await k.down('KeyS'); await dir(d[0]); await k.down(side); await dir(d[1]); await k.up('KeyS'); await dir(d[2]); await k.down('KeyJ');
   await p.waitForFunction((m) => __bw.game.scene.getScene('Battle').state.f[0].move === m, expected, { timeout: 2000 }); await k.up('KeyJ'); await k.up(side);
 };
-const MOVE: Record<string, string> = { rex: 'rex_special1', rin: 'rin_special2' };
-const CASE = [{ id: 'rex', foe: 'kenji', dmg: 85, chip: 8, name: '破浪拳・蒼雷穿波' }, { id: 'rin', foe: 'kenji', dmg: 75, chip: 7, name: '回風架・碧潮輪' }];
+const MOVE: Record<string, string> = { rex: 'rex_s1_l' };
+const CASE = [{ id: 'rex', foe: 'kenji', dmg: 55, chip: 5, name: '烈焰氣功彈' }];
 let errors: string[] = [];
 test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); });
 test.afterEach(() => expect(errors).toEqual([]));
@@ -33,7 +33,6 @@ for (const c of CASE) {
     await open(p, 'training', c.id, c.foe); await place(p, 200, 580);
     const go = cast(p, c.id); await freeze(p, `s.f[0].move === "${MOVE[c.id]}" && !s.f[0].emitted && s.f[0].moveT >= 2`, `${c.id}-charge`); await go;
     await freeze(p, 's.shots[0] && s.shots[0].age >= 1', `${c.id}-release`); await freeze(p, 's.shots[0] && s.shots[0].age > 24', `${c.id}-fly`);
-    if (c.id === 'rin') { await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].state === 'idle'); const x = await get<number>(p, 's.f[0].x'); await p.keyboard.down('KeyD'); await p.waitForFunction((x0) => { const s = __bw.game.scene.getScene('Battle').state; return s.f[0].x > x0 + 3 && s.shots.length === 1; }, x); await p.keyboard.up('KeyD'); }
     await freeze(p, 's.f[1].hp < 1000 && s.hitstop < 4', `${c.id}-hit`);
     await expect.poll(() => get(p, '[s.f[1].hp, s.f[0].maxCombo, s.shots, b.fxCount]')).toEqual([1000 - c.dmg, 1, [], 0]);
   });
@@ -49,7 +48,7 @@ for (const c of CASE) {
   });
   test(`${c.name}：假人跳躍閃避；飛行中不能再發射，消失後可以`, async ({ page: p }) => {
     await open(p, 'training', c.id, c.foe, 'jump'); await place(p, 190, 580); await cast(p, c.id);
-    await p.waitForFunction(() => { const s = __bw.game.scene.getScene('Battle').state; return s.shots.length === 1 && s.f[0].state !== 'attack'; }); await cast(p, c.id, false, '5LP'); expect(await get(p, 's.shots.length')).toBeLessThanOrEqual(1);
+    await p.waitForFunction(() => { const s = __bw.game.scene.getScene('Battle').state; return s.shots.length === 1 && s.f[0].state !== 'attack'; }); await p.keyboard.press('KeyJ'); expect(await get(p, 's.shots.length')).toBeLessThanOrEqual(1);
     await freeze(p, 's.f[1].y < -30 && s.shots[0] && Math.abs(s.shots[0].x - s.f[1].x) < 40', `${c.id}-jump`); await expect.poll(() => get(p, '[s.shots.length, s.f[0].state]')).toEqual([0, 'idle']); expect(await get(p, 's.f[1].hp')).toBe(1000);
     await cast(p, c.id); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.shots.length === 1);
   });
@@ -59,14 +58,14 @@ for (const c of CASE) {
     const x = await get<number>(p, 's.shots[0].x'); await p.waitForTimeout(400); expect(await get(p, 's.shots[0].x')).toBe(x); await p.keyboard.press('Escape');
     await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'roundEnd'); expect(await get(p, '[s.shots, s.wins]')).toEqual([[], [1, 0]]);
     await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Title')); await p.waitForFunction(() => __bw.game.scene.isActive('Title')); await open(p, 'training', 'kenji', 'luna'); expect(await get(p, 'b.fxCount')).toBe(0);
-    expect(await p.evaluate(() => __bw.game.textures.getTextureKeys().filter((k: string) => /^(wave|vfx_wave)_/.test(k)))).toEqual([]);
+    expect(await p.evaluate(() => __bw.game.textures.getTextureKeys().filter((k: string) => /^(wave|vfx_wave)_|^flame$/.test(k)))).toEqual([]);
   });
 }
 
 test('REX 對 RIN：招式表顯示新招，電腦會使用遠距離攻擊', async ({ page: p }) => {
-  await open(p, 'cpu', 'rin', 'rex'); await get(p, '(b.pause(), b.showMoves(0), 1)'); await expect(p.getByText('回風架・碧潮輪')).toBeVisible(); await p.screenshot({ path: 'docs/screenshots/wave-moves.png' });
-  await get(p, '(b.showMoves(1), 1)'); await expect(p.getByText('破浪拳・蒼雷穿波')).toBeVisible(); await get(p, '(b.resume(), 1)');
+  await open(p, 'cpu', 'rin', 'rex'); await get(p, '(b.pause(), b.showMoves(0), 1)'); await expect(p.getByText('紫月氣功彈').first()).toBeVisible(); await p.screenshot({ path: 'docs/screenshots/wave-moves.png' });
+  await get(p, '(b.showMoves(1), 1)'); await expect(p.getByText('烈焰氣功彈').first()).toBeVisible(); await get(p, '(b.resume(), 1)');
   // P1 站在遠處不動，等電腦主動發射
-  await p.evaluate(() => { const b = __bw.game.scene.getScene('Battle'), t = b.tick.bind(b); (window as any).__far = 0; b.tick = () => { const s = b.state; s.f[0].hp = s.f[1].hp = 1000; if (!s.shots.length && s.f[1].state !== 'attack') { s.f[0].x = 200; s.f[1].x = Math.max(s.f[1].x, 400); } const n = s.shots.length; t(); if (s.shots.length > n && s.shots.at(-1).kind === 'thunder') (window as any).__far++; }; });
+  await p.evaluate(() => { const b = __bw.game.scene.getScene('Battle'), t = b.tick.bind(b); (window as any).__far = 0; b.tick = () => { const s = b.state; s.f[0].hp = s.f[1].hp = 1000; if (!s.shots.length && s.f[1].state !== 'attack') { s.f[0].x = 200; s.f[1].x = Math.max(s.f[1].x, 400); } const n = s.shots.length; t(); if (s.shots.length > n && s.shots.at(-1).kind === 'flame') (window as any).__far++; }; });
   await p.waitForFunction(() => (window as any).__far >= 2, null, { timeout: 40_000 });
 });

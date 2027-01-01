@@ -1,6 +1,6 @@
 # 開發進度
 
-更新：2026-12-30
+更新：2027-01-01
 
 ## 狀態
 
@@ -85,7 +85,41 @@
 - AI 普通難度十二人互打（每人 264 場）KENJI 49%。
 - 「閃光減弱」會關閉白閃並將粒子減到約三成；「畫面震動：關閉」時鏡頭完全不動。
 
+## RIN 紫月踢術（六鍵）
+
+- 規格：`provide_data/1231_2/RIN_Claude_Kit_v2.zip` 內的 `RIN_Claude_Implementation_Prompt.md`。取代潮影步、回風架・碧潮輪、月弧踢、滄龍・迴天舞；舊編號經 `CharDef.alias` 對應到新招（`rin_special1→rin_s3_l`、`rin_special2→rin_s1_l`、`rin_special3→rin_s4_h`、`rin_super→rin_sp2`）。範圍型超必殺與水輪的引擎程式保留，只是 RIN 不再使用。
+- 共用核心新增的資料欄位（其他角色沒有設定，行為不變）：`commands`（方向普通技）、`wallJump`、`dash`、`hop`、`front`、`juggle`、`CancelRule.supers`。飛行物種類 `moon` 與 `pulse` 共用 `pulse.ts`。
+- KENJI 不受影響：`tests/unit/rin.test.ts` 逐步比對 `fixtures/kenji6.json`（改動前錄製）；四鍵角色比對 `fixtures/legacy4.json`。後者因 RIN 改版而以改動前的程式重錄十人。
+- 素材：`python3 tools/art/painted/specials.py rin`（對應表在 `rin6.py` 的 `SEQ`），`tests/unit/rinart.test.ts` 逐格核對。
+- 連打受擊圖：天雷極限拳與鳳凰亂舞的地面連打中，KENJI、RIN 當守方時依命中段數輪播頭部、腹部、側面三格（`combo-hit`）。只在 `poseOf` 換圖，段數由 `core/rush.ts` 的 `groundHits` 從攻方步數推得，不改 `RUSH.track`、傷害與位置；沒有素材的角色沿用後仰圖。測試：`tests/unit/combohit.test.ts`、`tests/e2e/combohit.spec.ts`。
+- 演出在 `src/render/moon.ts`；觸控簡易模式依招式資料送拳或腳（`SimplePad.style`）。
+- 規格中的「S2 三連按腳鍵觸發」屬選用且預設關閉，未實作。
+- AI 普通難度：RIN 對十一人 52%、對 KENJI 54%（每組 80 場）。
+
+## REX 烈焰突進（六鍵）
+
+- 素材與規格在 `provide_data/0101/REX_Claude_Kit.zip`；招式在 `src/data/rex.ts`，圖頁由 `tools/art/painted/rex6.py` 產生，特效在 `src/render/flame.ts`。
+- 共用核心新增的欄位都是選用，只有 REX 使用：`follow`（派生窗口）、`run`（疾走派生）、`relift`（第二次離地）、`slam`（砸地反彈）、`near`、`fire`，以及角色的 `jump`。
+- 迅雷派生窗口為接觸後 12 個有效步；命中前按下、按住不放或兩顆腳鍵同按都不算。窗口內超必殺指令優先。
+- 九條規格連段在 `tests/unit/rexkit.ts`，對十二位對手、左右兩側與牆邊都驗證；傷害 131～466。
+- 回歸：KENJI、RIN 與四鍵角色以改版前程式錄下的紀錄比對（`fixtures/kenji6.json`、`rin6.json`、`legacy4.json`）。
+- 舊版蒼雷穿波、升潮擊、掃岸踢、破音拳已移除；舊編號對應到新招。`src/core/waves.mjs` 與 `supers.mjs` 的 REX 資料只供素材包對照測試使用。
+- 普通難度電腦互打（660 場），REX 整體勝率約 55%。
+
+## VICTOR 音速特戰（六鍵）
+
+- 素材與規格在 `provide_data/0101/VICTOR_Claude_Kit.zip`；招式在 `src/data/victor.ts`，圖頁由 `tools/art/painted/victor6.py` 產生，特效在 `src/render/sonic.ts`。
+- 新增核心模組：`charge.ts`（方向蓄力、保留 6 步、超必殺快照 15 步）、`shield.ts`（刃盾、抵銷與融合，依掃掠接觸先後處理）、`airthrow.ts`（空中摔）。有蓄力技的角色才有 `FighterState.sonic`，其他角色為 `null`。
+- 招式欄位都是選用，只有 VICTOR 使用：`over`（生效那一步才消耗超載）、`focusEnd`、`shield`、`fuse`、`pose`、`resume`、`airGrab`、`draw`（旋風吸附）、rush 的 `sink` 與 `vary`，角色的 `overload`、`airThrow`。
+- 往上收尾的蓄力技優先於跳躍：起跳準備 4 步內指令完成就改為出招。用掉後或下的蓄力時，左下一併歸零，同一次蓄力不能再接天空破滅閃。
+- 規格未定的初值（出招步數、判定框、硬直、彈速 4.8、各段傷害分配、旋風位置）都在 `victor.ts` 的資料表。
+- 回歸：KENJI、RIN、REX 與八位四鍵角色以改版前程式重錄的紀錄比對（`fixtures/kenji6.json`、`rin6.json`、`rex6.json`、`legacy4.json`），對手改用四鍵的 LUNA。
+- 舊四招（鋼肩突進、重錘落、鐵靴衝、斷層・翡翠崩城）已移除；舊編號對應到新招。`supers.mjs` 的 VICTOR 資料只供素材包對照測試使用。
+- 普通難度電腦互打（264 場），VICTOR 整體勝率約 53%。
+
 ## 五位角色的超必殺
+
+（RIN 已改用六鍵超必殺，以下 RIN 部分為舊版紀錄。）
 
 - REX 蒼雷・破音拳、RIN 滄龍・迴天舞、DIEGO 焚天・鳳凰膝、LUNA 星蝕・三日月、VICTOR 斷層・翡翠崩城。舊的近身攻擊框與前移都已移除，傷害只由範圍判定造成。
 - 規則：`src/core/supers.mjs`（素材包的數值、時序與判定）→ `casts.ts`（產生、推進、打斷、接觸點）→ `sim.ts` 的 `applyCasts`。發動時定格 20 步（`MoveDef.freeze`），起效前被打斷就取消，起效後獨立打完；KO、回合結束與重置會清空。
@@ -93,7 +127,7 @@
 - 與素材包不同：REX 判定上緣 133→92、VICTOR 岩柱判定高度 68+16k→68+8k（原值在本作的跳躍高度下幾乎無法跳過），畫面大小不變；多段之間不互相折減，前段命中會讓蹲姿對手站起，避免後段落空；英文招名為自訂。
 - AI 時機在 `src/ai/cpu.ts` 的 `SUPER_USE`：REX 中遠距離壓制、RIN 近身、DIEGO 迎擊跳入、LUNA 中距離、VICTOR 在對手上升時出手以捕捉落地。
 
-## REX 破浪拳・蒼雷穿波、RIN 回風架・碧潮輪
+## REX 破浪拳・蒼雷穿波、RIN 回風架・碧潮輪（兩人改六鍵後已停用）
 
 - 規則：`src/core/waves.mjs`（素材包的數值與掃掠碰撞）→ `projectiles.ts`（種類 `thunder`、`tide`），結算與 KENJI 的氣功波共用。原本的近身攻擊框、前移，以及回風架的格反與反擊都已移除（包含 `parry`／`counter` 招式類型）。
 - 演出：`src/render/waves.ts`，主體為素材包原圖，粒子、震動與 KENJI 共用。素材包的 Canvas 2D `drawWave`、`burst` 沒有使用，依它以 WebGL 重做。

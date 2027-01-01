@@ -36,8 +36,10 @@ for (const [w, h] of [[844, 390], [390, 844]] as const) test(`固定搖桿 ${w}�
   await p.evaluate(() => __bw.game.scene.getScene('Battle').resume());
   // 連續滑動下、下前、前，加輕拳：蒼雷彈
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].state === 'idle');
-  await touch('touchStart', at(0, 45)); await p.waitForTimeout(50); await touch('touchMove', at(32, 32)); await p.waitForTimeout(50); await touch('touchMove', at(45, 0)); await p.waitForTimeout(30);
+  const read = (d: number): Promise<unknown> => p.waitForFunction((n) => __bw.game.scene.getScene('Battle').state.f[0].hist.at(-1)?.dir === n, d, { timeout: 2000 });   // 等模擬讀到方向，不靠固定毫秒數
+  await touch('touchStart', at(0, 45)); await read(2); await touch('touchMove', at(32, 32)); await read(3);
   const lp = turned ? { x: atk.x + atk.width * 0.75, y: atk.y + atk.height * 0.25, id: 2 } : { x: atk.x + atk.width * 0.25, y: atk.y + atk.height * 0.25, id: 2 };
-  await touch('touchStart', at(45, 0), lp); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_s1_l', null, { timeout: 2000 });
+  // 前與拳連續送出，中間不等往返，否則會超過指令寬限
+  await Promise.all([touch('touchMove', at(45, 0)), touch('touchStart', at(45, 0), lp)]); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[0].move === 'kenji_s1_l', null, { timeout: 2000 });
   await p.screenshot({ path: `docs/screenshots/stick-${w}.png` }); await touch('touchEnd'); await expect.poll(bits).toBe(0); await c.close();
 });

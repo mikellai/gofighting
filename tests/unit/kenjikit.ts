@@ -4,11 +4,11 @@ import { Btn, type CharId, type FighterState, type InputMask, type MatchState, t
 import { STAGE_MARGIN, STAGE_W } from '../../src/data/constants';
 import { toMask } from '../../src/ai/cpu';
 
-/** KENJI 的測試場：真實按鍵輸入；對手第一次被打中之前不動，之後一恢復自由就防禦 */
+/** 六鍵角色的測試場（預設 KENJI）：真實按鍵輸入；對手第一次被打中之前不動，之後一恢復自由就防禦 */
 export class Ring {
   s: MatchState; ev: SimEvent[] = []; guardLow = false; guard: 'after' | 'always' | 'never' = 'after';
-  constructor(foe: CharId = 'rex', gap = 45, o: { wall?: boolean; left?: boolean; meter?: number; boost?: boolean; noGain?: boolean } = {}) {
-    const s = createMatch({ p1: 'kenji', p2: foe, training: true, infiniteMeter: false, noGain: o.noGain ?? true }); this.s = s;
+  constructor(foe: CharId = 'rex', gap = 45, o: { wall?: boolean; left?: boolean; meter?: number; boost?: boolean; noGain?: boolean; me?: CharId } = {}) {
+    const s = createMatch({ p1: o.me ?? 'kenji', p2: foe, training: true, infiniteMeter: false, noGain: o.noGain ?? true }); this.s = s;
     const edge = STAGE_W - STAGE_MARGIN - 6, bx = o.wall ? edge : 384 + gap / 2, flip = (x: number): number => (o.left ? STAGE_W - x : x);
     s.f[1].x = flip(bx); s.f[0].x = flip(bx - gap); s.f[0].meter = o.meter ?? 0; s.f[1].meter = 0; s.f[0].boost = !!o.boost;
     this.wait(3);
@@ -28,7 +28,7 @@ export class Ring {
     return this;
   }
   /** 以指令發動某一招 */
-  use(move: string, hold = 1, each = 1): this { const q = inputOf('kenji', move)!; return this.keys(q.motion, q.buttons, each, hold); }
+  use(move: string, hold = 1, each = 1): this { const q = inputOf(this.a.char, move)!; return this.keys(q.motion, q.buttons, each, hold); }
   btn(b: keyof typeof Btn, dir = 5): this { return this.keys([dir], [b]); }
   cancel(): this { return this.until((r) => r.s.hitstop > 0 && r.a.cancelTicks > 0); }
   free(): this { return this.until((r) => r.a.y === 0 && ['idle', 'walkF', 'walkB', 'crouch'].includes(r.a.state)); }

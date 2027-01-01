@@ -3,17 +3,21 @@ import { EX_TICKS } from '../data/constants';
 
 /**
  * 觸控簡易模式的手勢辨識，每個模擬步呼叫一次 step()，輸出與實體六鍵相同格式的按鍵。
- * P／K 點按為輕、上滑為中、右滑為重；S1～S3 點按為中、下滑為輕、上滑為重；S4、CH 按住；
+ * P／K 點按為輕、上滑為中、右滑為重；S1～S3、S5 點按為中、下滑為輕、上滑為重；S4、CH 按住；
  * SP 短按放開為超必殺一，按住 18 步為超必殺二；任一招式鍵與 P 相差 3 步內按下為 EX。每次手勢只送出一個動作。
  */
-export type SimpleKey = 'P' | 'K' | 'S1' | 'S2' | 'S3' | 'S4' | 'CH' | 'SP';
+export type SimpleKey = 'P' | 'K' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'CH' | 'SP';
 export const SWIPE = 20, SP_HOLD = 18;
 interface Finger { key: SimpleKey; dx: number; dy: number; t: number; up: boolean; done: boolean }
 type Swipe = 'tap' | 'up' | 'down' | 'right';
-const ART: Partial<Record<SimpleKey, number>> = { S1: Btn.S1, S2: Btn.S2, S3: Btn.S3, S4: Btn.S4 };
+/** 角色差異：以腳鍵發動的招式，以及需要按住的招式 */
+export interface PadStyle { kicks: readonly SimpleKey[]; holds: readonly SimpleKey[] }
+export const PAD_DEFAULT: PadStyle = { kicks: ['S3'], holds: ['S4'] };
+const ART: Partial<Record<SimpleKey, number>> = { S1: Btn.S1, S2: Btn.S2, S3: Btn.S3, S4: Btn.S4, S5: Btn.S5 };
 
 export class SimplePad {
   private readonly fingers = new Map<number, Finger>();
+  style: PadStyle = PAD_DEFAULT;
   /** 等待送出的單步按鍵；0 為兩次按鍵之間的放開 */
   private out: number[] = [];
   down(id: number, key: SimpleKey): void { this.fingers.set(id, { key, dx: 0, dy: 0, t: 0, up: false, done: false }); }
@@ -27,11 +31,11 @@ export class SimplePad {
   get active(): SimpleKey[] { return [...this.fingers.values()].map((f) => f.key); }
 
   step(): number {
-    const fs = [...this.fingers.values()], p = fs.find((f) => f.key === 'P' && !f.done), art = fs.find((f) => ART[f.key] !== undefined && f.t <= EX_TICKS && (!f.done || f.key === 'S4'));
+    const fs = [...this.fingers.values()], p = fs.find((f) => f.key === 'P' && !f.done), art = fs.find((f) => ART[f.key] !== undefined && f.t <= EX_TICKS && (!f.done || this.style.holds.includes(f.key)));
     let held = 0;
     if (p && art && Math.abs(p.t - art.t) <= EX_TICKS && p.t <= EX_TICKS && swipe(p) === 'tap') {
       // S4 在按下當步就已送出中拳，這裡補上第二顆拳；其餘一次送出兩鍵
-      this.press(ART[art.key]! | (art.key === 'S3' ? Btn.LK | Btn.MK : art.done ? Btn.LP : Btn.LP | Btn.MP));
+      this.press(ART[art.key]! | (this.style.kicks.includes(art.key) ? Btn.LK | Btn.MK : art.done ? Btn.LP : Btn.LP | Btn.MP));
       p.done = art.done = true;
     }
     for (const [id, f] of this.fingers) {
@@ -42,10 +46,10 @@ export class SimplePad {
   }
   private press(m: number): void { this.out.push(m, 0); }
   private advance(f: Finger): number {
-    if (f.key === 'S4' || f.key === 'CH') {
+    if (this.style.holds.includes(f.key) || f.key === 'CH') {
       // 蓄力與集氣從最初按下起算，立刻送出並保持到放開
-      const m = f.key === 'S4' ? Btn.S4 | Btn.MP : Btn.CH | Btn.MP, first = f.t === 0 && !f.done;
-      if (f.key === 'S4') f.done = true;
+      const m = (ART[f.key] ?? Btn.CH) | Btn.MP, first = f.t === 0 && !f.done;
+      if (f.key !== 'CH') f.done = true;
       return f.up && !first ? 0 : m;
     }
     if (f.key === 'SP') {
@@ -61,7 +65,7 @@ export class SimplePad {
     f.done = true;
     if (f.key === 'P') this.press(d === 'up' ? Btn.MP : d === 'right' ? Btn.HP : Btn.LP);
     else if (f.key === 'K') this.press(d === 'up' ? Btn.MK : d === 'right' ? Btn.HK : Btn.LK);
-    else { const k = f.key === 'S3', v = d === 'down' ? (k ? Btn.LK : Btn.LP) : d === 'up' ? (k ? Btn.HK : Btn.HP) : k ? Btn.MK : Btn.MP; this.press(ART[f.key]! | v); }
+    else { const k = this.style.kicks.includes(f.key), v = d === 'down' ? (k ? Btn.LK : Btn.LP) : d === 'up' ? (k ? Btn.HK : Btn.HP) : k ? Btn.MK : Btn.MP; this.press(ART[f.key]! | v); }
     return 0;
   }
 }

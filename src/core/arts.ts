@@ -1,6 +1,7 @@
 import { CHARS } from '../data/moves';
 import { matchMotion } from '../input/command';
 import * as C from '../data/constants';
+import { chargeMatches, spend } from './charge';
 import { ATTACK_BUTTONS, Btn, type ArtDef, type ArtVersion, type AttackButton, type CharId, type FighterState, type HistEntry, type InputMask } from './types';
 
 /** 攻擊鍵配置與資料驅動的指令技。角色只要在資料中宣告 layout 與 arts 就能使用六鍵。 */
@@ -62,17 +63,23 @@ export function readArts(f: FighterState, mask: InputMask, pressed: number): boo
     return true;
   }
   if (!pressed) return false;
-  const air = f.y < 0;
+  const air = f.y < 0, now = f.state === 'attack' && f.move ? CHARS[f.char].moves[f.move] : undefined;
+  let short = false;
   for (const a of arts) {
+    // 只辨識當下允許的招式：派生窗口內只認超必殺，疾走中只認疾走能接的指令技，其餘按鍵留給派生
+    if ((f.follow > 0 && !a.super) || (now?.run && !now.run.arts[a.id])) continue;
     const keys = pressed & (a.key === 'P' ? PUNCH : KICK), quick = (mask & a.shortcut) !== 0;
-    if (!keys || (air && !a.air) || !(quick || matches(f.hist, a))) continue;
+    if (!keys || (air && !a.air) || !(a.charge ? chargeMatches(f, a, quick) : quick || matches(f.hist, a))) { short ||= !!a.charge && quick && !!keys && !air; continue; }
+    spend(f, a);
     const button = strongest(keys), n = count(keys), table = a.ground;
     if (!table.EX) commit(f, a, button, VER[button[0]], 0, false, keys, quick && a.super ? C.HOLD_BUFFER : undefined);
     else if (n > 1) commit(f, a, button, 'EX', 0, false, keys);
     else f.pend = { art: a.id, button, t: 0, released: false };
     return true;
   }
-  return false;
+  // 捷徑不能跳過蓄力：不出招，只留下提示
+  if (short) f.sonic!.short = true;
+  return short;
 }
 
 /** 要發出某一招需要的方向與按鍵；指令技依版本換算成對應強度，EX 為兩個同類鍵。強化版與一般版輸入相同 */

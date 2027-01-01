@@ -13,7 +13,7 @@ type Kit = { id: string; file: string; scale: number; frames: { x: number; y: nu
 const read = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8')) as T;
 // 清單取自 provide_data/1231_2/KENJI_Claude_Kit.zip 的 kenji_manifest.json
 const KIT = read<Kit[]>('tests/unit/fixtures/kenji_manifest.json'), SP = read<SpecialsManifest>('public/assets/specials/kenji.json'), M = mergeSpecials(read<FighterManifest>('public/assets/fighters/kenji.json'), SP);
-const arts = SP.arts!, off = M.rects.length - arts.rects.length, idOf = (i: number): string => arts.ids![i - off] ?? '';
+const arts = SP.arts!, off = M.rects.length - arts.rects.length - SP.hits!.rects.length, idOf = (i: number): string => arts.ids![i - off] ?? '';
 const seen = (anim: string, phase?: string): string[] => M.anims[anim].frames.filter((f) => !phase || f.phase === phase).map((f) => idOf(f.f));
 /** 清單 ID → 遊戲動作 */
 const BIND: Record<string, string[]> = { stand_mp: ['5MP'], stand_mk: ['5MK'], crouch_mp: ['2MP'], crouch_mk: ['2MK'], jump_mp: ['jMP'], jump_mk: ['jMK'], S1: ['kenji_s1'], S2: ['kenji_s2'], S3: ['kenji_s3_l', 'kenji_s3_m', 'kenji_s3_h', 'kenji_s3_ex'], S4: ['kenji_s4', 'kenji_s4_hit', 'kenji_s4_ex'], SP1: ['kenji_sp1'], SP2: ['kenji_sp2', 'kenji_sp2_rush'], CH: ['kenji_ch'] };
@@ -40,7 +40,7 @@ describe('KENJI 素材包：13 組 117 格', () => {
     }
   });
   it('六組中攻擊只在第 5 張伸展時有攻擊判定', () => { for (const id of ['5MP', '5MK', '2MP', '2MK', 'jMP', 'jMK']) { const m = moveOf('kenji', id), a = M.anims[id]; for (let t = m.startup + 1; t <= m.startup + m.active; t++) expect(idOf(a.frames[attackFrame(a, m.startup, m.active, m.recovery, t)].f)).toMatch(/-4$/); expect(m.hits).toHaveLength(1); } });
-  it('其他角色的倍率不受影響', () => { expect(CHARS.kenji.layout).toBe('sixKey'); for (const c of ['rex', 'rin', 'victor', 'luna', 'diego']) { const s = read<SpecialsManifest>(`public/assets/specials/${c}.json`); expect(mergeSpecials(read<FighterManifest>(`public/assets/fighters/${c}.json`), s).scales).toBeUndefined(); } });
+  it('其他角色的倍率不受影響', () => { expect(CHARS.kenji.layout).toBe('sixKey'); for (const c of ['luna', 'diego']) { const s = read<SpecialsManifest>(`public/assets/specials/${c}.json`); expect(mergeSpecials(read<FighterManifest>(`public/assets/fighters/${c}.json`), s).scales).toBeUndefined(); } });
 });
 
 describe('雷氣凝聚的九張圖與狀態', () => {

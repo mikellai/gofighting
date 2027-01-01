@@ -1,6 +1,8 @@
-import { skills as WAVE, type WaveId } from '../core/waves.mjs';
 import { moves as AREA, type SuperId } from '../core/supers.mjs';
 import { KENJI } from './kenji';
+import { REX } from './rex';
+import { RIN } from './rin';
+import { VICTOR } from './victor';
 import { TIDE } from './tide';
 import { MAX_HP } from './constants';
 import type { CancelRule, CharDef, CharId, GuardClass, HitSegment, LegacyButton, MoveDef, Rect, Stance } from '../core/types';
@@ -78,11 +80,6 @@ const area = (id: SuperId, en: string, button: LegacyButton, active: number, tot
     hits: q.power.map((d, i) => seg(q.beats[i] + 1, i < q.power.length - 1 ? q.beats[i + 1] : active, d, i === q.power.length - 1 ? 32 : 0)),
   };
 };
-/** 普通氣功波：數值集中在 core/waves.mjs。傷害只由飛行物造成，本體沒有攻擊框也不前移 */
-const wave = (id: WaveId, en: string, active: number, limb: Rect, note: string): Spec => {
-  const q = WAVE[id];
-  return { name: q.name, en, command: q.command, startup: q.release, active, recovery: q.duration - q.release - active, guard: 'mid', box: null, limb, hits: [seg(1, active, q.damage, 12)], projectile: id === 'rex' ? 'thunder' : 'tide', note };
-};
 interface Kit { motions: readonly [readonly number[], LegacyButton][]; sup: LegacyButton; s1: Spec; s2: Spec; s3: Spec; super: Spec }
 /**
  * 每人三招必殺與一招超必殺，編號對應 Breakwater_Specials 素材包的 special1～3 與 super。
@@ -100,67 +97,6 @@ function kit(c: CharId, k: Kit): Pick<CharDef, 'specials' | 'supers' | 'moves'> 
     },
   };
 }
-
-export const REX: CharDef = {
-  id: 'rex', name: 'REX', style: '碼頭重拳', walkF: 1.55, walkB: 1.15, normals: NORMAL_IDS,
-  ...kit('rex', {
-    motions: [[QCF, 'LP'], [DP, 'HP'], [QCB, 'LK']], sup: 'HP',
-    s1: wave('rex', 'Azure Thunder Lance', 5, [12, -86, 54, 28], '高速雷電氣功波，場上限一枚'),
-    s2: {
-      name: '升潮擊', command: '623+HP', startup: 6, active: 8, recovery: 24, guard: 'mid',
-      box: [2, -146, 42, 90], limb: [4, -140, 30, 50], hits: [{ ...seg(1, 8, 125, 12, true), tip: [38, -132] }],
-      motion: { from: 5, to: 14, dx: 36 }, lift: { from: 7, to: 32, height: 50 }, invuln: 8, note: '出招無敵，對空，落空可被反擊',
-    },
-    s3: {
-      name: '掃岸踢', command: '214+LK', startup: 11, active: 5, recovery: 18, guard: 'low',
-      box: [14, -34, 74, 34], limb: [14, -30, 58, 26], hits: [{ ...seg(1, 5, 90, 10, true), tip: [84, -16] }],
-      motion: { from: 9, to: 16, dx: 10 }, note: '低段擊倒',
-    },
-    super: area('rex', 'Azure Thunder Breaker', 'HP', 18, 44, '滿能量，水平拳壓貫穿全場，可跳過', [12, -108, 58, 28]),
-  }),
-};
-
-export const RIN: CharDef = {
-  id: 'rin', name: 'RIN', style: '潮流踢術', walkF: 1.85, walkB: 1.35, normals: NORMAL_IDS,
-  ...kit('rin', {
-    motions: [[QCF, 'LK'], [QCB, 'LP'], [DP, 'HK']], sup: 'HK',
-    s1: {
-      name: '潮影步', command: '236+LK', startup: 7, active: 4, recovery: 15, guard: 'mid',
-      box: [14, -48, 76, 40], limb: [14, -42, 60, 28], hits: [{ ...seg(1, 4, 85, 12), tip: [88, -24] }],
-      motion: { from: 3, to: 11, dx: 36 }, note: '貼地突進踢，不穿身',
-    },
-    s2: wave('rin', 'Jade Tide Wheel', 10, [12, -106, 40, 24], '慢速旋轉水輪，可跟在後方前進'),
-    s3: {
-      name: '月弧踢', command: '623+HK', startup: 8, active: 7, recovery: 21, guard: 'mid',
-      box: [2, -148, 48, 100], limb: [6, -130, 32, 60], hits: [{ ...seg(1, 7, 115, 12, true), tip: [42, -130] }],
-      motion: { from: 6, to: 15, dx: 36 }, invuln: 10, note: '出招無敵，高踢對空，擊倒',
-    },
-    super: area('rin', 'Azure Dragon Cyclone', 'HK', 21, 49, '滿能量，水龍環身四段，後退可避', [8, -74, 46, 40], { from: 7, to: 36, height: 58 }),
-  }),
-};
-
-export const VICTOR: CharDef = {
-  id: 'victor', name: 'VICTOR', style: '軍用格鬥', walkF: 1.55, walkB: 1.1, normals: NORMAL_IDS,
-  ...kit('victor', {
-    motions: [[QCF, 'HP'], [QCB, 'HP'], [QCF, 'HK']], sup: 'HP',
-    s1: {
-      name: '鋼肩突進', command: '236+HP', startup: 11, active: 7, recovery: 20, guard: 'mid',
-      box: [6, -108, 58, 62], limb: [6, -104, 48, 48], hits: [{ ...seg(1, 7, 130, 14), tip: [52, -92] }],
-      motion: { from: 9, to: 18, dx: 56 }, note: '長距離肩撞',
-    },
-    s2: {
-      name: '重錘落', command: '214+HP', startup: 15, active: 6, recovery: 23, guard: 'overhead',
-      box: [12, -100, 50, 74], limb: [12, -88, 38, 52], hits: [{ ...seg(1, 6, 125, 12, true), tip: [60, -44] }],
-      motion: { from: 12, to: 20, dx: 36 }, note: '中段，須站防，擊倒',
-    },
-    s3: {
-      name: '鐵靴衝', command: '236+HK', startup: 10, active: 5, recovery: 21, guard: 'mid',
-      box: [16, -112, 76, 38], limb: [16, -106, 60, 26], hits: [{ ...seg(1, 5, 120, 14), tip: [90, -94] }],
-      motion: { from: 8, to: 15, dx: 14 }, note: '長距離前踢',
-    },
-    super: area('victor', 'Jade Faultline', 'HP', 22, 53, '滿能量，四列岩柱依序向前，可跳過', [0, -66, 40, 60], { from: 11, to: 20, height: 46 }),
-  }),
-};
 
 export const LUNA: CharDef = {
   id: 'luna', name: 'LUNA', style: '疾風跆拳', walkF: 2, walkB: 1.4, normals: NORMAL_IDS,
@@ -210,11 +146,12 @@ export const DIEGO: CharDef = {
 
 /** 順序即選角畫面的排列（桌機六欄兩列，手機三欄四列） */
 export const CHARS: Record<CharId, CharDef> = { rex: REX, kenji: KENJI, rin: RIN, victor: VICTOR, luna: LUNA, diego: DIEGO, ...TIDE };
-export { KENJI };
+export { KENJI, REX, RIN, VICTOR };
 export const CHAR_IDS = Object.keys(CHARS) as CharId[];
 export const moveOf = (c: CharId, id: string): MoveDef => {
   // 被反射的飛行物仍帶著原本發射者的招式
-  const m = CHARS[c].moves[id] ?? CHARS[id.split('_')[0] as CharId]?.moves[id];
+  const own = (d: CharDef | undefined): MoveDef | undefined => d && (d.moves[id] ?? d.moves[d.alias?.[id] ?? '']);
+  const m = own(CHARS[c]) ?? own(CHARS[id.split('_')[0] as CharId]);
   if (!m) throw new Error(`未知招式 ${c}/${id}`);
   return m;
 };

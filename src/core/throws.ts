@@ -1,5 +1,6 @@
 import { STAGE_MARGIN, STAGE_W } from '../data/constants';
 import { hurtRects } from './boxes';
+import { turnCharge } from './charge';
 import * as G from './grapple.mjs';
 import type { Grapple, GrappleActor, GrappleOverride } from './grapple.mjs';
 import type { FighterState, MatchState, SimEvent } from './types';
@@ -29,7 +30,7 @@ function seize(f: FighterState): void {
 }
 function put(f: FighterState, o: GrappleOverride): void {
   f.x = o.x; f.y = o.lift > 0 ? -o.lift : 0; f.throwPose = o.frame;
-  if (f.facing !== o.face) { f.facing = o.face; f.hist.length = 0; f.tapDir = 5; f.tapAge = 99; }
+  if (f.facing !== o.face) { f.facing = o.face; f.hist.length = 0; f.tapDir = 5; f.tapAge = 99; turnCharge(f); }
 }
 
 /** 開始伸手；不允許時回傳 false，由呼叫端改出普通技 */

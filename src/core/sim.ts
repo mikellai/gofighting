@@ -4,8 +4,10 @@ import { buttonBit, matchMotion, pushHistory, toDir } from '../input/command';
 import type { ShotEvent } from './shot';
 import { beginCast, dropInterrupted, runCasts, threatens, type CastHit } from './casts';
 import { dropThrows, runThrows, startThrow } from './throws';
-import { effectiveMask, readArts } from './arts';
+import { effectiveMask, KICK, PUNCH, readArts } from './arts';
 import { runRush, settle } from './rush';
+import { newCharge, trackCharge, turnCharge } from './charge';
+import { runAirThrows } from './airthrow';
 import { advanceShots, canFire, canReflect, fire, reflect } from './projectiles';
 import { activeSegment, hitBox, hurtBoxes, invulnerable, isAirborne, pushBox } from './boxes';
 import { intersection, overlaps } from './geometry';
@@ -27,6 +29,7 @@ export function createFighter(char: CharId, x: number, facing: 1 | -1, meter = 0
     chord: [99, 99], techPress: false, throwGuard: 0, throwPose: null,
     comboHits: 0, comboDamage: 0, lastDamage: 0, maxCombo: 0,
     holdKey: 0, guardReady: false, boost: false, boosted: false, pend: null, juggle: 0, wall: false, bounced: false, raw: 0, gained: false,
+    hops: 0, walled: false, wallT: 0, wallDir: 1, floor: false, follow: 0, sonic: CHARS[char].arts?.some((a) => a.charge) ? newCharge() : null,
   };
 }
 
@@ -70,6 +73,9 @@ function trackChord(f: FighterState, pressed: InputMask): boolean {
   return true;
 }
 
+/** 同一步按下兩顆以上的拳，或兩顆以上的腳 */
+const several = (pressed: InputMask): boolean => [PUNCH, KICK].some((k) => { const n = pressed & k; return (n & (n - 1)) !== 0; });
+
 /** 記錄輸入、偵測指令並放入預輸入緩衝。打擊停頓中也會執行。 */
 function readInput(f: FighterState, mask: InputMask): void {
   const dir = toDir(mask, f.facing);
@@ -79,6 +85,7 @@ function readInput(f: FighterState, mask: InputMask): void {
   const both = trackChord(f, pressed);
   if (both) f.techPress = true;
   const def = CHARS[f.char];
+  if (f.sonic) trackCharge(f, dir, def.arts!);
   if (def.arts && readArts(f, mask, pressed)) return;
   if (!pressed) return;
   let best: { super?: string; special?: string; button: AttackButton } | null = null;
@@ -94,7 +101,7 @@ function readInput(f: FighterState, mask: InputMask): void {
   if (!best) return;
   const old = f.buffer;
   if (old && rank(old) > rank(best) && old.ttl > 0) return;
-  f.buffer = { ...best, ttl: C.BUFFER_TICKS, crouch: dir <= 3, grab: both && !rank(best) ? (dir % 3 === 1 ? 'back' : 'front') : undefined };
+  f.buffer = { ...best, ttl: C.BUFFER_TICKS, crouch: dir <= 3, dir, ...(several(pressed) && { multi: true }), grab: both && !rank(best) ? (dir % 3 === 1 ? 'back' : 'front') : undefined };
 }
 
 const costOf = (m: MoveDef): number => m.cost ?? (m.kind === 'super' ? C.MAX_METER : 0);
@@ -106,13 +113,14 @@ function startMove(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void 
   f.move = id; f.moveT = 1; f.segHit = 0; f.cancelTicks = 0; f.emitted = false; f.charge = 0; f.chainBase = -1;
   f.attackId = s.nextAttackId++;
   const b = f.buffer;
+  f.wallT = 0; f.follow = 0;
   f.holdKey = b?.held ?? 0; f.guardReady = false; f.raw = 0; f.gained = false; f.boosted = false; f.pend = null;
   // 指令完成到出招之間已按住的步數也算進蓄力；集氣則從架式開始算
   if (m.charge) f.charge = b?.age ?? 0;
   if (m.focus) f.charge = 1;
   f.buffer = null;
   // 雷氣：強化一般版，或免除 EX 的消耗；只在真正出招時用掉
-  const strong = f.boost && !!m.art && !m.charge && !m.focus && m.kind === 'special';
+  const strong = f.boost && !CHARS[f.char].overload && !!m.art && !m.charge && !m.focus && m.kind === 'special';
   if (strong) { f.boost = false; f.boosted = true; ev.push({ type: 'boost', who, used: true }); }
   if (!(strong && m.art!.ver === 'EX')) f.meter = Math.max(0, f.meter - costOf(m));
   if (m.kind !== 'normal') f.hist.length = 0;
@@ -132,22 +140,25 @@ function chargeStrike(f: FighterState, m: MoveDef, held: number): string {
 function pickArt(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEvent[]): string | null {
   const f = s.f[who], b = f.buffer!, def = CHARS[f.char], a = def.arts!.find((x) => x.id === b.art)!, id = a[stance]?.[b.ver!];
   if (!id || (stance === 'air' && f.airActed)) return null;
-  const m = def.moves[id], free = f.boost && m.kind === 'special' && b.ver === 'EX', need = free ? 0 : costOf(m);
+  const m = def.moves[id], free = f.boost && !def.overload && m.kind === 'special' && b.ver === 'EX', need = free ? 0 : costOf(m);
   const deny = (reason: 'meter' | 'boost' | 'shot'): null => { f.buffer = null; ev.push({ type: 'deny', who, reason, need }); return null; };
   if (m.focus && f.boost) return deny('boost');
   if (f.meter < need) return deny('meter');
   if (!canFire(s, who, m)) return b.ttl <= 0 ? deny('shot') : null;
   if (m.charge) return b.released ? chargeStrike(f, m, b.age!) : id;
-  return f.boost && b.ver !== 'EX' && def.moves[id + '+'] ? id + '+' : id;
+  return f.boost && !def.overload && b.ver !== 'EX' && def.moves[id + '+'] ? id + '+' : id;
 }
 
 /** 依目前狀態挑出緩衝中可執行的招式。 */
-function pickMove(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEvent[]): string | null {
+function pickMove(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEvent[], plain = false): string | null {
   const f = s.f[who];
   const b = f.buffer;
   if (!b) return null;
   if (b.art) return pickArt(s, who, stance, ev);
   const def = CHARS[f.char];
+  // 方向專屬技優先於同鍵普通技；連段取消時一律出普通技，不受當下方向影響
+  const own = plain ? undefined : def.commands?.find((c) => c.button === b.button && c.dirs.includes(b.dir ?? 5) && (c.stance === 'air' ? stance === 'air' : stance === 'ground' && !b.crouch));
+  if (own && !(stance === 'air' && f.airActed)) return own.move;
   if (stance === 'air') return f.airActed ? null : def.normals.air[b.button] ?? null;
   // 自己的同種飛行物還在場上時不能再發射，依序改出一般必殺或同鍵普通技
   const ok = (id: string): boolean => canFire(s, who, moveOf(f.char, id));
@@ -160,11 +171,12 @@ function tryCancel(s: MatchState, who: 0 | 1, ev: SimEvent[]): boolean {
   const f = s.f[who];
   if (f.cancelTicks <= 0 || !f.move || !f.buffer) return false;
   const rule = cancelsOf(f.char)[f.move];
-  if (!rule || (f.buffer.art && !rule.specials)) return false;
-  const next = pickMove(s, who, 'ground', ev);
+  const own = !!f.buffer.art && !!rule?.arts?.includes(f.buffer.art);
+  if (!rule || (f.buffer.art && !rule.specials && !own && !(rule.supers && f.buffer.super))) return false;
+  const next = pickMove(s, who, 'ground', ev, true);
   if (!next) return false;
-  const kind = moveOf(f.char, next).kind;
-  if (kind === 'normal' ? !rule.normals.includes(next) : !rule.specials) return false;
+  const { kind, dash } = moveOf(f.char, next);
+  if (dash || (kind === 'normal' ? !rule.normals.includes(next) : !rule.specials && !own && !(rule.supers && kind === 'super'))) return false;
   startMove(s, who, next, ev);
   return true;
 }
@@ -176,7 +188,8 @@ function neutralAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[
   const mv = pickMove(s, who, 'ground', ev);
   if (mv) { startMove(s, who, mv, ev); return; }
   const dir = toDir(mask, f.facing);
-  if (dir >= 7) {
+  // 蓄力技正在等第二顆同類鍵：先不起跳
+  if (dir >= 7 && !(f.sonic && f.pend)) {
     setState(f, 'prejump'); f.vx = 0;
     f.jumpDir = (dir - 8) * f.facing;
     return;
@@ -209,7 +222,25 @@ function trackTap(f: FighterState): void {
 const LIGHT = new Set(['5LP', '5LK', '2LP', '2LK']);
 
 function endAttack(f: FighterState): void {
-  f.move = null; f.moveT = 0; f.cancelTicks = 0; f.segHit = 0;
+  f.move = null; f.moveT = 0; f.cancelTicks = 0; f.segHit = 0; f.follow = 0;
+}
+
+/** 派生：疾走中的新輸入，或第一段接觸後窗口內新按下的腳鍵。只認緩衝裡的新按鍵，按住不放不會觸發 */
+function derive(s: MatchState, who: 0 | 1, m: MoveDef, ev: SimEvent[]): boolean {
+  const f = s.f[who], b = f.buffer;
+  if (m.run && b) {
+    const id = b.art ? m.run.arts[b.art]?.[b.ver!] : b.grab ? undefined : m.run.strikes[b.button];
+    f.buffer = null;
+    if (!id) return false;
+    const need = costOf(moveOf(f.char, id));
+    if (f.meter < need) { ev.push({ type: 'deny', who, reason: 'meter', need }); return false; }
+    startMove(s, who, id, ev); return true;
+  }
+  if (!m.follow || f.follow <= 0) return false;
+  const id = b && !b.art && !b.grab && !b.multi ? m.follow.moves[b.button] : undefined;
+  if (id) { startMove(s, who, id, ev); return true; }
+  f.follow--;
+  return false;
 }
 
 /** 蓄力時要按住的按鍵：該招指令的攻擊鍵 */
@@ -244,16 +275,25 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
   f.t++;
   if (f.buffer?.keep && f.prevMask & f.buffer.held!) f.buffer.keep--;
   else if (f.buffer && --f.buffer.ttl < 0) f.buffer = null;
+  if (f.sonic?.short) { f.sonic.short = false; ev.push({ type: 'deny', who, reason: 'charge', need: 0 }); }
   if (f.throwPose) return;
 
   switch (f.state) {
     case 'prejump':
+      // 往上收尾的蓄力技優先於跳躍：按鍵晚幾步到也能由起跳準備改出招
+      if (f.sonic && control) {
+        const id = f.buffer?.art ? pickMove(s, who, 'ground', ev) : null;
+        if (id) { startMove(s, who, id, ev); break; }
+        if (f.pend) { f.t--; break; }
+      }
       if (f.t >= C.PREJUMP_TICKS) {
-        setState(f, 'air'); f.vy = C.JUMP_VY; f.vx = f.jumpDir * C.JUMP_VX; f.airActed = false;
+        setState(f, 'air'); f.vy = C.JUMP_VY; f.vx = f.jumpDir * C.JUMP_VX * (f.jumpDir * f.facing > 0 ? CHARS[f.char].jump ?? 1 : 1); f.airActed = false; f.hops = 0; f.walled = false; f.wallT = 0;
         ev.push({ type: 'jump', who });
       }
       break;
     case 'air': {
+      if (wallJump(s, who, ev, control)) break;
+      const grab = CHARS[f.char].airThrow; if (grab && control && f.buffer?.grab && !f.airActed) { startMove(s, who, grab, ev); break; }
       const mv = control ? pickMove(s, who, 'air', ev) : null;
       if (mv) startMove(s, who, mv, ev);
       break;
@@ -265,10 +305,11 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
       if (f.t > C.DASH_TICKS) { setState(f, 'idle'); f.vx = 0; }
       break;
     case 'attack': {
-      const m = moveOf(f.char, f.move!);
+      let m = moveOf(f.char, f.move!);
       if (m.charge) { holdCharge(s, who, m, mask, control, ev); break; }
       if (m.focus) {
         // 集氣：放開或完成後立即恢復行動；滿步數才儲存，畫面最後一格播完才離開
+        if (m.focusEnd && f.charge >= m.focus) { if (++f.moveT > m.focus + m.focusEnd) { f.charge = 0; endAttack(f); setState(f, 'idle'); } break; }
         if (f.charge >= m.focus || !control || !(f.prevMask & f.holdKey)) { f.charge = 0; endAttack(f); setState(f, 'idle'); break; }
         f.moveT++;
         if (++f.charge >= m.focus) { f.boost = true; ev.push({ type: 'boost', who, used: false }); }
@@ -276,7 +317,16 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
       }
       // 另一鍵晚 1～2 步到：剛起手的輕拳或輕腳直接轉為摔技，單按時不需要等待
       if (control && f.buffer?.grab && LIGHT.has(m.id) && f.moveT <= C.CHORD_TICKS && startThrow(s, who, f.buffer.grab === 'back', ev)) break;
+      const grab = CHARS[f.char].airThrow;
+      if (grab && control && f.buffer?.grab && (m.id === 'jLP' || m.id === 'jLK') && f.moveT <= C.CHORD_TICKS) { startMove(s, who, grab, ev); break; }
+      if (m.dash) {
+        // 位移技：期間再輸入同一招不會留到收招後；尾段可直接接普通技
+        const b = f.buffer; if (b?.art && b.art === m.art?.id) f.buffer = null;
+        const id = control && b && !b.art && !b.grab && f.moveT > m.dash.free ? pickMove(s, who, 'ground', ev, true) : null;
+        if (id) { startMove(s, who, id, ev); break; }
+      }
       if (control && tryCancel(s, who, ev)) break;
+      if (control && (m.run || m.follow) && derive(s, who, m, ev)) break;
       if (f.cancelTicks > 0) f.cancelTicks--;
       // 蓄力：停在起手的指定步，放開按鍵或達到上限才繼續
       if (m.hold && f.moveT === m.hold.at + 1 && f.charge < m.hold.max && control && f.prevMask & chargeBit(f, m)) {
@@ -284,6 +334,7 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
         break;
       }
       f.moveT++;
+      if (m.over && f.boost && f.moveT === m.over.at) { f.boost = false; f.boosted = true; f.move = m.over.move; m = moveOf(f.char, f.move); ev.push({ type: 'boost', who, used: true }); }
       // moveT 由 1 起算，startup + 1 即出招後第 startup 步
       if (m.projectile && !f.emitted && f.moveT === m.startup + 1 && s.phase === 'fight') {
         f.emitted = true;
@@ -311,7 +362,7 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
     // 恢復可行動：結束自己承受的連段
     if (f.comboHits > 0) {
       ev.push({ type: 'comboEnd', defender: who, hits: f.comboHits, damage: f.comboDamage });
-      f.comboHits = 0; f.comboDamage = 0; f.juggleBy = 0; f.juggle = 0; f.bounced = false; f.wall = false;
+      f.comboHits = 0; f.comboDamage = 0; f.juggleBy = 0; f.juggle = 0; f.bounced = false; f.wall = false; f.floor = false;
     }
     if (s.cfg.training && f.hp <= 0) f.hp = maxHp(f.char);
     faceOpponent(f, foe);
@@ -320,9 +371,28 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
   }
 }
 
+/** 三角跳躍：空中靠牆時新輸入「上＋遠離牆」。先貼牆幾步再朝場內蹬出，每次離地一次；回傳 true 表示正貼在牆上 */
+function wallJump(s: MatchState, who: 0 | 1, ev: SimEvent[], control: boolean): boolean {
+  const f = s.f[who], q = CHARS[f.char].wallJump;
+  if (!q) return false;
+  if (f.wallT > 0) {
+    f.wallT++;
+    if (f.wallT <= q.stick) { f.vx = f.vy = 0; return true; }
+    if (f.wallT === q.stick + 1) { faceOpponent(f, s.f[1 - who]); f.vx = f.wallDir * q.vx; f.vy = q.vy; }
+    return false;
+  }
+  const dir = f.x <= MIN_X + WALL_NEAR ? 1 : f.x >= MAX_X - WALL_NEAR ? -1 : 0, n = f.hist.length, want = dir * f.facing > 0 ? 9 : 7;
+  if (!control || !dir || f.walled || f.y > -WALL_LOW || n < 2 || f.hist[n - 1].dir !== want || f.hist[n - 2].dir === want) return false;
+  f.walled = true; f.wallT = 1; f.wallDir = dir; f.vx = f.vy = 0; f.airActed = false; f.buffer = null;
+  ev.push({ type: 'jump', who, wall: { x: dir > 0 ? MIN_X : MAX_X, y: f.y - 60 + C.GROUND_Y, dir } });
+  return true;
+}
+/** 離場邊多近、離地多高才能蹬牆 */
+const WALL_NEAR = 8, WALL_LOW = 16;
+
 function faceOpponent(f: FighterState, foe: FighterState): void {
   const want: 1 | -1 = foe.x === f.x ? f.facing : foe.x > f.x ? 1 : -1;
-  if (want !== f.facing) { f.facing = want; clearInput(f); }
+  if (want !== f.facing) { f.facing = want; clearInput(f); turnCharge(f); }
 }
 
 function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEvent[]): void {
@@ -336,10 +406,11 @@ function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEv
       if (m.motion && !contacted && f.moveT >= m.motion.from && f.moveT <= m.motion.to) {
         dx = (m.motion.dx / (m.motion.to - m.motion.from + 1)) * f.facing;
         // 突進抓第一擊的招式停在對手面前，不會從浮空的對手腳下穿過
-        if (m.lockTo) dx = f.facing * Math.min(Math.abs(dx), Math.max(0, (foe.x - f.x) * f.facing - 42));
+        if (m.lockTo || m.dash || (m.front && foe.state === 'airhit')) dx = f.facing * Math.min(Math.abs(dx), Math.max(0, (foe.x - f.x) * f.facing - 42));
+        else if (m.near && (foe.x - f.x) * f.facing > 0) dx = f.facing * Math.min(Math.abs(dx), Math.max(0, (foe.x - f.x) * f.facing - m.near));
       }
       if (m.lift) {
-        const { from, to, height } = m.lift;
+        const { from, to, height } = m.relift && f.moveT >= m.relift.from ? m.relift : m.lift;
         const k = (f.moveT - from) / (to - from);
         const y = k > 0 && k < 1 ? -4 * height * k * (1 - k) : 0;
         if (f.y < 0 && y === 0) ev.push({ type: 'land', who });
@@ -364,6 +435,11 @@ function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEv
       f.x = clamp(f.x, MIN_X, MAX_X); f.y = Math.min(f.y, -1); f.vx = (f.x <= MIN_X ? 1 : -1) * C.BOUNCE.vx; f.vy = C.BOUNCE.vy;
       f.wall = false; f.bounced = true; f.juggle = C.BOUNCE.juggle;
       ev.push({ type: 'bounce', who, x: f.x, y: f.y - 80 + C.GROUND_Y });
+    }
+    if (f.y >= 0 && f.floor && f.state === 'airhit') {
+      // 砸地反彈：彈起後還能再追打一次，每套連段只會彈一次
+      f.y = -0.01; f.vx = Math.sign(f.vx) * C.FLOOR.vx; f.vy = C.FLOOR.vy; f.floor = false; f.bounced = true; f.juggle = C.FLOOR.juggle;
+      ev.push({ type: 'bounce', who, x: f.x, y: C.GROUND_Y, floor: true });
     }
     if (f.y >= 0) {
       f.y = 0; f.vy = 0; f.vx = 0; f.wall = false;
@@ -443,7 +519,7 @@ function findContact(s: MatchState, atk: 0 | 1, dx: number): Contact | null {
   if (a.state !== 'attack' || !a.move || invulnerable(d)) return null;
   const m = moveOf(a.char, a.move);
   const seg = activeSegment(m, a.moveT);
-  if (seg < 0 || (a.segHit & (1 << seg))) return null;
+  if (seg < 0 || (a.segHit & (1 << seg)) || (m.hop && a.vy < 0)) return null;
   if (d.state === 'airhit' && d.juggleBy !== a.attackId && d.juggle <= 0) return null;
   const box = hitBox(a, dx);
   if (!box) return null;
@@ -503,7 +579,7 @@ function dealDamage(s: MatchState, atk: 0 | 1, base: number, prior?: number, raw
 
 function enterHit(f: FighterState, foe: FighterState, m: Pick<MoveDef, 'guard' | 'hitstun'>, push: number, knockdown: boolean, juggleId: number, shotDir?: 1 | -1, launch?: readonly [number, number], bounce = false): void {
   if (f.state === 'airhit' && f.juggleBy !== juggleId && f.juggle > 0) f.juggle--;
-  f.wall = false; f.pend = null;
+  f.wall = false; f.pend = null; f.wallT = 0; f.floor = false;
   const air = isAirborne(f);
   const crouch = f.state === 'crouch' || (f.crouching && (f.state === 'hitstun' || f.state === 'blockstun'))
     || (f.state === 'attack' && f.move !== null && moveOf(f.char, f.move).stance === 'crouch');
@@ -545,9 +621,16 @@ function reel(a: FighterState, d: FighterState, to: number): void {
 /** 命中第一段後把雙方鎖進演出；沿用同一次出招的編號與折減 */
 function lock(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void {
   const a = s.f[who], d = s.f[1 - who];
-  a.move = id; a.moveT = 1; a.segHit = 0; a.cancelTicks = 0; a.vx = 0; a.knockTicks = 0;
+  a.move = id; a.moveT = 1; a.segHit = 0; a.follow = 0; a.cancelTicks = 0; a.vx = 0; a.knockTicks = 0;
   setState(d, 'thrown'); d.throwPose = 'recoil'; d.vx = d.vy = 0; d.knockTicks = 0; d.stun = 0; d.wall = false;
   ev.push({ type: 'lock', who });
+}
+
+/** 接觸後才開放派生；接觸前預先按下的腳鍵不算，完整的超必殺指令保留 */
+function openFollow(a: FighterState, m: MoveDef): void {
+  if (!m.follow || a.state !== 'attack' || a.move !== m.id) return;
+  a.follow = m.follow.ticks; a.pend = null;
+  if (!a.buffer?.super) a.buffer = null;
 }
 
 function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void {
@@ -582,6 +665,7 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
       d.crouching = (d.prevMask & Btn.D) !== 0;
       setState(d, 'blockstun'); d.stun = c.m.blockstun; d.vx = 0;
       setKnock(d, a, h.push);
+      openFollow(a, c.m);
       ev.push({ type: 'block', attacker: who, x: c.x, y: c.y + C.GROUND_Y, heavy, chip, move: c.m.id });
     } else {
       // 超必殺的各段不互相折減，只依施放前的連段折減
@@ -590,10 +674,19 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
       if (earn) gain(a, c.m.kind === 'normal' ? C.METER.hitNormal : C.METER.hitSpecial);
       if (first) gain(d, C.METER.hurt);
       enterHit(d, a, c.m, h.push, h.knockdown || c.counter, a.attackId, undefined, h.launch, c.m.bounce);
+      if (h.juggle && d.state === 'airhit' && !d.bounced) { d.bounced = true; d.juggle = h.juggle; }
+      if (h.draw && d.state === 'airhit' && d.hp > 0) d.vx = (a.x + h.draw.at * a.facing - d.x) / h.draw.ticks;
+      if (c.m.slam && d.state === 'airhit' && !d.bounced && d.hp > 0) d.floor = true;
+      openFollow(a, c.m);
       if (c.m.lockTo && d.hp > 0 && a.state === 'attack' && a.move === c.m.id) lock(s, who, c.m.lockTo, ev);
       if (c.m.pull && grounded && d.state === 'hitstun') reel(a, d, c.m.pull);
-      if (a.state === 'attack' && a.cancelTicks === 0) a.cancelTicks = CHARS[a.char].cancelWindow ?? C.CANCEL_WINDOW;
+      if (a.state === 'attack' && (a.cancelTicks === 0 || cancelsOf(a.char)[c.m.id]?.supers)) a.cancelTicks = CHARS[a.char].cancelWindow ?? C.CANCEL_WINDOW;
       ev.push({ type: 'hit', attacker: who, x: c.x, y: c.y + C.GROUND_Y, damage: dmg, heavy, move: c.m.id, last: c.seg === c.m.hits.length - 1, combo: d.comboHits, ko: d.hp <= 0, ...(c.counter && { counter: true }) });
+      // 踩踏：向下踩中才反彈，之後可再出一次空中攻擊
+      if (c.m.hop && a.state === 'attack' && a.move === c.m.id && a.y < 0 && a.hops < c.m.hop.max) {
+        a.hops++; endAttack(a); setState(a, 'air'); a.airActed = false; a.vx = c.m.hop.vx * a.facing; a.vy = c.m.hop.vy;
+        ev.push({ type: 'hop', who, x: c.x, y: c.y + C.GROUND_Y, count: a.hops });
+      }
     }
     s.hitstop = Math.max(s.hitstop, stop);
   }
@@ -749,6 +842,10 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
       gain(s.f[who], C.METER.hitNormal); gain(d, C.METER.hurt);
       s.hitstop = Math.max(s.hitstop, C.THROW_HITSTOP);
       ev.push({ type: 'slam', attacker: who, x, damage, back, ko: d.hp <= 0 });
+    });
+    runAirThrows(s, ev, (who, id) => {
+      const a = s.f[who], d = s.f[1 - who]; a.sonic!.base = -a.y; a.vy = 0; a.chainBase = d.comboHits; a.raw = 0;
+      gain(a, C.METER.hitNormal); gain(d, C.METER.hurt); lock(s, who, id, ev); d.buffer = null; d.move = null; d.moveT = 0;
     });
     runRush(s, (who, id, i) => {
       const a = s.f[who], d = s.f[1 - who], m = moveOf(a.char, id), n = m.rush!.damage[i], last = i === m.rush!.damage.length - 1, dmg = dealDamage(s, who, n, a.chainBase, a.raw);

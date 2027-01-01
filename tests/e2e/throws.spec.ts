@@ -45,7 +45,7 @@ test('訓練假人：蹲防被摔、自動拆摔、跳躍閃避、使用摔技�
 
 test('重置與離場時清除摔技；六人都有專屬姿勢圖', async ({ page: p }) => {
   for (const [a, b] of [['rex', 'rin'], ['kenji', 'victor'], ['luna', 'diego']]) {
-    await open(p, a, b); expect(await get(p, `b.views.map((v, i) => ['throw-0','throw-1','throw-2','throw-3','throw-4','throw-5','punch-load','punch-return','crouch','block','recoil','fall','down','mid-04','mid-05','mid-07','mid-08','mid-09','mid-11'].filter((n) => { s.f[i].throwPose = n; v.update(s.f[i], 0, 0); s.f[i].throwPose = null; const own = n.startsWith('throw-'), a = __bw.game.cache.json.get('sp_' + v.char).anims[own ? n : 'throw-' + n]; return !a || !v.sprite.texture.key.endsWith('_' + (b.textures.getTextureKeys().filter((k) => k.startsWith('fighter_' + v.char + '_' + v.pal)).length - (own ? 1 : 2) - (v.char === 'kenji' ? 1 : 0))); }))`)).toEqual([[], []]);
+    await open(p, a, b); expect(await get(p, `b.views.map((v, i) => ['throw-0','throw-1','throw-2','throw-3','throw-4','throw-5','punch-load','punch-return','crouch','block','recoil','fall','down','mid-04','mid-05','mid-07','mid-08','mid-09','mid-11'].filter((n) => { s.f[i].throwPose = n; v.update(s.f[i], 0, 0); s.f[i].throwPose = null; const own = n.startsWith('throw-'), a = __bw.game.cache.json.get('sp_' + v.char).anims[own ? n : 'throw-' + n]; return !a || !v.sprite.texture.key.endsWith('_' + (b.textures.getTextureKeys().filter((k) => k.startsWith('fighter_' + v.char + '_' + v.pal)).length - (own ? 1 : 2) - (['kenji', 'rin'].includes(v.char) ? 2 : ['rex', 'victor'].includes(v.char) ? 1 : 0))); }))`)).toEqual([[], []]);
     await place(p); await p.evaluate(() => { const q = __bw.game.scene.getScene('Battle'); q.scene.pause(); __bw.input.touch.replace(80); q.tick(); __bw.input.touch.replace(0); for (let i = 0; i < 18; i++) q.tick(); });
     expect(await get(p, 's.f[1].state')).toBe('thrown'); await get(p, '(b.resetTraining(), b.scene.resume(), 1)');
     expect(await get(p, '[s.grips, s.f.map(f => [f.state, f.y, f.throwPose])]')).toEqual([[null, null], [['idle', 0, null], ['idle', 0, null]]]);
@@ -67,7 +67,7 @@ for (const a of IDS) test(`36 種配對：${a} 對六人的前摔與背摔，畫
           s.f.forEach((f: any, j: number) => {
             const v = q.views[j], P = f.throwPose; if (!P) return;
             // KENJI 的指令技圖集排在摔技之後，多一頁
-            const page = own.filter((k: string) => k.startsWith(`fighter_${v.char}_${v.pal}_`)).length - (P.startsWith('throw-') ? 1 : 2) - (v.char === 'kenji' ? 1 : 0);
+            const page = own.filter((k: string) => k.startsWith(`fighter_${v.char}_${v.pal}_`)).length - (P.startsWith('throw-') ? 1 : 2) - (['kenji', 'rin'].includes(v.char) ? 2 : ['rex', 'victor'].includes(v.char) ? 1 : 0);
             if (v.sprite.texture.key !== `fighter_${v.char}_${v.pal}_${page}` || v.sprite.frame.name === '__BASE') bad.push(`${v.char} ${P} ${v.sprite.texture.key}`);
             if (j === 0 && f.state === 'throw' && P.startsWith('throw-')) cels.add(P);
           });
@@ -85,7 +85,7 @@ for (const a of IDS) test(`36 種配對：${a} 對六人的前摔與背摔，畫
 test('手機：摔技鍵可按、不擋其他按鍵，搭配後方向為背摔', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [390, 844], [820, 1180]] as const) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), p = await c.newPage();
-    await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await open(p, 'rex', 'rin'); await place(p);
+    await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await open(p, 'diego', 'rin'); await place(p);
     const box = async (q: string): Promise<{ x: number; y: number; width: number; height: number }> => (await p.locator(q).boundingBox())!;
     const t = await box('.pad-throw'); expect(Math.min(t.width, t.height)).toBeGreaterThanOrEqual(44);
     for (const q of ['.pad-atk', '.pad-dir', '.pad-pause']) { const o = await box(q); expect(t.x + t.width <= o.x || o.x + o.width <= t.x || t.y + t.height <= o.y || o.y + o.height <= t.y, `${w}×${h} ${q}`).toBe(true); }

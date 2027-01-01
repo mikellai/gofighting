@@ -1,7 +1,7 @@
 import { moveOf } from '../data/moves';
 import { JUMP_VY } from '../data/constants';
 import type { GrapplePose } from '../core/grapple.mjs';
-import { rushAt } from '../core/rush';
+import { groundHits, rushAt, rushOf } from '../core/rush';
 import type { FighterState } from '../core/types';
 import type { AnimDef, FighterManifest } from '../services/assets';
 
@@ -32,7 +32,7 @@ export const isLow = (anim: string): boolean => /^(2|crouch$|crouchGuard|hitCrou
 const THROW_ALT: Partial<Record<GrapplePose, string>> = { 'throw-0': 'guard', 'throw-1': 'crouch', 'throw-2': 'crouch', 'throw-3': 'guard', 'throw-4': '5HP', 'throw-5': 'crouch', recoil: 'hitHigh', fall: 'airhit', 'mid-07': 'airhit', 'mid-08': 'airhit', down: 'down', crouch: 'crouch', 'mid-04': 'crouch', 'mid-05': 'crouch' };
 
 /** 由核心狀態決定動畫與影格，純查表，不影響模擬。 */
-export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopped = false, freeze = 0): { anim: string; index: number } {
+export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopped = false, freeze = 0, foe?: FighterState): { anim: string; index: number } {
   const A = m.anims;
   const at = (n: string, t: number): { anim: string; index: number } => {
     const k = A[n] ? n : 'idle';
@@ -44,6 +44,10 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
     if (!a) return at(alt, f.t);
     return { anim: n, index: Math.min(a.frames.length - 1, Math.floor((f.t / Math.max(1, f.t + f.stun)) * a.frames.length)) };
   };
+  // 連打的每一記命中換一張受擊圖；進度直接由攻方的命中步推得，雙方各自獨立，暫停時一起停住
+  if (foe && A['combo-hit'] && f.state === 'thrown' && f.throwPose === 'recoil') { const n = groundHits(foe); if (n >= 0) return { anim: 'combo-hit', index: n % A['combo-hit'].frames.length }; }
+  // 沒有專屬連打圖的對手：輪流用頭部、腹部與蹲姿受擊圖，不會全程停在同一張
+  if (foe && f.state === 'thrown' && f.throwPose === 'recoil' && rushOf(foe)?.vary) { const n = groundHits(foe), id = n < 1 ? '' : ['hitLow', 'hitHigh', 'hitCrouch'][(n - 1) % 3]; if (A[id]) return { anim: id, index: Math.floor((A[id].frames.length - 1) / 2) }; }
   if (f.throwPose) { const n = f.throwPose.startsWith('throw-') ? f.throwPose : `throw-${f.throwPose}`; return A[n] ? { anim: n, index: 0 } : at(THROW_ALT[f.throwPose] ?? 'guard', 99); }
   switch (f.state) {
     case 'attack': {
@@ -56,6 +60,8 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
         const n = a.frames.filter((x) => x.phase === 's').length, t = mv.freeze.ticks - (f.moveT === 1 ? Math.min(freeze, mv.freeze.ticks) : 0) + f.moveT - 1;
         return { anim: key, index: Math.min(n - 1, Math.floor((t * n) / (mv.freeze.ticks + mv.startup))) };
       }
+      // 融合動作：以收招剩下的步數播完整組
+      if (mv.resume && f.sonic) { const n = a.frames.length, all = mv.startup + mv.active + mv.recovery; return { anim: key, index: Math.max(0, Math.min(n - 1, Math.floor(((f.moveT - f.sonic.fuseT) * n) / Math.max(1, all + 1 - f.sonic.fuseT)))) }; }
       const i = attackFrame(a, mv.startup, mv.active, mv.recovery, f.moveT);
       // 打擊停頓時跳過拖影格，停在乾淨的命中姿勢
       return { anim: key, index: stopped && !a.exact && a.frames[i].phase === 'a' && a.frames[i + 1]?.phase === 'a' ? i + 1 : i };
@@ -65,6 +71,8 @@ export function poseOf(f: FighterState, m: FighterManifest, clock: number, stopp
     case 'crouch': return f.guarding ? at('crouchGuard', f.t) : f.t < 3 ? at('crouchIn', f.t) : at('crouch', f.t);
     case 'prejump': return at('prejump', f.t);
     case 'air': {
+      // 蹬牆：貼牆與蹬出的九格播完後，回到一般跳躍姿勢
+      if (f.wallT > 0 && A.wall && f.wallT <= A.wall.frames.reduce((k, q) => k + q.ticks, 0)) return at('wall', f.wallT - 1);
       const n = A.jump.frames.length;
       const k = (f.vy - JUMP_VY) / (-2 * JUMP_VY);
       return { anim: 'jump', index: Math.max(0, Math.min(n - 1, Math.floor(k * n))) };

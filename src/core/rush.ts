@@ -15,6 +15,12 @@ export function rushAt(r: RushSpec, t: number): { key: RushKey; lift: number; ga
   return { key: k, lift: mix(k[2], n[2]), gap: mix(k[4], n[4]), foeLift: mix(k[5], n[5]) };
 }
 
+/** 攻方正在地面連打時，守方目前承受的是第幾記命中（0 為鎖定前的首擊）；挑空之後或不在演出中為 −1。只供畫面選擇受擊姿勢 */
+export function groundHits(a: FighterState): number {
+  const r = rushOf(a);
+  return r && rushAt(r, a.moveT).key[3] === 'recoil' ? r.beats.filter((t) => t <= a.moveT).length : -1;
+}
+
 export function runRush(s: MatchState, hit: (who: 0 | 1, move: string, index: number) => void): void {
   for (const who of [0, 1] as const) {
     const a = s.f[who], d = s.f[1 - who], r = rushOf(a);
@@ -25,10 +31,11 @@ export function runRush(s: MatchState, hit: (who: 0 | 1, move: string, index: nu
     }
     const q = rushAt(r, a.moveT);
     if (d.state !== 'thrown') continue;
-    a.y = q.lift > 0 ? -q.lift : 0;
+    const h = r.sink && a.sonic ? a.sonic.base * Math.max(0, 1 - Math.max(0, a.moveT - r.sink.from) / (r.sink.to - r.sink.from)) : 0;
+    a.y = q.lift + h > 0 ? -q.lift - h : 0;
     const want = a.x + q.gap * a.facing; d.x = Math.max(MIN, Math.min(MAX, want));
     if (d.x !== want) a.x = Math.max(MIN, Math.min(MAX, d.x - q.gap * a.facing));
-    d.facing = a.facing === 1 ? -1 : 1; d.y = q.foeLift > 0 ? -q.foeLift : 0; d.throwPose = q.key[3];
+    d.facing = a.facing === 1 ? -1 : 1; d.y = q.foeLift + h > 0 ? -q.foeLift - h : 0; d.throwPose = q.key[3];
     const i = r.beats.indexOf(a.moveT);
     if (i < 0) continue;
     if (i === r.beats.length - 1) { d.throwPose = null; d.state = 'down'; d.t = 0; d.y = 0; d.vx = d.vy = 0; d.crouching = false; }

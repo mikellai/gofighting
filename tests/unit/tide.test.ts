@@ -121,7 +121,7 @@ describe('SUMIRE', () => {
   });
   const back = (foe: CharId, id: string, lead: number, d = 260): Sim => { const s = new Sim('sumire', foe).gap(d); s.b.meter = 300; const m = moveOf(foe, id); if (m.kind === 'super') s.b.buffer = { super: id, button: 'HP', ttl: 5, crouch: false }; else use(s, 'b', id); s.run(lead); use(s, 'a', 'sumire_special2'); s.run(170); return s; };
   it('返花：四種普通飛行物都能反射一次，傷害歸反射者，且不會再被反射', () => {
-    for (const [c, id] of [['kenji', 'kenji_s1_m'], ['rex', 'rex_special1'], ['rin', 'rin_special2'], ['ganzo', 'ganzo_special2'], ['sumire', 'sumire_special1']] as const) {
+    for (const [c, id] of [['kenji', 'kenji_s1_m'], ['rex', 'rex_s1_m'], ['rin', 'rin_s1_m'], ['ganzo', 'ganzo_special2'], ['sumire', 'sumire_special1']] as const) {
       const d = c === 'ganzo' ? 200 : 260; let ok: Sim | null = null; for (let lead = 1; lead < 70 && !ok; lead++) { const s = back(c, id, lead, d); if (count(s, 'reflect')) ok = s; }
       expect(ok, c).not.toBeNull(); expect(count(ok!, 'reflect')).toBe(1); expect(ok!.a.hp, c).toBe(920); const h = ok!.hits(); expect(h.length).toBeLessThanOrEqual(1); if (h.length) { expect(h[0].attacker).toBe(0); expect(h[0].move).toBe(id); }
     }

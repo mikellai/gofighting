@@ -3,7 +3,7 @@ import { rules as THROW, throws } from '../core/grapple.mjs';
 import { effectiveButton, isSix } from '../core/arts';
 import { ATTACK_BUTTONS, type AttackButton, type CharId, type MoveDef } from '../core/types';
 
-const ARROW: Record<number, string> = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→' };
+const ARROW: Record<number, string> = { 1: '↙', 2: '↓', 3: '↘', 4: '←', 6: '→', 7: '↖', 8: '↑', 9: '↗' };
 export interface MoveRow { name: string; input: string; cmd: string; ticks: string; damage: string; note: string }
 const damage = (m: MoveDef): string => {
   if (m.hold) return `${Math.round(m.hits[0].damage * m.hold.min)}～${Math.round(m.hits[0].damage * m.hold.full)}`;
@@ -40,17 +40,37 @@ const sum = (id: CharId, m: string): number => moveOf(id, m).hits.reduce((n, h) 
 /** 六鍵角色的指令技：輕中重與 EX 的傷害、能量與特性 */
 export function artRows(id: CharId): ArtRow[] {
   return (CHARS[id].arts ?? []).map((a) => {
-    const g = a.ground, m = moveOf(id, g.M!), pk = a.key === 'P' ? '拳' : '腳', motion = a.motion.includes(5) ? '↓↓' : a.motion.map((d) => ARROW[d]).join('');
+    const g = a.ground, m = moveOf(id, g.M!), pk = a.key === 'P' ? '拳' : '腳', motion = a.charge ? `${ARROW[a.motion[0]]}蓄${(a.charge.ticks / 60).toFixed(2).replace(/0$/, '').replace('.0', '')}秒 ${a.motion.slice(1).map((d) => ARROW[d]).join('')}` : a.motion.includes(5) ? '↓↓' : a.motion.map((d) => ARROW[d]).join('');
     const dmg = (v: 'L' | 'M' | 'H' | 'EX'): number => sum(id, g[v]!);
-    if (m.focus) return { name: m.name, input: `${motion} + ${pk}（按住 ${(m.focus / 60).toFixed(1)} 秒）`, cost: '—', damage: '—', note: '下一招 1.2 倍或免費 EX' };
-    if (m.kind === 'super') { const lock = m.lockTo ? moveOf(id, m.lockTo).rush!.damage.reduce((x, y) => x + y, 0) : 0; return { name: m.name, input: `${motion} + ${pk}`, cost: `${m.cost}`, damage: String(sum(id, m.id) + lock), note: m.lockTo ? '近距離突進，第一擊命中才進入連打' : '貫穿全場，六段' }; }
+    if (m.focus) return { name: m.name, input: `${motion} + ${pk}（按住 ${(m.focus / 60).toFixed(1)} 秒）`, cost: '—', damage: '—', note: CHARS[id].overload ? '強化下一次一般版 S1、S2 或 S3' : '下一招 1.2 倍或免費 EX' };
+    if (m.kind === 'super') { const lock = m.lockTo ? moveOf(id, m.lockTo).rush!.damage.reduce((x, y) => x + y, 0) : 0; return { name: m.name, input: `${motion} + ${pk}`, cost: `${m.cost}`, damage: String(sum(id, m.id) + lock), note: m.note || (m.lockTo ? '近距離突進，第一擊命中才進入連打' : '貫穿全場，六段') }; }
+    if (m.follow) return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: '命中或被擋後，按腳鍵派生' };
+    if (m.run) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: '—', note: '途中可接拳、腳、昇擊、旋風踢' };
+    if (m.dash) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: '—', note: m.note };
+    if (!g.EX) return { name: m.name, input: `${motion} + ${pk}`, cost: '—', damage: `${dmg('M')}`, note: m.note };
     if (m.charge) return { name: m.name.replace(/（.*/, ''), input: `${motion} + ${pk}（可按住）`, cost: 'EX 50', damage: `${m.charge.strikes.map((x) => sum(id, x)).join('／')}／EX ${dmg('EX')}`, note: '蓄滿破防，後退可取消；EX 彈牆' };
-    return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: a.air ? '空中也能使用，每次跳躍一次' : m.projectile ? '強度越高越快；EX 兩段' : moveOf(id, g.EX!).invuln ? '對空；EX 起手無敵' : '' };
+    return { name: m.name.replace(/^[輕中重]/, ''), input: `${motion} + ${pk}`, cost: 'EX 50', damage: `${dmg('L')}／${dmg('M')}／${dmg('H')}／EX ${dmg('EX')}`, note: m.note || (a.air ? '空中也能使用，每次跳躍一次' : m.projectile ? '強度越高越快；EX 兩段' : moveOf(id, g.EX!).invuln ? '對空；EX 起手無敵' : '') };
   });
 }
 export const EX_HINT = 'EX：指令加任兩拳（或任兩腳）同時按，消耗 50 能量；能量不足時不會出招';
+/** 方向普通技與蹬牆；沒有這些動作的角色為空 */
+export function commandRows(id: CharId): string[] {
+  const c = CHARS[id], rows = (c.commands ?? []).map((q) => { const m = moveOf(id, q.move); return `${m.name}：${q.stance === 'air' ? '空中 ' : '站姿 '}${ARROW[q.dirs.includes(2) ? 2 : q.dirs[0]]}＋${q.button}，傷害 ${damage(m)}，${m.note}`; });
+  for (const a of c.arts ?? []) {
+    const m = a.ground.M ? moveOf(id, a.ground.M) : undefined, k = (x: string): string => `${sum(id, x)}`;
+    if (m?.follow) rows.push(`${m.name.slice(1)}派生（第一段命中或被擋後 ${m.follow.ticks} 步內）：LK 下段 ${k(m.follow.moves.LK!)}、MK 中段 ${k(m.follow.moves.MK!)}、HK 挑空 ${k(m.follow.moves.HK!)}`);
+    if (m?.run) rows.push(`${m.name}派生：拳 ${k(m.run.strikes.LP)}、LK 煞停、MK 飛膝 ${k(m.run.strikes.MK)}、HK 重踢 ${k(m.run.strikes.HK)}；昇擊拳與旋風踢傷害 1.1 倍`);
+  }
+  const fuse = Object.values(c.moves).filter((m) => m.projectile === 'cross' && !m.id.endsWith('+'));
+  if (fuse.length) rows.push(`${fuse[0].name.slice(1)}：讓音速裂空波穿過自己的真空刃盾，傷害 ${fuse.map((m) => m.hits.reduce((n, h) => n + h.damage, 0)).join('／')}（輕／中／重／EX）`);
+  if (c.airThrow) { const m = moveOf(id, c.airThrow); rows.push(`${m.name}：${m.command}，傷害 ${moveOf(id, m.airGrab!.hold).rush!.damage[0]}，${m.note}`); }
+  return c.wallJump ? [...rows, '三角跳躍：跳到場邊時按 ↖ 或 ↗（遠離牆的那側），每次離地一次'] : rows;
+}
+/** 自己的飛行物還在場上時，提示用的名稱 */
+export const shotName = (id: CharId): string => { const a = CHARS[id].arts?.find((x) => x.ground.M && moveOf(id, x.ground.M).projectile); return a ? moveOf(id, a.ground.M!).name.slice(1) : '飛行物'; };
+export const superHint = (id: CharId): string => `超必殺：${CHARS[id].supers.map((s, i) => { const m = moveOf(id, s.move); return `${i ? '' : '能量 '}${m.cost} 可用${m.name}`; }).join('，')}${CHARS[id].arts?.some((a) => a.ground.M && moveOf(id, a.ground.M).focus) ? CHARS[id].overload ? '；指令完成前須先按住方向蓄力，左下同時蓄後與下' : '；身上有雷氣標記時 EX 免費' : ''}`;
 export const comboHint = (id: CharId): string => {
   const c = cancelsOf(id), next = c['5LP'].normals.map((x) => x.slice(1)).join('、');
-  if (isSix(id)) return '連段：LP → MP 或 HP、LK → MK；LP、MP、HP、LK、MK 命中後都能接特殊技或超必殺';
+  if (isSix(id)) return `連段：LP → MP 或 HP、LK → MK；${c['5MP'].normals.length ? `MP → ${c['5MP'].normals.map((x) => x.slice(1)).join(' 或 ')}；命中後都能接特殊技或超必殺` : 'LP、MP、HP、LK、MK 命中後都能接特殊技或超必殺'}`;
   return c['5LP'].specials ? `連段：站姿 LP → ${next}；站姿 LP、LK、HP → 必殺或超必殺（命中後才能接）` : `連段：站姿 LP → ${next} → 必殺或超必殺（命中後才能接）`;
 };

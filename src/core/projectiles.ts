@@ -1,6 +1,7 @@
 import { GROUND_Y, STAGE_W } from '../data/constants';
 import { moveOf } from '../data/moves';
-import { advancePulse, clashPulses, pulseSkill } from './pulse';
+import { advancePulse, clashPulses, isPulse, pulseSkill } from './pulse';
+import { advanceShield, resolveShields } from './shield';
 import * as waves from './waves.mjs';
 import * as tide from './tideshots';
 import type { Shot, ShotEvent, ShotSkill, ShotTarget } from './shot';
@@ -19,16 +20,20 @@ const plain = (k: Readonly<ShotSkill>): Engine => ({ skill: k, launch: (o, x, y,
 /** 由招式資料決定速度與段數的飛行物；同一種類有多個版本，因此一律以 move 查 */
 const moveOfShot = (q: Pick<Projectile, 'move'>): MoveDef => moveOf(q.move.split('_')[0] as CharId, q.move);
 /** 飛行物的種類與規則；飛行與掃掠碰撞在各自的 .mjs，傷害結算統一在 sim.ts。 */
-const ENGINE: Record<Exclude<ProjectileKind, 'pulse'>, Engine> = { thunder: wave('rex'), tide: wave('rin'), fan: plain(tide.FAN), quake: plain(tide.QUAKE) };
-export const shotSkill = (q: Pick<Projectile, 'kind' | 'move'>): Readonly<ShotSkill> => (q.kind === 'pulse' ? pulseSkill(moveOfShot(q)) : ENGINE[q.kind].skill);
+const ENGINE: Record<Exclude<ProjectileKind, 'pulse' | 'moon' | 'flame' | 'sonic' | 'cross' | 'shield'>, Engine> = { thunder: wave('rex'), tide: wave('rin'), fan: plain(tide.FAN), quake: plain(tide.QUAKE) };
+export const shotSkill = (q: Pick<Projectile, 'kind' | 'move'>): Readonly<ShotSkill> => (isPulse(q.kind) ? pulseSkill(moveOfShot(q)) : q.kind === 'shield' ? STILL : ENGINE[q.kind].skill);
+/** 刃盾不會移動 */
+const STILL: Readonly<ShotSkill> = { name: '真空刃盾', command: '', release: 0, duration: 0, speed: 0, reach: 0, r: 0, height: 0, offset: 0, damage: 0, chip: 0 };
 export const shotOf = (s: MatchState, who: 0 | 1, kind: ProjectileKind): Projectile | undefined => s.shots.find((q) => q.owner === who && q.kind === kind);
-/** 同一位玩家的同一種飛行物最多一顆 */
-export const canFire = (s: MatchState, who: 0 | 1, m: MoveDef): boolean => !m.projectile || !shotOf(s, who, m.projectile);
+/** 同一位玩家的同一種飛行物最多一顆；融合後的十字音爆波與音速裂空波共用名額 */
+export const canFire = (s: MatchState, who: 0 | 1, m: MoveDef): boolean => !m.projectile || (!shotOf(s, who, m.projectile) && !(m.fuse && shotOf(s, who, 'cross')));
 
 export function fire(s: MatchState, who: 0 | 1, m: MoveDef): Projectile | null {
   const f = s.f[who], kind = m.projectile;
   if (!kind) return null;
-  const shot: Projectile = kind === 'pulse'
+  const shot: Projectile = kind === 'shield'
+    ? { owner: who, x: f.x + f.facing * m.shield!.offset, y: 0, dir: f.facing, age: 0, travel: 0, origin: f.x, kind, move: m.id, seg: 0, atk: f.attackId }
+    : isPulse(kind)
     ? { ...tide.launch(pulseSkill(m), who, f.x, f.y, f.facing), kind, move: m.id, seg: 0, atk: f.attackId }
     : { ...ENGINE[kind].launch(who, f.x, f.y, f.facing), kind, move: m.id };
   s.shots.push(shot);
@@ -37,6 +42,7 @@ export function fire(s: MatchState, who: 0 | 1, m: MoveDef): Projectile | null {
 
 /** 飛行物目前的判定範圍（中心與半徑），供除錯圖層使用 */
 export function shotCore(q: Projectile): { x: number; y: number; rx: number; ry: number } {
+  if (q.kind === 'shield') { const b = moveOfShot(q).shield!; return { x: q.x, y: q.y - b.height / 2, rx: b.half, ry: b.height / 2 }; }
   const r = q.wait ? moveOfShot(q).pulse!.burst : shotSkill(q).r, low = q.kind === 'tide' ? waves.skills.rin.drop : 0;
   return { x: q.x, y: q.y + low, rx: r, ry: r };
 }
@@ -47,7 +53,7 @@ export function shotCore(q: Projectile): { x: number; y: number; rx: number; ry:
  */
 export function canReflect(q: Projectile, who: 0 | 1, x: number, facing: 1 | -1, range: number): boolean {
   const d = (q.x - x) * facing;
-  return q.owner !== who && !q.wait && !q.reflected && q.dir === -facing && d > -12 && d <= range + shotSkill(q).speed;
+  return q.kind !== 'shield' && q.owner !== who && !q.wait && !q.reflected && q.dir === -facing && d > -12 && d <= range + shotSkill(q).speed;
 }
 export function reflect(q: Projectile, who: 0 | 1): void {
   Object.assign(q, { owner: who, dir: -q.dir, age: 0, travel: 0, origin: q.x, reflected: true });
@@ -56,8 +62,9 @@ export function reflect(q: Projectile, who: 0 | 1): void {
 /** 全部飛行物各推進一步。先以同一時刻的狀態算完，結果才交由呼叫端一起結算，因此可以互相命中。 */
 export function advanceShots(s: MatchState, target: (q: Projectile, m: MoveDef) => ShotTarget, ev: SimEvent[] = []): { event: ShotEvent; shot: Projectile }[] {
   const hits: { event: ShotEvent; shot: Projectile }[] = [], left: Projectile[] = [];
+  resolveShields(s, shotSkill, (q) => isPulse(q.kind), target, ev);
   for (const q of s.shots) {
-    const m = moveOf(s.f[q.owner].char, q.move), foe = target(q, m), r = q.kind === 'pulse' ? advancePulse(m, q, foe, 0, STAGE_W) : ENGINE[q.kind].advance(q, foe, 0, STAGE_W);
+    const m = moveOf(s.f[q.owner].char, q.move), foe = target(q, m), r = q.kind === 'shield' ? advanceShield(m, q, foe) : isPulse(q.kind) ? advancePulse(m, q, foe, 0, STAGE_W) : ENGINE[q.kind].advance(q, foe, 0, STAGE_W);
     if (r.shot) left.push(r.shot);
     if (r.event) hits.push({ event: r.event, shot: q });
   }

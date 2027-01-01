@@ -25,9 +25,9 @@ let errors: string[] = [];
 test.beforeEach(({ page }) => { errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); });
 test.afterEach(() => expect(errors).toEqual([]));
 
-const HP = 'KeyL', HK = 'KeyO';
+const HK = 'KeyO';
 for (const [c, name, btn, gap, dmg, chip, at] of [
-  ['rex', '蒼雷・破音拳', HP, 300, 340, 34, 21], ['rin', '滄龍・迴天舞', HK, 150, 310, 32, 16], ['diego', '焚天・鳳凰膝', HK, 130, 330, 33, 17], ['luna', '星蝕・三日月', HK, 240, 310, 32, 17], ['victor', '斷層・翡翠崩城', HP, 300, 350, 35, 34],
+  ['diego', '焚天・鳳凰膝', HK, 130, 330, 33, 17], ['luna', '星蝕・三日月', HK, 240, 310, 32, 17],
 ] as const) test(`${name}：命中、扣氣、恢復場景；面向左被防禦`, async ({ page: p }) => {
   await open(p, c, 'kenji'); await get(p, `(s.f[0].x = ${384 - gap / 2}, s.f[1].x = ${384 + gap / 2}, 1)`); const go = cast(p, c, btn);
   await freeze(p, 's.freeze > 0 && s.freeze < 8', `${c}-charge`); await go; await expect(p.locator('.supername')).toHaveCount(2); await expect(p.locator('.supername').first()).toContainText(name); expect(await get(p, 's.f[0].meter')).toBe(0);
@@ -38,13 +38,13 @@ for (const [c, name, btn, gap, dmg, chip, at] of [
 });
 
 test('超必殺：閃光減弱與關閉震動；蓄力與施放中重置立即清除', async ({ page: p }) => {
-  await open(p, 'victor', 'luna'); await p.evaluate(() => { __bw.settings.update({ shake: 0, reduceFlash: true }); const b = __bw.game.scene.getScene('Battle'), t = b.tick.bind(b); (window as any).__seen = [0, 0]; b.tick = () => { t(); const m = (window as any).__seen; m[0] = Math.max(m[0], Math.abs(b.world.x), Math.abs(b.world.scaleX - 1)); m[1] = Math.max(m[1], b.flashT); }; });
-  await cast(p, 'victor', HP); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp === 650); await settled(p); expect(await p.evaluate(() => (window as any).__seen)).toEqual([0, 0]);
-  for (const cond of ['s.freeze > 0', 's.casts[0] && s.casts[0].t > 26']) { await expect.poll(() => get(p, 's.f[0].state')).toBe('idle'); await cast(p, 'victor', HP); await p.waitForFunction(`(() => { const s = ${B}.state; if (!(${cond})) return false; for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'KeyR' })); return true; })()`); await expect.poll(() => get(p, '[s.freeze, s.casts.length, b.fxCount, s.f[1].hp]')).toEqual([0, 0, 0, 1000]); }
+  await open(p, 'luna', 'diego'); await p.evaluate(() => { __bw.settings.update({ shake: 0, reduceFlash: true }); const b = __bw.game.scene.getScene('Battle'), t = b.tick.bind(b); (window as any).__seen = [0, 0]; b.tick = () => { t(); const m = (window as any).__seen; m[0] = Math.max(m[0], Math.abs(b.world.x), Math.abs(b.world.scaleX - 1)); m[1] = Math.max(m[1], b.flashT); }; });
+  await cast(p, 'luna', HK); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].hp === 690); await settled(p); expect(await p.evaluate(() => (window as any).__seen)).toEqual([0, 0]);
+  for (const cond of ['s.freeze > 0', 's.casts[0] && s.casts[0].t > 20']) { await expect.poll(() => get(p, 's.f[0].state')).toBe('idle'); await cast(p, 'luna', HK); await p.waitForFunction(`(() => { const s = ${B}.state; if (!(${cond})) return false; for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'KeyR' })); return true; })()`); await expect.poll(() => get(p, '[s.freeze, s.casts.length, b.fxCount, s.f[1].hp]')).toEqual([0, 0, 0, 1000]); }
 });
 
 test('超必殺 KO：畫面收尾後清空，下一回合不殘留', async ({ page: p }) => {
-  await open(p, 'rex', 'rex', 'stand', 'versus'); await get(p, '(s.f[1].hp = 50, 1)'); await cast(p, 'rex', HP);
+  await open(p, 'diego', 'diego', 'stand', 'versus'); await get(p, '(s.f[1].hp = 50, 1)'); await cast(p, 'diego', HK);
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.phase === 'roundEnd'); expect(await get(p, '[s.casts.length, s.wins]')).toEqual([0, [1, 0]]);
   await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.round === 2, null, { timeout: 15_000 }); await expect.poll(() => get(p, '[b.fxCount, b.dim.visible, s.f[1].hp]')).toEqual([0, false, 1000]);
 });

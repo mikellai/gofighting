@@ -38,10 +38,16 @@ python3 tools/art/build.py
 | `specials/{角色}_throw_{p1,p2}.webp` | 每單位 3.1～3.8 像素（原圖解析度，未縮放） | 六人專屬摔技 `throw-0～5`，兩配色 | 正式（取自 `provide_data/1229/Breakwater_Signature_Throws/frames/`，錨點與倍率依 `frames.json`） |
 | `specials/{角色}_fx.webp` | 原圖解析度 | 專屬打擊特效 hit／superHit；揮擊弧光由 `fx.webp` 依角色重新上色 | 正式；弧光為暫代 |
 | `specials/kenji_arts_{p1,p2}.webp` | 4096×3435，117 格 | KENJI 六組中攻擊、四招特殊技、雷氣凝聚與兩招超必殺，兩配色；每格倍率與素材 ID 記於 `kenji.json` 的 `arts` | 正式（取自 `provide_data/1231_2/KENJI_Claude_Kit.zip`） |
+| `specials/rin_arts_{p1,p2}.webp` | 16 組 144 格 | RIN 六組中攻擊、四招特殊技、月影步、飛燕踏、三角跳躍、新月劈踢與兩招超必殺，兩配色；每格倍率與素材 ID 記於 `rin.json` 的 `arts` | 正式（取自 `provide_data/1231_2/RIN_Claude_Kit_v2.zip`，原圖向左，已鏡像） |
+| `specials/rex_arts_{p1,p2}.webp` | 4096×3954，20 組 180 格 | REX 六組中攻擊、五招特殊技與三種迅雷派生、烈焰疾走與三種派生、兩招超必殺，兩配色；統一縮到每單位 2.95 像素以符合 4096 上限，素材 ID 記於 `rex.json` 的 `arts` | 正式（取自 `provide_data/0101/REX_Claude_Kit.zip`） |
+| `specials/victor_arts_{p1,p2}.webp` | 17 組 153 格，單頁不超過 4096 | VICTOR 六組中攻擊、四招特殊技、音速超載、三招方向技、空中摔與兩招超必殺，兩配色；統一縮到每單位 2.7 像素，素材 ID 記於 `victor.json` 的 `arts` | 正式（取自 `provide_data/0101/VICTOR_Claude_Kit.zip`） |
+| `specials/victor_sonic.webp` | 2700×2100，7 列 9 欄 | 七組獨立特效 63 格：彈心、命中、上踢弧線、刃盾、十字彈、旋風、終結爆發 | 正式（同上） |
+| `specials/rex_flame.webp` | 透明 | 烈焰氣功彈本體，裁自 S1 第 7 格 | 正式（同上） |
+| `specials/rin_moon.webp` | 透明 | 紫月氣功彈本體 | 正式（同上） |
 | `specials/kenji_pulse.webp` | 透明 | 蒼雷彈本體 | 正式（同上） |
 | `fx/chi.png`、`fx/nova.png` | 1536×1024 | 舊版 KENJI 飛行物，遊戲已不使用；與 `provide_data` 內原檔相同，可刪除 | 停用 |
-| `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
-| `fx/waves/rex.png`、`rin.png` | 1536×1024、1254×1254，透明 | REX 蒼雷穿波、RIN 碧潮輪的主體；進入對戰時由程式縮成顯示用貼圖，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Duo/`，未重新壓縮） |
+| `fx/supers/{rex,rin,diego,luna,victor}.png` | 約 1254×1254，透明 | 五位角色超必殺的主體特效（RIN、REX、VICTOR 改版後不再使用 `rin.png`、`rex.png`、`victor.png`）；碎片粒子（水花、火焰、紫晶、岩塊、電光）也由各圖裁出，只載入本場需要的角色 | 正式（原檔取自 `provide_data/Breakwater_Supers/`，未重新壓縮） |
+| `fx/waves/rex.png`、`rin.png` | 1536×1024、1254×1254，透明 | 舊版 REX 蒼雷穿波與 RIN 碧潮輪的主體，兩人改版後遊戲已不載入 | 停用（原檔取自 `provide_data/Breakwater_Duo/`，未重新壓縮） |
 | `icon/{48,180,192,512}.png` | 方形 | 網頁與手機主畫面圖示，由 `tools/art/hd/icon.py` 從主選單原圖裁出 | 正式 |
 | `title/logo.svg` | 向量 | 首頁字標 GO FIGHTING，由 `tools/art/hd/logo.py` 產生 | 正式 |
 | `ui/gofighting.woff` | 向量 | 原創介面字型（大寫英數）：選單與 HUD | 暫代 |
@@ -57,8 +63,31 @@ python3 tools/art/build.py
 | 空中疾風雷旋踢 | 沿用地面版 | 8 格 | `tools/art/painted/kenji6.py` 的 `SEQ` |
 | 天雷極限拳收招 | 沿用落地格 | 4 格 | 同上 |
 | 蒼雷轟滅砲光束、地面裂電 | 程式繪製 | 光束 512×128，4～6 格 | `src/render/vfxtex.ts`、`chi.ts` |
-| 天雷極限拳的守方受擊 | 沿用摔技與受擊姿勢 | 每角色 4～6 格 | `src/data/kenji.ts` 的 `RUSH.track` |
+| 天雷極限拳的守方受擊（KENJI、RIN 已有專屬三格，其餘十人決定沿用後仰圖，不再補圖） | 沿用後仰圖 | 每角色 3 格 | `src/data/kenji.ts` 的 `RUSH.track` |
 | KENJI 專屬語音與雷電音效 | 沿用共用音效 | 約 10 個短音檔 | `public/assets/audio/`、`src/scenes/battle.ts` |
+
+## RIN 待補素材
+
+| 項目 | 目前替代 | 接入位置 |
+|---|---|---|
+| 紫月氣功陣逐段變大的氣場、位移殘影 | 程式繪製 | `src/render/moon.ts` |
+| 鳳凰亂舞的守方受擊（與天雷極限拳共用同一套，其餘十人決定沿用後仰圖，不再補圖） | 沿用後仰圖 | `src/data/rin.ts` 的 `RUSH.track` |
+| RIN 專屬語音與氣勁音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+
+## REX 待補素材
+
+| 項目 | 目前替代 | 接入位置 |
+|---|---|---|
+| REX 專屬語音與火焰音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| REX 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
+| 昇擊火柱、疾走殘影與地面火光 | 程式繪製 | `src/render/flame.ts` |
+
+## VICTOR 待補素材
+
+| 項目 | 目前替代 | 接入位置 |
+|---|---|---|
+| VICTOR 專屬語音與音速音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| VICTOR 被連打的受擊圖 | 依決定沿用後仰圖，不再補圖 | `src/render/anim.ts` |
 
 ## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
 
@@ -106,6 +135,9 @@ python3 tools/art/build.py
 
 - 來源是 `provide_data/Breakwater_Specials_PNG/`，請勿移動或改名（單元測試也會讀取其中的名稱與步數）。`Breakwater_Specials_WebP/` 是同內容的另一種格式，目前沒有使用。
 - 重新產生：`python3 tools/art/painted/specials.py`（可加角色 id）；`--sheet 目錄` 輸出兩配色對照圖。
+- 連打受擊圖：`python3 tools/art/painted/hits.py` 只重做這一頁（`specials/{角色}_hit_{p1,p2}.webp`，清單的 `hits` 與動作 `combo-hit`），來源為 `provide_data/0101/Combo_Hit_Batch01.zip`。
+- REX 六鍵圖頁：`tools/art/painted/rex6.py`，由 `specials.py rex` 一併產生；`SEQ` 的步數要與 `src/data/rex.ts` 對應，各組倍率在 `HEAD`，原圖人物畫得較小的格在 `FIX` 逐格放大（雙龍爆炎拳四格），P2 換色依 `MARK` 逐格標記的腰帶與腿部位置區分夾克和褲子。
+- VICTOR 六鍵圖頁：`tools/art/painted/victor6.py`，由 `specials.py victor` 一併產生；`SEQ` 的步數要與 `src/data/victor.ts` 對應，各組倍率在 `HEAD`，原圖人物畫得較小的格在 `FIX` 逐格放大，把離地高度畫進定位點的格列在 `GROUND`。特效圖集依清單定位點置中。
 - REX `special1` 與 RIN `special2` 的補間格（mid-18～23）與步數取自 `provide_data/Breakwater_Duo/`，請勿移動或改名。
 - 載入時由 `src/services/specials.ts` 接在基本圖集後面。這些動作標示 `exact`，影格步數與 `src/data/moves.ts` 的起手／有效／收招逐步對應；改時間時兩邊要一起改，測試會檢查。
 - 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。

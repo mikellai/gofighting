@@ -1,0 +1,2018 @@
+[
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "stand_mp",
+  "file": "sprites/VICTOR_stand_mp.png",
+  "title": "\u7ad9\u7acb\u4e2d\u62f3",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 67,
+    "y": 4,
+    "w": 274,
+    "h": 403,
+    "pivotX": 133,
+    "pivotY": 391
+   },
+   {
+    "x": 482,
+    "y": 11,
+    "w": 294,
+    "h": 396,
+    "pivotX": 134,
+    "pivotY": 384
+   },
+   {
+    "x": 900,
+    "y": 17,
+    "w": 295,
+    "h": 390,
+    "pivotX": 140,
+    "pivotY": 378
+   },
+   {
+    "x": 37,
+    "y": 434,
+    "w": 349,
+    "h": 387,
+    "pivotX": 171,
+    "pivotY": 375
+   },
+   {
+    "x": 448,
+    "y": 434,
+    "w": 377,
+    "h": 387,
+    "pivotX": 156,
+    "pivotY": 375
+   },
+   {
+    "x": 885,
+    "y": 433,
+    "w": 327,
+    "h": 388,
+    "pivotX": 139,
+    "pivotY": 376
+   },
+   {
+    "x": 67,
+    "y": 848,
+    "w": 265,
+    "h": 402,
+    "pivotX": 133,
+    "pivotY": 390
+   },
+   {
+    "x": 486,
+    "y": 847,
+    "w": 269,
+    "h": 402,
+    "pivotX": 134,
+    "pivotY": 390
+   },
+   {
+    "x": 913,
+    "y": 846,
+    "w": 279,
+    "h": 403,
+    "pivotX": 131,
+    "pivotY": 391
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "stand_mk",
+  "file": "sprites/VICTOR_stand_mk.png",
+  "title": "\u7ad9\u7acb\u4e2d\u8173",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 87,
+    "y": 14,
+    "w": 254,
+    "h": 400,
+    "pivotX": 113,
+    "pivotY": 388
+   },
+   {
+    "x": 500,
+    "y": 17,
+    "w": 231,
+    "h": 396,
+    "pivotX": 112,
+    "pivotY": 384
+   },
+   {
+    "x": 939,
+    "y": 17,
+    "w": 210,
+    "h": 397,
+    "pivotX": 49,
+    "pivotY": 385
+   },
+   {
+    "x": 95,
+    "y": 432,
+    "w": 285,
+    "h": 400,
+    "pivotX": 81,
+    "pivotY": 388
+   },
+   {
+    "x": 483,
+    "y": 433,
+    "w": 291,
+    "h": 399,
+    "pivotX": 101,
+    "pivotY": 387
+   },
+   {
+    "x": 876,
+    "y": 433,
+    "w": 343,
+    "h": 399,
+    "pivotX": 136,
+    "pivotY": 387
+   },
+   {
+    "x": 65,
+    "y": 852,
+    "w": 229,
+    "h": 398,
+    "pivotX": 111,
+    "pivotY": 386
+   },
+   {
+    "x": 489,
+    "y": 852,
+    "w": 242,
+    "h": 399,
+    "pivotX": 119,
+    "pivotY": 387
+   },
+   {
+    "x": 913,
+    "y": 851,
+    "w": 260,
+    "h": 399,
+    "pivotX": 123,
+    "pivotY": 387
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "crouch_mp",
+  "file": "sprites/VICTOR_crouch_mp.png",
+  "title": "\u8e72\u4e0b\u4e2d\u62f3",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 0.78,
+  "frames": [
+   {
+    "x": 33,
+    "y": 43,
+    "w": 334,
+    "h": 350,
+    "pivotX": 167,
+    "pivotY": 338
+   },
+   {
+    "x": 458,
+    "y": 27,
+    "w": 337,
+    "h": 366,
+    "pivotX": 166,
+    "pivotY": 354
+   },
+   {
+    "x": 879,
+    "y": 24,
+    "w": 341,
+    "h": 369,
+    "pivotX": 161,
+    "pivotY": 357
+   },
+   {
+    "x": 36,
+    "y": 442,
+    "w": 341,
+    "h": 370,
+    "pivotX": 164,
+    "pivotY": 358
+   },
+   {
+    "x": 454,
+    "y": 453,
+    "w": 343,
+    "h": 359,
+    "pivotX": 170,
+    "pivotY": 347
+   },
+   {
+    "x": 869,
+    "y": 458,
+    "w": 371,
+    "h": 353,
+    "pivotX": 171,
+    "pivotY": 341
+   },
+   {
+    "x": 28,
+    "y": 875,
+    "w": 352,
+    "h": 361,
+    "pivotX": 172,
+    "pivotY": 349
+   },
+   {
+    "x": 454,
+    "y": 872,
+    "w": 344,
+    "h": 365,
+    "pivotX": 170,
+    "pivotY": 353
+   },
+   {
+    "x": 875,
+    "y": 874,
+    "w": 347,
+    "h": 363,
+    "pivotX": 165,
+    "pivotY": 351
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "crouch_mk",
+  "file": "sprites/VICTOR_crouch_mk.png",
+  "title": "\u8e72\u4e0b\u4e2d\u8173",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 0.88,
+  "frames": [
+   {
+    "x": 69,
+    "y": 74,
+    "w": 264,
+    "h": 322,
+    "pivotX": 123,
+    "pivotY": 310
+   },
+   {
+    "x": 468,
+    "y": 86,
+    "w": 280,
+    "h": 310,
+    "pivotX": 148,
+    "pivotY": 298
+   },
+   {
+    "x": 871,
+    "y": 107,
+    "w": 346,
+    "h": 289,
+    "pivotX": 165,
+    "pivotY": 277
+   },
+   {
+    "x": 32,
+    "y": 511,
+    "w": 385,
+    "h": 282,
+    "pivotX": 140,
+    "pivotY": 270
+   },
+   {
+    "x": 423,
+    "y": 514,
+    "w": 404,
+    "h": 279,
+    "pivotX": 161,
+    "pivotY": 267
+   },
+   {
+    "x": 839,
+    "y": 503,
+    "w": 386,
+    "h": 290,
+    "pivotX": 169,
+    "pivotY": 278
+   },
+   {
+    "x": 31,
+    "y": 896,
+    "w": 386,
+    "h": 311,
+    "pivotX": 153,
+    "pivotY": 299
+   },
+   {
+    "x": 460,
+    "y": 887,
+    "w": 287,
+    "h": 311,
+    "pivotX": 156,
+    "pivotY": 299
+   },
+   {
+    "x": 891,
+    "y": 893,
+    "w": 276,
+    "h": 312,
+    "pivotX": 149,
+    "pivotY": 300
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "jump_mp",
+  "file": "sprites/VICTOR_jump_mp.png",
+  "title": "\u8df3\u8e8d\u4e2d\u62f3",
+  "sourceFacing": "right",
+  "anchor": "air",
+  "scale": 0.96,
+  "frames": [
+   {
+    "x": 100,
+    "y": 6,
+    "w": 221,
+    "h": 409,
+    "pivotX": 100,
+    "pivotY": 182
+   },
+   {
+    "x": 526,
+    "y": 6,
+    "w": 213,
+    "h": 394,
+    "pivotX": 86,
+    "pivotY": 182
+   },
+   {
+    "x": 929,
+    "y": 12,
+    "w": 228,
+    "h": 355,
+    "pivotX": 107,
+    "pivotY": 176
+   },
+   {
+    "x": 126,
+    "y": 423,
+    "w": 210,
+    "h": 368,
+    "pivotX": 70,
+    "pivotY": 193
+   },
+   {
+    "x": 529,
+    "y": 420,
+    "w": 213,
+    "h": 360,
+    "pivotX": 87,
+    "pivotY": 196
+   },
+   {
+    "x": 932,
+    "y": 445,
+    "w": 228,
+    "h": 341,
+    "pivotX": 104,
+    "pivotY": 171
+   },
+   {
+    "x": 110,
+    "y": 855,
+    "w": 223,
+    "h": 377,
+    "pivotX": 82,
+    "pivotY": 185
+   },
+   {
+    "x": 527,
+    "y": 846,
+    "w": 213,
+    "h": 390,
+    "pivotX": 89,
+    "pivotY": 194
+   },
+   {
+    "x": 939,
+    "y": 846,
+    "w": 217,
+    "h": 403,
+    "pivotX": 101,
+    "pivotY": 194
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "jump_mk",
+  "file": "sprites/VICTOR_jump_mk.png",
+  "title": "\u8df3\u8e8d\u4e2d\u8173",
+  "sourceFacing": "right",
+  "anchor": "air",
+  "scale": 0.96,
+  "frames": [
+   {
+    "x": 83,
+    "y": 77,
+    "w": 236,
+    "h": 330,
+    "pivotX": 101,
+    "pivotY": 179
+   },
+   {
+    "x": 497,
+    "y": 47,
+    "w": 226,
+    "h": 359,
+    "pivotX": 91,
+    "pivotY": 181
+   },
+   {
+    "x": 919,
+    "y": 18,
+    "w": 209,
+    "h": 348,
+    "pivotX": 89,
+    "pivotY": 186
+   },
+   {
+    "x": 68,
+    "y": 433,
+    "w": 274,
+    "h": 345,
+    "pivotX": 100,
+    "pivotY": 179
+   },
+   {
+    "x": 439,
+    "y": 437,
+    "w": 357,
+    "h": 320,
+    "pivotX": 117,
+    "pivotY": 167
+   },
+   {
+    "x": 835,
+    "y": 447,
+    "w": 415,
+    "h": 307,
+    "pivotX": 109,
+    "pivotY": 165
+   },
+   {
+    "x": 46,
+    "y": 856,
+    "w": 364,
+    "h": 333,
+    "pivotX": 122,
+    "pivotY": 180
+   },
+   {
+    "x": 495,
+    "y": 857,
+    "w": 211,
+    "h": 333,
+    "pivotX": 97,
+    "pivotY": 171
+   },
+   {
+    "x": 901,
+    "y": 894,
+    "w": 229,
+    "h": 349,
+    "pivotX": 99,
+    "pivotY": 182
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "S1",
+  "file": "sprites/VICTOR_S1.png",
+  "title": "\u97f3\u901f\u88c2\u7a7a\u6ce2",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 67,
+    "y": 17,
+    "w": 288,
+    "h": 397,
+    "pivotX": 141,
+    "pivotY": 385
+   },
+   {
+    "x": 478,
+    "y": 18,
+    "w": 314,
+    "h": 396,
+    "pivotX": 150,
+    "pivotY": 384
+   },
+   {
+    "x": 893,
+    "y": 19,
+    "w": 312,
+    "h": 395,
+    "pivotX": 155,
+    "pivotY": 383
+   },
+   {
+    "x": 56,
+    "y": 439,
+    "w": 306,
+    "h": 388,
+    "pivotX": 148,
+    "pivotY": 376
+   },
+   {
+    "x": 457,
+    "y": 436,
+    "w": 340,
+    "h": 392,
+    "pivotX": 163,
+    "pivotY": 380
+   },
+   {
+    "x": 881,
+    "y": 434,
+    "w": 348,
+    "h": 394,
+    "pivotX": 171,
+    "pivotY": 382
+   },
+   {
+    "x": 16,
+    "y": 851,
+    "w": 387,
+    "h": 395,
+    "pivotX": 188,
+    "pivotY": 383
+   },
+   {
+    "x": 463,
+    "y": 853,
+    "w": 341,
+    "h": 393,
+    "pivotX": 157,
+    "pivotY": 381
+   },
+   {
+    "x": 885,
+    "y": 852,
+    "w": 331,
+    "h": 393,
+    "pivotX": 159,
+    "pivotY": 381
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "S2",
+  "file": "sprites/VICTOR_S2.png",
+  "title": "\u9583\u5149\u7ffb\u6708\u8e22",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 66,
+    "y": 79,
+    "w": 288,
+    "h": 328,
+    "pivotX": 142,
+    "pivotY": 316
+   },
+   {
+    "x": 486,
+    "y": 97,
+    "w": 265,
+    "h": 310,
+    "pivotX": 134,
+    "pivotY": 298
+   },
+   {
+    "x": 901,
+    "y": 47,
+    "w": 303,
+    "h": 360,
+    "pivotX": 147,
+    "pivotY": 348
+   },
+   {
+    "x": 87,
+    "y": 447,
+    "w": 292,
+    "h": 392,
+    "pivotX": 113,
+    "pivotY": 380
+   },
+   {
+    "x": 487,
+    "y": 406,
+    "w": 266,
+    "h": 433,
+    "pivotX": 117,
+    "pivotY": 421
+   },
+   {
+    "x": 887,
+    "y": 425,
+    "w": 324,
+    "h": 294,
+    "pivotX": 113,
+    "pivotY": 359
+   },
+   {
+    "x": 64,
+    "y": 879,
+    "w": 303,
+    "h": 212,
+    "pivotX": 140,
+    "pivotY": 277
+   },
+   {
+    "x": 484,
+    "y": 929,
+    "w": 247,
+    "h": 315,
+    "pivotX": 128,
+    "pivotY": 303
+   },
+   {
+    "x": 877,
+    "y": 846,
+    "w": 299,
+    "h": 397,
+    "pivotX": 147,
+    "pivotY": 385
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "S3",
+  "file": "sprites/VICTOR_S3.png",
+  "title": "\u771f\u7a7a\u5203\u76fe",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 71,
+    "y": 15,
+    "w": 280,
+    "h": 398,
+    "pivotX": 137,
+    "pivotY": 386
+   },
+   {
+    "x": 485,
+    "y": 16,
+    "w": 281,
+    "h": 397,
+    "pivotX": 139,
+    "pivotY": 385
+   },
+   {
+    "x": 898,
+    "y": 15,
+    "w": 287,
+    "h": 398,
+    "pivotX": 146,
+    "pivotY": 386
+   },
+   {
+    "x": 62,
+    "y": 434,
+    "w": 292,
+    "h": 397,
+    "pivotX": 146,
+    "pivotY": 385
+   },
+   {
+    "x": 451,
+    "y": 433,
+    "w": 334,
+    "h": 398,
+    "pivotX": 169,
+    "pivotY": 386
+   },
+   {
+    "x": 880,
+    "y": 435,
+    "w": 316,
+    "h": 396,
+    "pivotX": 164,
+    "pivotY": 384
+   },
+   {
+    "x": 48,
+    "y": 852,
+    "w": 318,
+    "h": 397,
+    "pivotX": 160,
+    "pivotY": 385
+   },
+   {
+    "x": 474,
+    "y": 852,
+    "w": 300,
+    "h": 398,
+    "pivotX": 150,
+    "pivotY": 386
+   },
+   {
+    "x": 896,
+    "y": 852,
+    "w": 296,
+    "h": 397,
+    "pivotX": 148,
+    "pivotY": 385
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "S4",
+  "file": "sprites/VICTOR_S4.png",
+  "title": "\u5341\u5b57\u97f3\u7206\u6ce2",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 72,
+    "y": 10,
+    "w": 277,
+    "h": 409,
+    "pivotX": 136,
+    "pivotY": 397
+   },
+   {
+    "x": 493,
+    "y": 12,
+    "w": 276,
+    "h": 407,
+    "pivotX": 131,
+    "pivotY": 395
+   },
+   {
+    "x": 912,
+    "y": 17,
+    "w": 276,
+    "h": 402,
+    "pivotX": 132,
+    "pivotY": 390
+   },
+   {
+    "x": 53,
+    "y": 438,
+    "w": 317,
+    "h": 399,
+    "pivotX": 155,
+    "pivotY": 387
+   },
+   {
+    "x": 453,
+    "y": 438,
+    "w": 326,
+    "h": 399,
+    "pivotX": 171,
+    "pivotY": 387
+   },
+   {
+    "x": 857,
+    "y": 430,
+    "w": 365,
+    "h": 406,
+    "pivotX": 187,
+    "pivotY": 394
+   },
+   {
+    "x": 34,
+    "y": 864,
+    "w": 343,
+    "h": 390,
+    "pivotX": 174,
+    "pivotY": 378
+   },
+   {
+    "x": 473,
+    "y": 852,
+    "w": 292,
+    "h": 402,
+    "pivotX": 151,
+    "pivotY": 391
+   },
+   {
+    "x": 914,
+    "y": 848,
+    "w": 280,
+    "h": 406,
+    "pivotX": 130,
+    "pivotY": 395
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "CH",
+  "file": "sprites/VICTOR_CH.png",
+  "title": "\u97f3\u901f\u8d85\u8f09",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 78,
+    "y": 4,
+    "w": 274,
+    "h": 406,
+    "pivotX": 134,
+    "pivotY": 394
+   },
+   {
+    "x": 481,
+    "y": 28,
+    "w": 293,
+    "h": 382,
+    "pivotX": 147,
+    "pivotY": 370
+   },
+   {
+    "x": 894,
+    "y": 47,
+    "w": 299,
+    "h": 363,
+    "pivotX": 150,
+    "pivotY": 351
+   },
+   {
+    "x": 54,
+    "y": 456,
+    "w": 310,
+    "h": 366,
+    "pivotX": 154,
+    "pivotY": 354
+   },
+   {
+    "x": 473,
+    "y": 458,
+    "w": 308,
+    "h": 364,
+    "pivotX": 155,
+    "pivotY": 352
+   },
+   {
+    "x": 890,
+    "y": 453,
+    "w": 311,
+    "h": 369,
+    "pivotX": 154,
+    "pivotY": 357
+   },
+   {
+    "x": 61,
+    "y": 859,
+    "w": 303,
+    "h": 395,
+    "pivotX": 151,
+    "pivotY": 385
+   },
+   {
+    "x": 471,
+    "y": 852,
+    "w": 312,
+    "h": 402,
+    "pivotX": 157,
+    "pivotY": 392
+   },
+   {
+    "x": 896,
+    "y": 859,
+    "w": 300,
+    "h": 395,
+    "pivotX": 148,
+    "pivotY": 385
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "SP1",
+  "file": "sprites/VICTOR_SP1.png",
+  "title": "\u97f3\u7206\u98b6\u98a8",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 78,
+    "y": 11,
+    "w": 275,
+    "h": 402,
+    "pivotX": 134,
+    "pivotY": 390
+   },
+   {
+    "x": 497,
+    "y": 10,
+    "w": 276,
+    "h": 403,
+    "pivotX": 135,
+    "pivotY": 391
+   },
+   {
+    "x": 912,
+    "y": 79,
+    "w": 266,
+    "h": 333,
+    "pivotX": 136,
+    "pivotY": 321
+   },
+   {
+    "x": 54,
+    "y": 460,
+    "w": 298,
+    "h": 356,
+    "pivotX": 150,
+    "pivotY": 344
+   },
+   {
+    "x": 434,
+    "y": 467,
+    "w": 367,
+    "h": 349,
+    "pivotX": 186,
+    "pivotY": 337
+   },
+   {
+    "x": 849,
+    "y": 465,
+    "w": 384,
+    "h": 351,
+    "pivotX": 187,
+    "pivotY": 339
+   },
+   {
+    "x": 26,
+    "y": 869,
+    "w": 369,
+    "h": 377,
+    "pivotX": 182,
+    "pivotY": 365
+   },
+   {
+    "x": 448,
+    "y": 857,
+    "w": 359,
+    "h": 389,
+    "pivotX": 172,
+    "pivotY": 377
+   },
+   {
+    "x": 907,
+    "y": 845,
+    "w": 292,
+    "h": 401,
+    "pivotX": 133,
+    "pivotY": 389
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "SP2",
+  "file": "sprites/VICTOR_SP2.png",
+  "title": "\u5929\u7a7a\u7834\u6ec5\u9583",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 77,
+    "y": 14,
+    "w": 271,
+    "h": 381,
+    "pivotX": 135,
+    "pivotY": 369
+   },
+   {
+    "x": 433,
+    "y": 74,
+    "w": 339,
+    "h": 319,
+    "pivotX": 155,
+    "pivotY": 307
+   },
+   {
+    "x": 837,
+    "y": 67,
+    "w": 403,
+    "h": 317,
+    "pivotX": 183,
+    "pivotY": 305
+   },
+   {
+    "x": 29,
+    "y": 453,
+    "w": 347,
+    "h": 364,
+    "pivotX": 183,
+    "pivotY": 352
+   },
+   {
+    "x": 455,
+    "y": 430,
+    "w": 352,
+    "h": 382,
+    "pivotX": 97,
+    "pivotY": 370
+   },
+   {
+    "x": 839,
+    "y": 417,
+    "w": 389,
+    "h": 374,
+    "pivotX": 181,
+    "pivotY": 391
+   },
+   {
+    "x": 55,
+    "y": 980,
+    "w": 275,
+    "h": 246,
+    "pivotX": 145,
+    "pivotY": 234
+   },
+   {
+    "x": 449,
+    "y": 843,
+    "w": 301,
+    "h": 323,
+    "pivotX": 167,
+    "pivotY": 365
+   },
+   {
+    "x": 850,
+    "y": 825,
+    "w": 374,
+    "h": 385,
+    "pivotX": 158,
+    "pivotY": 415
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "STRIKE",
+  "file": "sprites/VICTOR_STRIKE.png",
+  "title": "\u8ecd\u5f0f\u7a81\u9032\u62f3",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 78,
+    "y": 10,
+    "w": 269,
+    "h": 408,
+    "pivotX": 134,
+    "pivotY": 396
+   },
+   {
+    "x": 483,
+    "y": 26,
+    "w": 277,
+    "h": 391,
+    "pivotX": 137,
+    "pivotY": 379
+   },
+   {
+    "x": 899,
+    "y": 26,
+    "w": 257,
+    "h": 392,
+    "pivotX": 129,
+    "pivotY": 380
+   },
+   {
+    "x": 19,
+    "y": 439,
+    "w": 374,
+    "h": 378,
+    "pivotX": 185,
+    "pivotY": 366
+   },
+   {
+    "x": 413,
+    "y": 439,
+    "w": 414,
+    "h": 377,
+    "pivotX": 179,
+    "pivotY": 365
+   },
+   {
+    "x": 840,
+    "y": 456,
+    "w": 409,
+    "h": 360,
+    "pivotX": 164,
+    "pivotY": 348
+   },
+   {
+    "x": 19,
+    "y": 865,
+    "w": 346,
+    "h": 389,
+    "pivotX": 173,
+    "pivotY": 379
+   },
+   {
+    "x": 472,
+    "y": 850,
+    "w": 254,
+    "h": 404,
+    "pivotX": 136,
+    "pivotY": 393
+   },
+   {
+    "x": 910,
+    "y": 847,
+    "w": 279,
+    "h": 407,
+    "pivotX": 138,
+    "pivotY": 396
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "KNEE",
+  "file": "sprites/VICTOR_KNEE.png",
+  "title": "\u6230\u8853\u98db\u819d",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1.02,
+  "frames": [
+   {
+    "x": 80,
+    "y": 15,
+    "w": 254,
+    "h": 392,
+    "pivotX": 124,
+    "pivotY": 380
+   },
+   {
+    "x": 496,
+    "y": 49,
+    "w": 245,
+    "h": 356,
+    "pivotX": 124,
+    "pivotY": 344
+   },
+   {
+    "x": 891,
+    "y": 60,
+    "w": 281,
+    "h": 346,
+    "pivotX": 145,
+    "pivotY": 334
+   },
+   {
+    "x": 102,
+    "y": 439,
+    "w": 226,
+    "h": 359,
+    "pivotX": 110,
+    "pivotY": 365
+   },
+   {
+    "x": 502,
+    "y": 424,
+    "w": 242,
+    "h": 342,
+    "pivotX": 122,
+    "pivotY": 380
+   },
+   {
+    "x": 918,
+    "y": 424,
+    "w": 306,
+    "h": 305,
+    "pivotX": 114,
+    "pivotY": 380
+   },
+   {
+    "x": 91,
+    "y": 859,
+    "w": 242,
+    "h": 346,
+    "pivotX": 117,
+    "pivotY": 369
+   },
+   {
+    "x": 461,
+    "y": 870,
+    "w": 293,
+    "h": 371,
+    "pivotX": 147,
+    "pivotY": 359
+   },
+   {
+    "x": 913,
+    "y": 850,
+    "w": 257,
+    "h": 392,
+    "pivotX": 127,
+    "pivotY": 380
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "REVERSE",
+  "file": "sprites/VICTOR_REVERSE.png",
+  "title": "\u9006\u5411\u8ff4\u65cb\u8e22",
+  "sourceFacing": "right",
+  "anchor": "ground",
+  "scale": 1.01,
+  "frames": [
+   {
+    "x": 72,
+    "y": 13,
+    "w": 278,
+    "h": 400,
+    "pivotX": 132,
+    "pivotY": 388
+   },
+   {
+    "x": 491,
+    "y": 19,
+    "w": 306,
+    "h": 394,
+    "pivotX": 129,
+    "pivotY": 382
+   },
+   {
+    "x": 923,
+    "y": 19,
+    "w": 270,
+    "h": 394,
+    "pivotX": 117,
+    "pivotY": 382
+   },
+   {
+    "x": 81,
+    "y": 436,
+    "w": 264,
+    "h": 391,
+    "pivotX": 127,
+    "pivotY": 379
+   },
+   {
+    "x": 454,
+    "y": 433,
+    "w": 368,
+    "h": 391,
+    "pivotX": 138,
+    "pivotY": 379
+   },
+   {
+    "x": 893,
+    "y": 429,
+    "w": 299,
+    "h": 393,
+    "pivotX": 107,
+    "pivotY": 381
+   },
+   {
+    "x": 101,
+    "y": 851,
+    "w": 206,
+    "h": 397,
+    "pivotX": 79,
+    "pivotY": 385
+   },
+   {
+    "x": 475,
+    "y": 855,
+    "w": 291,
+    "h": 392,
+    "pivotX": 141,
+    "pivotY": 380
+   },
+   {
+    "x": 910,
+    "y": 851,
+    "w": 277,
+    "h": 399,
+    "pivotX": 130,
+    "pivotY": 387
+   }
+  ]
+ },
+ {
+  "type": "fighter",
+  "loop": false,
+  "id": "AIR_THROW",
+  "file": "sprites/VICTOR_AIR_THROW.png",
+  "title": "\u7a7a\u4e2d\u5236\u58d3\u6454",
+  "sourceFacing": "right",
+  "anchor": "air",
+  "scale": 0.97,
+  "frames": [
+   {
+    "x": 91,
+    "y": 12,
+    "w": 225,
+    "h": 372,
+    "pivotX": 81,
+    "pivotY": 196
+   },
+   {
+    "x": 497,
+    "y": 15,
+    "w": 305,
+    "h": 376,
+    "pivotX": 79,
+    "pivotY": 197
+   },
+   {
+    "x": 926,
+    "y": 25,
+    "w": 292,
+    "h": 364,
+    "pivotX": 82,
+    "pivotY": 187
+   },
+   {
+    "x": 90,
+    "y": 443,
+    "w": 221,
+    "h": 362,
+    "pivotX": 82,
+    "pivotY": 189
+   },
+   {
+    "x": 485,
+    "y": 436,
+    "w": 234,
+    "h": 360,
+    "pivotX": 99,
+    "pivotY": 196
+   },
+   {
+    "x": 927,
+    "y": 434,
+    "w": 233,
+    "h": 378,
+    "pivotX": 109,
+    "pivotY": 202
+   },
+   {
+    "x": 82,
+    "y": 858,
+    "w": 256,
+    "h": 387,
+    "pivotX": 78,
+    "pivotY": 190
+   },
+   {
+    "x": 490,
+    "y": 859,
+    "w": 307,
+    "h": 389,
+    "pivotX": 86,
+    "pivotY": 189
+   },
+   {
+    "x": 934,
+    "y": 848,
+    "w": 223,
+    "h": 368,
+    "pivotX": 82,
+    "pivotY": 196
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": true,
+  "id": "FX01",
+  "file": "fx/VICTOR_FX01.png",
+  "title": "\u97f3\u901f\u88c2\u7a7a\u6ce2\u98db\u884c",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 205,
+    "pivotY": 216
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 198,
+    "pivotY": 215
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 195,
+    "pivotY": 215
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 201,
+    "pivotY": 215
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 197,
+    "pivotY": 215
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 197,
+    "pivotY": 216
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 205,
+    "pivotY": 219
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 203,
+    "pivotY": 218
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 202,
+    "pivotY": 217
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": false,
+  "id": "FX02",
+  "file": "fx/VICTOR_FX02.png",
+  "title": "\u97f3\u901f\u88c2\u7a7a\u6ce2\u547d\u4e2d",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 213,
+    "pivotY": 207
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 208,
+    "pivotY": 205
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 210,
+    "pivotY": 205
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 198,
+    "pivotY": 200
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 208,
+    "pivotY": 196
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 210,
+    "pivotY": 200
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 203,
+    "pivotY": 204
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 200,
+    "pivotY": 211
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 218,
+    "pivotY": 212
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": false,
+  "id": "FX03",
+  "file": "fx/VICTOR_FX03.png",
+  "title": "\u7ffb\u6708\u8e22\u6708\u7259\u5149\u5203",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 209
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": true,
+  "id": "FX04",
+  "file": "fx/VICTOR_FX04.png",
+  "title": "\u771f\u7a7a\u5203\u76fe\u65cb\u8f49",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 212,
+    "pivotY": 205
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 203,
+    "pivotY": 206
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 196,
+    "pivotY": 206
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 224,
+    "pivotY": 207
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 207,
+    "pivotY": 207
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 195,
+    "pivotY": 207
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 221,
+    "pivotY": 208
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 207,
+    "pivotY": 209
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 188,
+    "pivotY": 208
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": true,
+  "id": "FX05",
+  "file": "fx/VICTOR_FX05.png",
+  "title": "\u5341\u5b57\u97f3\u7206\u6ce2\u98db\u884c",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 214,
+    "pivotY": 207
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 203,
+    "pivotY": 207
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 195,
+    "pivotY": 208
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 202,
+    "pivotY": 208
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 202,
+    "pivotY": 208
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 202,
+    "pivotY": 208
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 211,
+    "pivotY": 208
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 205
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 206
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": true,
+  "id": "FX06",
+  "file": "fx/VICTOR_FX06.png",
+  "title": "\u97f3\u7206\u98b6\u98a8\u65cb\u8f49",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 207,
+    "pivotY": 204
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 205
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 209,
+    "pivotY": 205
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 210,
+    "pivotY": 205
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 206,
+    "pivotY": 205
+   },
+   {
+    "x": 836,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 203,
+    "pivotY": 206
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 205,
+    "pivotY": 207
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 205,
+    "pivotY": 208
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 206,
+    "pivotY": 208
+   }
+  ]
+ },
+ {
+  "type": "effect",
+  "loop": false,
+  "id": "FX07",
+  "file": "fx/VICTOR_FX07.png",
+  "title": "\u7d42\u7d50\u7206\u70b8",
+  "sourceFacing": "right",
+  "anchor": "center",
+  "scale": 1,
+  "frames": [
+   {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 214,
+    "pivotY": 210
+   },
+   {
+    "x": 418,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 206,
+    "pivotY": 210
+   },
+   {
+    "x": 836,
+    "y": 0,
+    "w": 418,
+    "h": 418,
+    "pivotX": 197,
+    "pivotY": 211
+   },
+   {
+    "x": 0,
+    "y": 418,
+    "w": 418,
+    "h": 418,
+    "pivotX": 210,
+    "pivotY": 200
+   },
+   {
+    "x": 418,
+    "y": 418,
+    "w": 416,
+    "h": 418,
+    "pivotX": 207,
+    "pivotY": 192
+   },
+   {
+    "x": 834,
+    "y": 418,
+    "w": 420,
+    "h": 418,
+    "pivotX": 199,
+    "pivotY": 197
+   },
+   {
+    "x": 0,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 211,
+    "pivotY": 195
+   },
+   {
+    "x": 418,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 211,
+    "pivotY": 198
+   },
+   {
+    "x": 836,
+    "y": 836,
+    "w": 418,
+    "h": 418,
+    "pivotX": 196,
+    "pivotY": 198
+   }
+  ]
+ }
+]

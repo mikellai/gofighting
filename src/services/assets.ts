@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { CharId } from '../core/types';
-import { CHAR_IDS } from '../data/moves';
+import { CHAR_IDS, CHARS } from '../data/moves';
 import { isTide } from '../data/tide';
 import type { Stage, StageId } from './stages.mjs';
 import { mergeSpecials, pages } from './specials';
@@ -36,6 +36,8 @@ export interface SpecialsManifest {
   throws?: SpecialSheet;
   /** 六鍵角色的指令技姿勢（tools/art/painted/kenji6.py），再接在 throws 之後 */
   arts?: SpecialSheet;
+  /** 連打演出中守方輪流播放的受擊圖（tools/art/painted/hits.py），接在最後；動作名為 combo-hit */
+  hits?: SpecialSheet;
   scale: number; textures: Record<Pal, string>;
   rects: [number, number, number, number][]; pivots: [number, number][];
   /** base：改用基本圖集同名動作的第一格 */
@@ -56,12 +58,19 @@ let fx: FxManifest = { scale: 1, frames: {} };
 const specials: Partial<Record<CharId, SpecialsManifest>> = {};
 /** KENJI 蒼雷彈本體，取自招式圖 */
 export const PULSE_TEX = 'pulse';
+/** RIN 紫月氣功彈本體，取自招式圖 */
+export const MOON_TEX = 'moon';
+/** REX 烈焰氣功彈本體，取自招式圖 */
+export const FLAME_TEX = 'flame';
+/** VICTOR 的七組特效：每列一組、每組九格 */
+export const SONIC_TEX = 'sonic', SONIC_CELL = 300;
+/** 六鍵角色的飛行物：只在該角色出場時載入 */
+const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp']] as const;
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
-/** REX 蒼雷穿波、RIN 碧潮輪的主體（素材包原圖） */
+/** 舊版氣功波的主體；目前沒有角色使用，不再載入 */
 export const waveTex = (c: CharId): string => `wave_${c}`;
-const hasWave = (c: CharId): boolean => c === 'rex' || c === 'rin';
-const hasSuperFx = (c: CharId): boolean => c !== 'kenji' && !isTide(c);
+const hasSuperFx = (c: CharId): boolean => CHARS[c].layout !== 'sixKey' && !isTide(c);
 /** 對戰場景底圖（1672×941 原圖） */
 export const mapTex = (id: StageId): string => `map_${id}`;
 export const charFxTex = (c: CharId): string => `charfx_${c}`;
@@ -136,15 +145,16 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   for (const k of scene.textures.getTextureKeys()) if (/^(fighter|charfx|super|wave|vfx_bit|vfx_wave|tide)_/.test(k) && !keep.has(k)) scene.textures.remove(k);
   for (const c of new Set(need.map(([x]) => x))) if (specials[c] && !scene.textures.exists(charFxTex(c))) scene.load.image(charFxTex(c), `specials/${specials[c].fxTexture}`);
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
-  for (const [c] of need) if (hasWave(c) && !scene.textures.exists(waveTex(c))) scene.load.image(waveTex(c), `fx/waves/${c}.png`);
-  if (!need.some(([c]) => c === 'kenji')) { if (scene.textures.exists(PULSE_TEX)) scene.textures.remove(PULSE_TEX); }
-  else if (!scene.textures.exists(PULSE_TEX)) scene.load.image(PULSE_TEX, 'specials/kenji_pulse.webp');
+  for (const [who, key, file] of ORBS) {
+    if (!need.some(([c]) => c === who)) { if (scene.textures.exists(key)) scene.textures.remove(key); }
+    else if (!scene.textures.exists(key)) { if (key === SONIC_TEX) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
+  }
   for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
 }
 /** 圖集載入後切出影格；缺檔時改用替代圖。 */
 export function finalizeFighters(scene: Phaser.Scene, need: readonly (readonly [CharId, Pal])[]): void {
   const tex = scene.textures;
-  for (const k of [PULSE_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c), ...(isTide(c) ? tideFxNames(c).map(tideFx) : [])])]) if (tex.exists(k)) sample(tex.get(k));
+  for (const k of [PULSE_TEX, MOON_TEX, FLAME_TEX, ...need.flatMap(([c]) => [superTex(c), waveTex(c), ...(isTide(c) ? tideFxNames(c).map(tideFx) : [])])]) if (tex.exists(k)) sample(tex.get(k));
   for (const [c, p] of need) {
     let m = manifestOf(c), n = Math.max(1, pages(m, p).length); const base = baseManifest(scene, c);
     // 只缺必殺圖集時退回基本圖集，仍可對戰

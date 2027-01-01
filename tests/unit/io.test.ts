@@ -1,3 +1,4 @@
+import { isSix } from '../../src/core/arts';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACTIONS, assignKey, assignPad, BACKUP_KEY, defaultPad, defaults, keyConflict, loadSettings, parseSettings, type Settings } from '../../src/services/settings';
@@ -127,6 +128,13 @@ describe('觸控簡易模式', () => {
     expect([tap('S1'), tap('S1', 0, 40), tap('S1', 0, -40)]).toEqual([[Btn.S1 | Btn.MP], [Btn.S1 | Btn.LP], [Btn.S1 | Btn.HP]]); expect([tap('S3'), tap('S3', 0, 40), tap('S3', 0, -40)]).toEqual([[Btn.S3 | Btn.MK], [Btn.S3 | Btn.LK], [Btn.S3 | Btn.HK]]);
   });
   it('S4、CH 從按下起持續到放開', () => { for (const [k, m] of [['S4', Btn.S4 | Btn.MP], ['CH', Btn.CH | Btn.MP]] as const) { const o = run((p) => p.down(1, k), 40, { 20: (p) => p.end(1) }); expect(o.slice(0, 20)).toEqual(Array(20).fill(m)); expect(o.slice(20)).toEqual(Array(20).fill(0)); } });
+  it('RIN：連環腿、旋風腿、昇月踢送腳鍵，S4 不必按住；EX 為兩顆腳', () => {
+    const rin = (f: (p: SimplePad) => void, at: Record<number, (p: SimplePad) => void>): number[] => presses(run((p) => { p.style = { kicks: ['S2', 'S3', 'S4'], holds: [] }; f(p); }, 40, at));
+    for (const k of ['S2', 'S3', 'S4'] as const) {
+      expect([0, 40, -40].map((dy) => rin((p) => p.down(1, k), { 2: (p) => p.move(1, 0, dy), 5: (p) => p.end(1) }))).toEqual([[Btn[k] | Btn.MK], [Btn[k] | Btn.LK], [Btn[k] | Btn.HK]]);
+      expect(rin((p) => { p.down(1, k); p.down(2, 'P'); }, { 6: (p) => { p.end(1); p.end(2); } })).toEqual([Btn[k] | Btn.LK | Btn.MK]);
+    }
+  });
   it('SP：第 17 步放開為超必殺一，按住到第 18 步為超必殺二，放開不再觸發', () => {
     expect(presses(run((p) => p.down(1, 'SP'), 60, { [SP_HOLD - 1]: (p) => p.end(1) }))).toEqual([Btn.SP | Btn.LP]);
     const o = run((p) => p.down(1, 'SP'), 60, { 40: (p) => p.end(1) }); expect(o.findIndex(Boolean)).toBe(SP_HOLD); expect(presses(o)).toEqual([Btn.SP | Btn.LK]);
@@ -140,18 +148,18 @@ describe('觸控簡易模式', () => {
 
 describe('必殺技素材與判定時間', () => {
   type Pack = { moves: Record<string, { name: string; command: string | null; phaseTicks: number[] | null }>; fx: { ticks: Record<string, number[]> }; animations: Record<string, { ticks: number }[]> };
-  for (const c of PAINTED.filter((x) => x !== 'kenji')) it(`${c} 名稱、指令與三階段步數符合素材包，動畫步數等於出招時間`, () => {
+  for (const c of PAINTED.filter((x) => !isSix(x))) it(`${c} 名稱、指令與三階段步數符合素材包，動畫步數等於出招時間`, () => {
     const pack = read<Pack>(`provide_data/Breakwater_Specials_PNG/${c}/specials.json`), m = merged(c), sp = read<SpecialsManifest>(`public/assets/specials/${c}.json`);
     for (const k of ['special1', 'special2', 'special3', 'super']) {
       const mv = CHARS[c].moves[`${c}_${k}`], q = pack.moves[k], a = m.anims[mv.id];
       // 五人依 Breakwater_Supers：起效步取自 supers.mjs，全長取自 timing.json
       const area = mv.area && AREA[mv.area], last = mv.area && read<Record<string, { frames: { at: number; ticks: number }[] }>>('provide_data/Breakwater_Supers/timing.json')[mv.area].frames.at(-1)!;
       const ticks = area && last ? [area.start, mv.active, last.at + last.ticks - area.start - mv.active] : q.phaseTicks;
-      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { pulse: '', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪', fan: '', quake: '' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
+      expect([mv.name, mv.command, [mv.startup, mv.active, mv.recovery]]).toEqual([mv.projectile ? { pulse: '', moon: '', flame: '', sonic: '', cross: '', shield: '', thunder: '破浪拳・蒼雷穿波', tide: '回風架・碧潮輪', fan: '', quake: '' }[mv.projectile] : area ? area.name : q.name, q.command, ticks]);
       const sum = (ph: string): number => a.frames.filter((f) => f.phase === ph).reduce((n, f) => n + f.ticks, 0);
       expect(['s', 'a', 'r'].map(sum), mv.id).toEqual(ticks);
-      // 多段招式每一段都要換一張圖；RIN 的迴天舞依素材包時間表，後兩段同為旋踢
-      if (mv.hits.length > 1) expect(new Set(mv.hits.map((h) => frameAt(a, mv.startup + h.from - 1))).size).toBe(mv.id === 'rin_super' ? 3 : mv.hits.length);
+      // 多段招式每一段都要換一張圖
+      if (mv.hits.length > 1) expect(new Set(mv.hits.map((h) => frameAt(a, mv.startup + h.from - 1))).size).toBe(mv.hits.length);
     }
     expect(m.anims.win.frames.map((f) => f.ticks)).toEqual(pack.animations.victory.map((f) => f.ticks)); expect(m.anims.win.loop).toBe(false);
     for (const k of ['hit', 'superHit']) expect(sp.fx[k].map((f) => f.ticks)).toEqual(pack.fx.ticks[k]);
@@ -182,7 +190,7 @@ describe('素材清單', () => {
   });
   for (const c of PAINTED) it(`${c} 專屬摔技：六張圖依 frames.json 的錨點與倍率，維持原圖解析度`, () => {
     type Rec = { width: number; height: number; pivotX: number; pivotY: number; scale: number; nativeFacing: string };
-    const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - (c === 'kenji' ? 2 : 1);      // KENJI 之後還有一頁六鍵招式
+    const src = read<Record<string, Record<string, Rec>>>('provide_data/1229/Breakwater_Signature_Throws/frames.json')[c], m = merged(c), page = m.textures.p1.length - (c === 'rex' || c === 'victor' ? 2 : isSix(c) ? 3 : 1);      // 六鍵角色之後還有招式與連打受擊各一頁；REX、VICTOR 沒有連打受擊圖
     for (let i = 0; i < 6; i++) {
       const q = src[`throw-${i}`], f = m.anims[`throw-${i}`].frames[0].f; expect(q.nativeFacing).toBe('right');
       expect(m.rects[f].slice(2)).toEqual([q.width, q.height, page]); expect(m.pivots[f]).toEqual([q.pivotX, q.pivotY]);
@@ -191,13 +199,13 @@ describe('素材清單', () => {
     }
   });
   for (const c of PAINTED) it(`${c} 動畫齊全且每招三階段皆有影格`, () => {
-    const m = merged(c);
+    const m = merged(c); if (CHARS[c].wallJump) expect(m.anims.wall).toBeDefined();
     for (const p of Object.values(m.textures).flat()) expect(existsSync(`public/assets/${p.includes('/') ? p : `fighters/${p}`}`), p).toBe(true);
     expect(m.pivots).toHaveLength(m.rects.length); for (const a of Object.values(m.anims)) for (const f of a.frames) expect(m.rects[f.f]).toBeDefined();
     for (const n of ['idle', 'walkF', 'walkB', 'crouch', 'guard', 'crouchGuard', 'guardHit', 'crouchGuardHit', 'land', 'dash', 'backdash', 'hitCrouch', 'jump', 'airhit', 'down', 'wakeup', 'win', 'hitHigh', 'hitLow']) expect(m.anims[n]).toBeDefined();
     expect(m.anims.idle.frames.map((f) => f.ticks)).toEqual(Array(8).fill(6));
     for (const mv of Object.values(CHARS[c].moves)) {
-      const a = m.anims[mv.anim ?? mv.id]; expect(a, mv.id).toBeDefined(); if (mv.rush) { expect(a.frames).toHaveLength(9); for (const k of mv.rush.track) expect(a.frames[k[1]]).toBeDefined(); continue; }
+      const a = m.anims[mv.anim ?? mv.id]; expect(a, mv.id).toBeDefined(); if (mv.rush) { for (const k of mv.rush.track) expect(a.frames[k[1]]).toBeDefined(); continue; }
       for (let t = 1; t <= mv.startup + mv.active + mv.recovery; t++) {
         const f = a.frames[attackFrame(a, mv.startup, mv.active, mv.recovery, t)];
         expect(f.phase, `${mv.id}@${t}`).toBe(t <= mv.startup ? 's' : t <= mv.startup + mv.active ? 'a' : 'r');
