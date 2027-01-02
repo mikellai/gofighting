@@ -14,6 +14,8 @@ const DEEP = 0x1f7f8c, MAIN = 0x5fe0e8, PALE = 0xe8fffb, TINTS = [0xffffff, PALE
 const FX = { slash: 0, cleave: 1, twister: 2, burst: 3, rise: 4, crack: 5, spark: 6, rage: 7, wave: 8, cross: 9, line: 10 } as const, N = 9, CELL = 148.2;
 /** 刀身 76% 處：素材的特效定位點 */
 const ANCHOR = 0.76, RAGE_SCALE = 1.15, RAGE_TINT = 0xffb46a;
+/** 海浪劍氣：從刀前起浪並往前推進；浪尾（原圖左緣約在半寬的 0.9）與 NAGI 至少相隔這麼遠 */
+const WAVE = { gap: 18, push: 2.6, size: [0.9, 1.05, 1.25] } as const, waveX = (w: number): number => WAVE.gap + w * 0.45;
 const rnd = Phaser.Math.FloatBetween;
 /** 刀光朝向：原圖彎月由左上到右下、凸面在左下。down 翻成前方下劈，up 翻成由下往上撩 */
 const TURN = { down: { rot: Math.PI / 2, flipY: true, ox: -0.12, oy: -0.08 }, up: { rot: -Math.PI / 2, flipY: false, ox: -0.06, oy: 0.1 }, flat: { rot: 0, flipY: false, ox: -0.06, oy: -0.04 }, rise: { rot: 0, flipY: false, ox: -0.2, oy: -0.04 } } as const;
@@ -24,8 +26,8 @@ const SLASH: Readonly<Record<string, readonly [row: number, turn: Turn, size: nu
   nagi_thrust: [FX.slash, 'flat', 0.8], nagi_ebb: [FX.slash, 'flat', 0.9], '5HP': [FX.cleave, 'down', 0.95], jHP: [FX.cleave, 'down', 0.9], '2HP': [FX.cleave, 'up', 0.95], nagi_crash: [FX.cleave, 'down', 1.05],
 };
 interface Put { tex: string; frame?: number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; flipY?: boolean; add?: boolean }
-/** blade：出招期間跟著刀身定位點，之後留在角色身上；who：跟著角色；其餘固定在世界座標 */
-interface Once { row: number; x: number; y: number; w: number; dir: 1 | -1; t: number; life: number; turn: Turn | null; who?: 0 | 1; blade?: number; tint?: number }
+/** push：每步往前推進的距離，且不會退到 who 身上；blade：出招期間跟著刀身定位點，之後留在角色身上；who：跟著角色；其餘固定在世界座標 */
+interface Once { row: number; x: number; y: number; w: number; dir: 1 | -1; t: number; life: number; turn: Turn | null; who?: 0 | 1; blade?: number; tint?: number; push?: number }
 
 /** NAGI 的十一組素材特效與怒濤演出。只有龍捲與怒濤會循環，其餘由招式步數或命中事件各觸發一次；不參與任何判定。 */
 export class TorrentView {
@@ -66,7 +68,7 @@ export class TorrentView {
 
   tick(s: MatchState): void {
     this.t++; let want = 0; const live = s.hitstop === 0 && s.freeze === 0;
-    if (s.hitstop === 0) { for (const o of this.once) o.t++; this.once = this.once.filter((o) => o.t < o.life && !(o.blade !== undefined && o.t < 3 && s.f[o.who!].attackId !== o.blade)); }
+    if (s.hitstop === 0) { for (const o of this.once) { o.t++; if (o.push) { o.x += o.push * o.dir; const min = s.f[o.who!].x + waveX(o.w) * o.dir; if ((o.x - min) * o.dir < 0) o.x = min; } } this.once = this.once.filter((o) => o.t < o.life && !(o.blade !== undefined && o.t < 3 && s.f[o.who!].attackId !== o.blade)); }
     const now = new Set<string>();
     for (const q of s.shots) if (q.kind === 'torrent') { const id = `${q.by ?? q.owner}:${q.atk}`; now.add(id); this.seen.set(id, { x: q.x, y: GROUND_Y + q.y, w: q.move.endsWith('_ex') ? NAGI_TORRENT.ex : 1, dir: q.dir }); }
     for (const [id, q] of this.seen) if (!now.has(id)) { this.seen.delete(id); if (q.x > -20 && q.x < 788) { this.play(FX.burst, q.x, q.y, q.w, q.dir); this.fx.sparkle(q.x, q.y, 16, 5, TINTS, 16); } }
@@ -85,7 +87,7 @@ export class TorrentView {
       if ((id === 's2' || id === 's3') && hit) at(FX.rise, m.art!.ver === 'EX' ? 1.15 : m.art!.ver === 'H' ? 1.05 : 0.95, 'rise', 18);
       if (id === 's4' && m.lift && k === m.lift.to) { const e = edgeNow(f); this.play(FX.crack, e ? e.bx : f.x + 70 * f.facing, GROUND_Y - 40, m.art!.ver === 'EX' ? 1.1 : 0.9, f.facing); this.fx.gust(f.x + 60 * f.facing, 10, 3.4); this.shake.hit(4, 11); }
       if (m.focus && k <= m.startup) { this.fx.inhale(f.x, GROUND_Y + f.y - 70, 1, 30, 90, 16, RAGE); if (k % 12 === 0) this.ring(f.x, GROUND_Y - 2, 30, 110, 16, RAGE[1], 0.2); }
-      if (m.id === 'nagi_sp1') { const w = SP1_WAVES.indexOf(k as 15); if (w >= 0) { this.play(FX.wave, f.x + (74 + w * 10) * f.facing, GROUND_Y - 58 - w * 6, 1 + w * 0.15, f.facing, 20); this.fx.gust(f.x + 70 * f.facing, 6, 3); } }
+      if (m.id === 'nagi_sp1') { const w = SP1_WAVES.indexOf(k as 15); if (w >= 0) { const z = WAVE.size[w]; this.play(FX.wave, f.x + waveX(CELL * z) * f.facing, GROUND_Y + 4 - CELL * z * 0.42, z, f.facing, 22, { who: i, push: WAVE.push }); this.fx.gust(f.x + 70 * f.facing, 6, 3); } }
       if (m.rush) {
         const y = GROUND_Y + foe.y - 72;
         if (SP2_FX.cross.includes(k as 14)) this.play(FX.cross, foe.x, y, 0.95, f.facing, 14);
