@@ -100,7 +100,7 @@ test('KENJI 對 RIN：雙人同時輸入各自的指令，氣彈相撞抵銷；K
 test('RIN 鏡像與四鍵角色：換色載入、返回選角後可再戰', async ({ page: p }) => {
   await open(p, 'versus', 'rin'); await place(p, 300, 460); await freeze(p, 's.phase === "fight"', 'mirror'); await place(p, 350, 410);
   await input(p, QCF, ['Numpad3'], 'rin_s2_h', { who: 1, left: true }); await freeze(p, 's.f[1].move === "rin_s2_h" && s.f[1].moveT > 26', 'mirror-p2'); await idle(p); expect(await get(p, 's.f[0].hp')).toBe(870);
-  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'versus', 'akane'); await place(p, 200, 560); await p.keyboard.press('Numpad5', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].move === '5LP');
+  await p.evaluate(() => __bw.game.scene.getScenes(true)[0].go('Select')); await p.waitForFunction(() => __bw.game.scene.isActive('Select')); await enter(p, 'versus', 'nera'); await place(p, 200, 560); await p.keyboard.press('Numpad5', { delay: 60 }); await p.waitForFunction(() => __bw.game.scene.getScene('Battle').state.f[1].move === '5LP');
   // 離開後不留下 RIN 專用貼圖
   await enter(p, 'training', 'victor', 'stand', 'rex'); expect(await p.evaluate(() => __bw.game.textures.exists('moon'))).toBe(false);
 });

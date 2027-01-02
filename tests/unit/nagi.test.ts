@@ -137,7 +137,7 @@ describe('彈刀、碰撞與反彈', () => {
     const q = parry(5); expect(q.of('parry')[0]).toMatchObject({ who: 0, blade: true }); expect([q.a.hp, q.b.hp, q.of('hit').length]).toEqual([1050, 1050, 0]);
   });
   it('只接刀刃：踢擊、刀柄擊、沒有刀刃資料的角色都接不到；雙方同時彈刀不會互相觸發', () => {
-    for (const m of [MK, LK, R | MK]) for (let w = 0; w < 12; w++) expect(parry(w, m).of('parry')).toHaveLength(0); for (let w = 0; w < 12; w++) expect(parry(w, MP, 'akane').of('parry')).toHaveLength(0);
+    for (const m of [MK, LK, R | MK]) for (let w = 0; w < 12; w++) expect(parry(w, m).of('parry')).toHaveLength(0); for (let w = 0; w < 12; w++) expect(parry(w, MP, 'nera').of('parry')).toHaveLength(0);
     expect(new Duel('nagi', 80, [[R | LP | MP, 1]], [[L | LP | MP, 1]]).run(60).of('parry')).toHaveLength(0);
   });
   it('S1 完整指令加兩拳是 EX，單純前方加兩拳才是彈刀；落空硬直 24 步', () => {
@@ -147,7 +147,7 @@ describe('彈刀、碰撞與反彈', () => {
   it('兩把刀相交：只發生一次、都不扣血、兩人都後退', () => {
     for (const [gap, b] of [[110, MP], [120, MP], [80, HP]] as const) for (const left of [false, true]) { const q = new Duel('nagi', gap, [[b, 1]], [[b, 1]], { left }).run(60); expect(q.of('steel').map((e) => e.kind), `${gap}`).toEqual(['clash']); expect([q.a.hp, q.b.hp]).toEqual([1050, 1050]); expect(Math.abs(q.a.x - q.b.x)).toBeGreaterThan(gap); expect([q.a.state, q.b.state]).toEqual(['idle', 'idle']); }
   });
-  it('四鍵兵器角色沒有刀刃資料，不會碰撞', () => { for (const foe of ['akane', 'nera'] as const) expect(new Duel(foe, 90, [[MP, 1]], [[HP, 1]]).run(60).of('steel')).toHaveLength(0); });
+  it('四鍵兵器角色沒有刀刃資料，不會碰撞', () => { for (const foe of ['hayate', 'nera'] as const) expect(new Duel(foe, 90, [[MP, 1]], [[HP, 1]]).run(60).of('steel')).toHaveLength(0); });
   it('重斬被防會反彈，收招多 8 步；中斬不會', () => {
     for (const [b, id] of [[HP, '5HP'], [R | HP, 'nagi_crash']] as const) {
       const q = new Duel('kenji', 56, [[b, 1]], [[R, 90]]); while (!q.of('block').length) q.run(1); expect(q.of('steel').map((e) => e.kind)).toEqual(['recoil']); expect(q.a.move).toBe('nagi_recoil'); const t = moveOf('nagi', id), at = q.of('block')[0].at; let n = 0; while (q.a.state !== 'idle') { q.run(1); if (q.s.hitstop === 0) n++; }

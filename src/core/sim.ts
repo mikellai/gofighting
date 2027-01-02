@@ -9,7 +9,8 @@ import { runRush, settle } from './rush';
 import { newCharge, trackCharge, turnCharge } from './charge';
 import { newWind, resetWind, trackWind, windWaits } from './wind';
 import { runAirThrows } from './airthrow';
-import { advanceShots, canFire, canReflect, fire, reflect } from './projectiles';
+import { advanceShots, canFire, canReflect, fire, reflect, shotCore } from './projectiles';
+import { birdHits, birdInterrupts, birdReady, birdThreat, birdTouches, moveBirds, newBird, orderBird, type BirdHit } from './bird';
 import { edgeNow, strikeOf, surfOf, sweepHits, sweepMeets, weaponOf } from './weapon';
 import { activeSegment, hitBox, hurtBoxes, invulnerable, isAirborne, pushBox } from './boxes';
 import { intersection, overlaps } from './geometry';
@@ -32,7 +33,7 @@ export function createFighter(char: CharId, x: number, facing: 1 | -1, meter = 0
     comboHits: 0, comboDamage: 0, lastDamage: 0, maxCombo: 0,
     holdKey: 0, guardReady: false, boost: false, boosted: false, pend: null, juggle: 0, wall: false, bounced: false, raw: 0, gained: false,
     hops: 0, walled: false, wallT: 0, wallDir: 1, floor: false, follow: 0, sonic: CHARS[char].arts?.some((a) => a.charge) ? newCharge() : null, wind: CHARS[char].wind ? newWind() : null,
-    ...(CHARS[char].surge && { surge: 0, surgeCool: 0 }), ...(CHARS[char].arts?.some((a) => a.dash) && { run: 99 }),
+    ...(CHARS[char].surge && { surge: 0, surgeCool: 0 }), ...(CHARS[char].arts?.some((a) => a.dash) && { run: 99 }), ...(CHARS[char].bird && { bird: newBird(x, facing) }),
   };
 }
 
@@ -131,6 +132,7 @@ function startMove(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void 
   // 強化倍率在出招時鎖定，途中結束或開始都不影響這一招
   if (m.fury && f.surge) f.power = CHARS[f.char].surge!.rate;
   // 指令完成到出招之間已按住的步數也算進蓄力；集氣則從架式開始算
+  orderBird(f, s.f[1 - who], m);
   if (m.charge) f.charge = b?.age ?? 0;
   if (m.focus) f.charge = 1;
   f.buffer = null;
@@ -157,8 +159,13 @@ function pickArt(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEve
   if (!id || (stance === 'air' && f.airActed)) return null;
   const m = def.moves[id], free = f.boost && !def.overload && m.kind === 'special' && b.ver === 'EX', need = free ? 0 : costOf(m);
   if (m.minHeight && f.y > -m.minHeight) return null;
-  const deny = (reason: 'meter' | 'boost' | 'shot' | 'surge', n = need): null => { f.buffer = null; ev.push({ type: 'deny', who, reason, need: n }); return null; };
+  const deny = (reason: 'meter' | 'boost' | 'shot' | 'surge' | 'bird', n = need): null => {
+    // 寬鬆的角色：指令失敗不吞掉按鍵，改當成同一顆鍵的普通技
+    const dir = f.hist[f.hist.length - 1]?.dir ?? 5; f.buffer = def.lenient ? { button: b.button, ttl: b.ttl, crouch: dir <= 3, dir, multi: true } : null;
+    ev.push({ type: 'deny', who, reason, need: n }); return null;
+  };
   if (m.surge && (f.surge || f.surgeCool)) return deny('surge', f.surge || f.surgeCool);
+  if (m.needs === 'bird' && !birdReady(f)) return deny('bird');
   if (m.focus && f.boost) return deny('boost');
   if (f.meter < need) return deny('meter');
   if (!canFire(s, who, m)) return b.ttl <= 0 ? deny('shot') : null;
@@ -171,7 +178,7 @@ function pickMove(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEv
   const f = s.f[who];
   const b = f.buffer;
   if (!b) return null;
-  if (b.art) return pickArt(s, who, stance, ev);
+  if (b.art) { const id = pickArt(s, who, stance, ev); return id || f.buffer?.art || !f.buffer ? id : pickMove(s, who, stance, ev, plain); }
   const def = CHARS[f.char];
   // 方向專屬技優先於同鍵普通技；連段取消時一律出普通技，不受當下方向影響
   const own = plain ? undefined : def.commands?.find((c) => c.button === b.button && c.dirs.includes(b.dir ?? 5) && (c.stance === 'air' ? stance === 'air' : stance === 'ground' && !b.crouch));
@@ -219,7 +226,7 @@ function neutralAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[
   if (f.tapAge === 0 && (dir === 6 || dir === 4)) {
     // tapAge===0 代表本步剛完成雙擊
     setState(f, dir === 6 ? 'dash' : 'backdash');
-    f.vx = (dir === 6 ? C.DASH_DIST * (def.dashRate ?? 1) : -C.BACKDASH_DIST) / C.DASH_TICKS * f.facing;
+    f.vx = (dir === 6 ? C.DASH_DIST * (def.dashRate ?? 1) : -C.BACKDASH_DIST) / C.DASH_TICKS * f.facing * (f.surge ? def.surge?.haste ?? 1 : 1);
     f.t = 1; f.tapAge = 99; f.tapDir = 5;
     ev.push({ type: 'dash', who });
     return;
@@ -227,7 +234,8 @@ function neutralAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[
   const next: FighterStateName = dir <= 3 ? 'crouch' : dir === 6 ? 'walkF' : dir === 4 ? 'walkB' : 'idle';
   if (next !== f.state) setState(f, next);
   f.crouching = next === 'crouch';
-  f.vx = next === 'walkF' ? def.walkF * f.facing : next === 'walkB' ? -def.walkB * f.facing : 0;
+  const quick = f.surge ? def.surge?.haste ?? 1 : 1;
+  f.vx = next === 'walkF' ? def.walkF * quick * f.facing : next === 'walkB' ? -def.walkB * quick * f.facing : 0;
 }
 
 /** 雙擊偵測：同一水平方向在 12 步內兩次由中立按下。完成時 tapAge 設為 0。 */
@@ -275,6 +283,16 @@ function branchOut(s: MatchState, who: 0 | 1, m: MoveDef, ev: SimEvent[]): boole
   startMove(s, who, id, ev); return true;
 }
 
+/** 攜行飛行：主動脫離的分支優先於其他輸入，指令與摔技都不成立；時間到或不能操控時放手落下 */
+function soar(s: MatchState, who: 0 | 1, m: MoveDef, ev: SimEvent[], control: boolean): void {
+  const f = s.f[who], b = f.buffer, q = m.fly!; f.buffer = null;
+  if (!control || !f.flight || --f.flight <= 0) { dropOff(f); return; }
+  if (b) { startMove(s, who, (b.button[1] === 'K' ? q.kick : b.crouch ? q.drop : q.punch)[b.button[0]], ev); delete f.flight; return; }
+  f.moveT = (f.moveT % totalTicks(m)) + 1;
+}
+/** 放開飛鷹：由目前高度自然落下，落地前不能再出招 */
+function dropOff(f: FighterState): void { endAttack(f); setState(f, 'air'); f.airActed = true; f.vx = f.vy = 0; f.y = Math.min(f.y, -0.01); delete f.flight; }
+
 /** 蓄力時要按住的按鍵：該招指令的攻擊鍵 */
 const chargeBit = (f: FighterState, m: MoveDef): number => { const c = CHARS[f.char].specials.find((x) => x.move === m.id); return c ? buttonBit(c.button) : 0; };
 /** 出招者對這名對手的傷害倍率：蓄力、刀尖與反擊 */
@@ -305,7 +323,8 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
   const f = s.f[who];
   const foe = s.f[1 - who];
   f.t++;
-  if (f.surge) { if (--f.surge === 0) { f.surgeCool = CHARS[f.char].surge!.cool; ev.push({ type: 'surge', who, on: false }); } } else if (f.surgeCool) f.surgeCool--;
+  if (f.surge && f.surgeCool) f.surgeCool--;
+  if (f.surge) { if (--f.surge === 0) { if (!CHARS[f.char].surge!.early) f.surgeCool = CHARS[f.char].surge!.cool; ev.push({ type: 'surge', who, on: false }); } } else if (f.surgeCool) f.surgeCool--;
   if (f.buffer?.keep && f.prevMask & f.buffer.held!) f.buffer.keep--;
   else if (f.buffer && --f.buffer.ttl < 0) f.buffer = null;
   if (f.wind) { if (!control) resetWind(f); else if (f.wind.release && --f.wind.release.ttl < 0) f.wind.release = null; }
@@ -321,7 +340,7 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
         if (f.pend) { f.t--; break; }
       }
       if (f.t >= C.PREJUMP_TICKS) {
-        setState(f, 'air'); f.vy = C.JUMP_VY; f.vx = f.jumpDir * C.JUMP_VX * (f.jumpDir * f.facing > 0 ? CHARS[f.char].jump ?? 1 : 1); f.airActed = false; f.hops = 0; f.walled = false; f.wallT = 0;
+        const up = CHARS[f.char].spring ?? 1; setState(f, 'air'); f.vy = C.JUMP_VY * up; f.vx = f.jumpDir * C.JUMP_VX * up * (f.surge ? CHARS[f.char].surge?.haste ?? 1 : 1) * (f.jumpDir * f.facing > 0 ? CHARS[f.char].jump ?? 1 : 1); f.airActed = false; f.hops = 0; f.walled = false; f.wallT = 0;
         ev.push({ type: 'jump', who });
       }
       break;
@@ -343,12 +362,13 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
     case 'attack': {
       let m = moveOf(f.char, f.move!);
       if (m.charge) { holdCharge(s, who, m, mask, control, ev); break; }
+      if (m.fly) { soar(s, who, m, ev, control); break; }
       if (m.focus) {
         // 集氣：放開或完成後立即恢復行動；滿步數才儲存，畫面最後一格播完才離開
         if (m.focusEnd && f.charge >= m.focus) { if (++f.moveT > m.focus + m.focusEnd) { f.charge = 0; endAttack(f); setState(f, 'idle'); } break; }
         if (f.charge >= m.focus || !control || !(f.prevMask & f.holdKey)) { f.charge = 0; endAttack(f); setState(f, 'idle'); break; }
         f.moveT++;
-        if (++f.charge >= m.focus) { if (m.surge) { f.surge = CHARS[f.char].surge!.ticks; ev.push({ type: 'surge', who, on: true }); } else { f.boost = true; ev.push({ type: 'boost', who, used: false }); } }
+        if (++f.charge >= m.focus) { if (m.surge) { const q = CHARS[f.char].surge!; f.surge = q.ticks; if (q.early) f.surgeCool = q.cool; ev.push({ type: 'surge', who, on: true }); } else { f.boost = true; ev.push({ type: 'boost', who, used: false }); } }
         break;
       }
       // 另一鍵晚 1～2 步到：剛起手的輕拳或輕腳直接轉為摔技，單按時不需要等待
@@ -381,6 +401,11 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
         ev.push({ type: 'launch', who, kind: q.kind, x: q.x, y: q.y + C.GROUND_Y, dir: q.dir });
       }
       if (m.freeze && m.freeze.at > 0 && f.moveT === m.freeze.at + 1 && s.phase === 'fight') s.freeze = Math.max(s.freeze, m.freeze.ticks);
+      if (m.takeoff && f.moveT > m.startup) {
+        // 起飛完成：沿用同一次出招，改為自由飛行
+        const q = m.takeoff; f.flight = Math.round(q.ticks * (f.surge ? CHARS[f.char].surge?.flight ?? 1 : 1));
+        f.move = q.move; f.moveT = 1; f.y = -q.height; f.vx = f.vy = 0; f.airActed = true; f.buffer = null; break;
+      }
       if (m.stance !== 'air' && f.moveT > (m.react ? f.span ?? 0 : totalTicks(m))) { endAttack(f); setState(f, 'idle'); f.y = 0; }
       break;
     }
@@ -438,6 +463,12 @@ function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEv
   if (f.state === 'attack' && f.move) {
     const m = moveOf(f.char, f.move);
     if (m.rush && foe.state !== 'thrown') settle(f, m.rush);
+    if (m.fly) {
+      const dir = toDir(f.prevMask, 1), v = m.fly.speed * (f.surge ? CHARS[f.char].surge?.haste ?? 1 : 1), dx = ((dir - 1) % 3) - 1, dy = 1 - Math.floor((dir - 1) / 3), k = dx && dy ? Math.SQRT1_2 : 1;
+      f.x += dx * v * k; f.y = clamp(f.y + dy * v * k, m.fly.high, m.fly.low); f.vx = f.vy = 0;
+      if (foe.x !== f.x) f.facing = foe.x > f.x ? 1 : -1;
+      return;
+    }
     if (m.stance !== 'air') {
       let dx = 0;
       // 單段招接觸後停止前移，避免穿過被擊飛的對手
@@ -448,6 +479,7 @@ function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEv
         if (m.lockTo || m.dash || (m.front && foe.state === 'airhit')) dx = f.facing * Math.min(Math.abs(dx), Math.max(0, (foe.x - f.x) * f.facing - 42));
         else if (m.near && (foe.x - f.x) * f.facing > 0) dx = f.facing * Math.min(Math.abs(dx), Math.max(0, (foe.x - f.x) * f.facing - m.near));
       }
+      if (m.takeoff && f.moveT >= m.takeoff.from) { const u = (f.moveT - m.takeoff.from) / (m.startup + 1 - m.takeoff.from); f.y = Math.min(-0.01, -m.takeoff.height * u * u * (3 - 2 * u)); }
       if (m.lift) {
         const { from, to, height } = m.relift && f.moveT >= m.relift.from ? m.relift : m.lift;
         const k = (f.moveT - from) / (to - from);
@@ -575,6 +607,8 @@ function findSurf(s: MatchState, atk: 0 | 1, m: MoveDef): Contact | null {
   return null;
 }
 
+/** 超必殺中朱羽突襲的半徑 */
+const HAWK = 30;
 function findContact(s: MatchState, atk: 0 | 1, dx: number, strike: Strike = null): Contact | null {
   const a = s.f[atk], d = s.f[1 - atk];
   if (a.state !== 'attack' || !a.move || invulnerable(d)) return null;
@@ -583,8 +617,9 @@ function findContact(s: MatchState, atk: 0 | 1, dx: number, strike: Strike = nul
   if (seg < 0 || (a.segHit & (1 << seg)) || (m.hop && a.vy < 0)) return surf ?? null;
   if (d.state === 'airhit' && d.juggleBy !== a.attackId && d.juggle <= 0) return null;
   const facts = { atk, m, seg, guarded: guards(d, a.x, m), parried: parries(d, a.x, m), counter: !!m.counter && d.state === 'attack' };
-  // 兵器招式只看刀刃，不看攻擊框
-  if (m.blade && weaponOf(a)) { const p = strike && sweepHits(strike.sweep, weaponOf(a)!.radius, hurtBoxes(d)); return p ? { ...facts, ...p } : surf ?? null; }
+  if (m.hits[seg].bird) { const p = birdTouches(a, d, HAWK); return p ? { ...facts, ...p } : surf ?? null; }
+  // 兵器招式只看刀刃，不看攻擊框。長兵器另以該段的局部框代表柄身：貼身、或刀身被遮住時由它補上
+  if (m.blade && weaponOf(a) && !m.hits[seg].wide) { const p = strike && sweepHits(strike.sweep, weaponOf(a)!.radius, hurtBoxes(d)); if (p) return { ...facts, ...p }; if (!m.hits[seg].box) return surf ?? null; }
   const box = hitBox(a, dx);
   if (!box) return null;
   const q = m.hits[seg].tip, tip = q && [a.x + q[0] * a.facing, a.y + q[1]];
@@ -600,7 +635,7 @@ function findContact(s: MatchState, atk: 0 | 1, dx: number, strike: Strike = nul
     const area = i.w * i.h;
     if (!best || area > best.area) best = { x: i.x + i.w / 2, y: i.y + i.h / 2, area };
   }
-  if (!best) return null;
+  if (!best) return surf ?? null;
   return { ...facts, x: best.x, y: best.y };
 }
 
@@ -812,7 +847,7 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
 interface Remote {
   owner: 0 | 1; target: 0 | 1; block: boolean; m: MoveDef; dir: 1 | -1; x: number; y: number;
   damage: number; chip: number; push: number; stun: number; stop: number; last: boolean;
-  juggle: number; prior?: number; raw?: number; /** 同一顆飛行物的後續段：不再獲得能量 */ again?: boolean; launch?: readonly [number, number]; tag: { shot: ShotTag } | { area: AreaTag };
+  juggle: number; prior?: number; raw?: number; /** 同一顆飛行物的後續段：不再獲得能量 */ again?: boolean; launch?: readonly [number, number]; tag: { shot: ShotTag } | { area: AreaTag } | { bird: 1 | -1 };
 }
 function applyRemote(s: MatchState, e: Remote, ev: SimEvent[]): void {
   const a = s.f[e.owner], d = s.f[e.target], y = e.y + C.GROUND_Y, earn = e.m.kind !== 'super' && !e.again && !e.m.cost;
@@ -852,6 +887,13 @@ function applyShots(s: MatchState, hits: { event: ShotEvent; shot: Projectile }[
       continue;
     }
     applyRemote(s, { owner: e.owner, target: e.target, block: e.type === 'block', m, dir: q.dir, x: e.x, y: e.y, damage: q.rate ? Math.round(m.hits[0].damage * q.rate) : m.hits[0].damage, chip: q.rate ? Math.round(e.damage * q.rate) : e.damage, push: Math.abs(e.push), stun: e.stun, stop: m.hitstop, last: true, juggle: 0, tag: { shot: { kind: q.kind, dir: q.dir } } }, ev);
+  }
+}
+function applyBirds(s: MatchState, hits: BirdHit[], ev: SimEvent[]): void {
+  for (const { who, job: j, seg, x, y, dir } of hits) {
+    const a = s.f[who], d = s.f[1 - who], m = moveOf(a.char, j.move), h = m.hits[seg], harm = Math.round(h.damage * j.rate), block = guards(d, d.x - dir, m), again = j.base >= 0, raw = j.raw, prior = again ? j.base : d.comboHits;
+    j.base = prior; j.raw = raw + harm;
+    applyRemote(s, { owner: who, target: (1 - who) as 0 | 1, block, m, dir, x, y, damage: harm, chip: Math.floor((raw + harm) * C.CHIP_RATE) - Math.floor(raw * C.CHIP_RATE), push: h.push, stun: block ? m.blockstun : m.hitstun, stop: h.stop ?? m.hitstop, last: seg === m.hits.length - 1, juggle: j.atk, prior, raw, again, launch: h.launch, tag: { bird: dir } }, ev);
   }
 }
 function applyCasts(s: MatchState, hits: CastHit[], ev: SimEvent[]): void {
@@ -919,13 +961,14 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
   const prevX: [number, number] = [s.f[0].x, s.f[1].x], prevY: [number, number] = [s.f[0].y, s.f[1].y];
   updatePhysics(s.f[0], s.f[1], 0, ev); updatePhysics(s.f[1], s.f[0], 1, ev);
   resolveSpace(s, prevX);
+  if (s.f[0].bird || s.f[1].bird) moveBirds(s, ev);
 
   // 收招時已在空中交換位置者，回到中立才轉身（面向於攻擊中鎖定）
   s.f.forEach((f, i) => {
     const foe = s.f[1 - i];
     const back = toDir(f.prevMask, f.facing) % 3 === 1;
     const incoming = s.shots.some((q) => q.owner !== i && (f.x - q.x) * q.dir > -20 && Math.abs(f.x - q.x) < 130)
-      || s.casts.some((c) => c.owner !== i && threatens(c, f.x));
+      || s.casts.some((c) => c.owner !== i && threatens(c, f.x)) || birdThreat(foe, f.x);
     f.guarding = control && canGuard(f) && back && (incoming || (foe.state === 'attack' && Math.abs(foe.x - f.x) < Math.max(130, wide(foe))));
   });
 
@@ -937,10 +980,12 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
     // 鐵扇反射：有效期內只反射一顆，之後歸反射者所有
     s.f.forEach((f, i) => {
       const who = i as 0 | 1, m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null;
-      if (!m?.reflect || f.segHit || activeSegment(m, f.moveT) < 0) return;
+      // 架式本身帶刀刃時，斬擊用掉的段與反射各記各的，一次出招仍只反射一顆
+      if (!m?.reflect || (m.blade ? f.emitted : f.segHit) || activeSegment(m, f.moveT) < 0) return;
       const q = s.shots.find((x) => canReflect(x, who, f.x, f.facing, m.reflect!));
       if (!q) return;
-      f.segHit = 1; reflect(q, who, m.rate); gain(f, C.METER.hitNormal); s.hitstop = Math.max(s.hitstop, 6);
+      if (m.blade) f.emitted = true; else f.segHit = 1;
+      reflect(q, who, m.rate); gain(f, C.METER.hitNormal); s.hitstop = Math.max(s.hitstop, 6);
       ev.push({ type: 'reflect', who, x: q.x, y: q.y + C.GROUND_Y, kind: q.kind });
     });
     const shotHits = advanceShots(s, (q, m) => {
@@ -948,6 +993,9 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
       // 防禦依來波方向判定；被打飛中的對手不能再被追打，與一般招式相同
       return { id, hp: d.hp, boxes: hurtBoxes(d), blocking: guards(d, d.x - q.dir, m), invulnerable: invulnerable(d) || shotproof(d) || (d.state === 'airhit' && !(q.atk !== undefined && (d.juggleBy === q.atk || d.juggle > 0))) };
     }, ev);
+    // 朱羽：先各自取得這一步的接觸，再一起結算；被打斷時攜行中的主人一起分離
+    const flock = s.f[0].bird || s.f[1].bird, birds = flock ? birdHits(s, (d, j) => !(d.state === 'airhit' && d.juggleBy !== j.atk && d.juggle <= 0)) : [];
+    if (flock) for (const who of birdInterrupts(s, prevX, prevY, shotCore, ev)) { const f = s.f[who]; if (f.state === 'attack' && moveOf(f.char, f.move!).fly) dropOff(f); }
     const castHits = runCasts(s, (c, m) => {
       const id = (1 - c.owner) as 0 | 1, d = s.f[id];
       return { id, hp: d.hp, boxes: hurtBoxes(d), blocking: guards(d, d.x - c.dir, m), invulnerable: invulnerable(d) || (d.state === 'airhit' && d.juggleBy !== c.attackId) };
@@ -956,6 +1004,7 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
     if (contacts.length) applyContacts(s, contacts, ev);
     if (shotHits.length) applyShots(s, shotHits, ev);
     if (castHits.length) applyCasts(s, castHits, ev);
+    if (birds.length) applyBirds(s, birds, ev);
     runThrows(s, ev, (who, base, x, back) => {
       const damage = dealDamage(s, who, base, 0), d = s.f[1 - who];
       gain(s.f[who], C.METER.hitNormal); gain(d, C.METER.hurt);

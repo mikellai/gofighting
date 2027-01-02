@@ -47,7 +47,7 @@ export class TorrentView {
       case 'parry': if (e.blade) { this.spark(e.x, e.y, 0.95, s.f[e.who].facing); this.ring(e.x, e.y, 16, 130, 16, PALE); this.shake.hit(3, 9); } break;
       case 'reflect': if (s.f[e.who].char === 'nagi') { this.spark(e.x, e.y, 0.8, s.f[e.who].facing); this.ring(e.x, e.y, 20, 120, 16, MAIN, 1.4); this.shake.hit(2.2, 7); } break;
       case 'surge': {
-        const f = s.f[e.who], y = GROUND_Y + f.y - 70;
+        const f = s.f[e.who], y = GROUND_Y + f.y - 70; if (f.char !== 'nagi') break;
         this.ring(f.x, y, e.on ? 30 : 20, e.on ? 210 : 90, 20, e.on ? RAGE[1] : PALE); this.fx.sparkle(f.x, y, e.on ? 34 : 10, e.on ? 7 : 3.4, RAGE, 20);
         if (e.on) { this.fx.gust(f.x, 12, 4); this.shake.hit(4, 12); } break;
       }

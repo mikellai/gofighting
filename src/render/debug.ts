@@ -1,14 +1,15 @@
 import type Phaser from 'phaser';
 import { shotCore } from '../core/projectiles';
 import { castBoxes } from '../core/casts';
-import { hitBox, hurtBoxes, pushBox } from '../core/boxes';
+import { activeSegment, hitBox, hurtBoxes, pushBox } from '../core/boxes';
+import { birdBody, birdDef, birdStrike } from '../core/bird';
 import { edgeNow, strikeOf, surfOf, weaponOf } from '../core/weapon';
 import { GROUND_Y } from '../data/constants';
 import { moveOf } from '../data/moves';
 import type { MatchState, WorldRect } from '../core/types';
 import type { UiText } from './ui';
 
-/** F2 除錯圖層：推擠框（黃）、受擊框（藍）、攻擊框（紅）、刀刃（綠；有效時為紅色膠囊）、腳底、狀態與步數。 */
+/** F2 除錯圖層：推擠框（黃）、受擊框（藍）、攻擊框（紅）、刀刃（綠；有效時為紅色膠囊）、飛鷹（橘）、腳底、狀態與步數。 */
 export function drawDebug(g: Phaser.GameObjects.Graphics, s: MatchState, cam: number, labels: [UiText, UiText], on: boolean): void {
   g.clear(); labels.forEach((l) => l.show(on));
   if (!on) return;
@@ -19,7 +20,11 @@ export function drawDebug(g: Phaser.GameObjects.Graphics, s: MatchState, cam: nu
     const p = pushBox(f); if (p) box(p, 0xffe060);
     hurtBoxes(f).forEach((h) => box(h, 0x50a0ff));
     for (const q of surfOf(f)) if (q.box) box(q.box, 0xff4040);
-    const h = hitBox(f), w = weaponOf(f), e = edgeNow(f), live = strikeOf(f, f.x, f.y); if (h && !(w && moveOf(f.char, f.move!).blade)) box(h, 0xff4040);
+    const h = hitBox(f), w = weaponOf(f), e = edgeNow(f), live = strikeOf(f, f.x, f.y); const m = f.move ? moveOf(f.char, f.move) : null, k = m ? activeSegment(m, f.moveT) : -1;
+    // 兵器招式只在柄身或旋身段才有攻擊框
+    if (h && !(w && m!.blade && !m!.hits[k]?.box)) box(h, 0xff4040);
+    // 飛鷹：可被打斷的範圍（橘）與攻擊半徑（突擊中為紅）
+    if (f.bird) { const body = birdBody(f), c = birdStrike(f), hot = !!f.bird.job && f.bird.job.t >= f.bird.job.n1, col = hot ? 0xff4040 : 0xffa040; if (body) box(body, 0xffa040); g.lineStyle(1, col, 1).strokeCircle(c.x - cam, c.y + GROUND_Y, hot ? birdDef(f)!.r : 4); }
     if (w && e) {
       const c = live ? 0xff4040 : 0x50ff90, ax = e.ax - cam, ay = e.ay + GROUND_Y, bx = e.bx - cam, by = e.by + GROUND_Y;
       if (live) g.lineStyle(w.radius * 2, c, 0.45).lineBetween(ax, ay, bx, by).fillStyle(c, 0.45).fillCircle(ax, ay, w.radius).fillCircle(bx, by, w.radius);

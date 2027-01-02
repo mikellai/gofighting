@@ -54,6 +54,38 @@ export type Blade = readonly [number, number, number, number];
 /** 一個動作起手、有效、收招各格的刀刃；null 為看不到刀身，不產生判定 */
 export interface BladeTrack { s: readonly (Blade | null)[]; a: readonly (Blade | null)[]; r: readonly (Blade | null)[] }
 /** 兵器幾何與互動；沒有這份資料的角色沿用一般攻擊框，也不會發生武器碰撞。使用方式見 core/weapon.ts */
+/** 與 BladeTrack 相同的分段，每格一個點；null 為沒有綁定 */
+export type PointTrack = { readonly [K in 's' | 'a' | 'r']: readonly (readonly [number, number] | null)[] };
+
+/** 飛鷹的動作。idle 為就緒，其餘期間都不能再接令；grab、carry、perch 的位置由主人的手腕決定 */
+export type BirdMode = 'idle' | 'fly' | 'glide' | 'dive' | 'attack' | 'return' | 'grab' | 'carry' | 'stun' | 'land' | 'perch' | 'super';
+/** 獨立突擊：發令時鎖定的路線，先飛到 x1、y1，再直線掃到 x2、y2，途中不再追蹤 */
+export interface BirdJob {
+  move: string; ver: ArtVersion; /** 出招編號，同一次突擊共用 */ atk: number;
+  x0: number; y0: number; x1: number; y1: number; x2: number; y2: number; /** 兩段路各花的步數 */ n1: number; n2: number;
+  t: number; /** 下一段的序號，與停在接觸點等下一段的剩餘步數 */ seg: number; wait: number;
+  /** 發令時鎖定的飛行速度與傷害倍率；首次命中前的連擊數與已打出的原始傷害 */
+  speed: number; rate: number; base: number; raw: number;
+}
+/** 一位 AKANE 專屬的飛鷹；位置為定位點的世界座標，y 以地面為 0、負值為離地。使用方式見 core/bird.ts */
+export interface BirdState {
+  mode: BirdMode; x: number; y: number; dir: 1 | -1; /** 進入這個動作後的步數 */ t: number;
+  /** 發令瞬間對手的位置 */ aim: { x: number; y: number } | null;
+  job: BirdJob | null; /** 返航起點與總步數 */ from: { x: number; y: number; span: number } | null;
+}
+export interface BirdDef {
+  /** 每格的 [爪, 攻擊中心]，以定位點為原點 */
+  points: Readonly<Record<BirdMode, readonly (readonly [readonly [number, number], readonly [number, number]])[]>>;
+  /** 各動作可供抓握的手腕 */
+  wrists: Readonly<Record<string, PointTrack>>;
+  /** 勝利動作第 at 步停上的手腕 */
+  perch: { at: number; wrist: readonly [number, number] };
+  /** 突擊的攻擊半徑、多段的爆發半徑與間隔；自身可被打斷的半寬；暈眩步數 */
+  r: number; burst: number; gap: number; body: number; stun: number;
+  /** 各版本最遠能飛到離主人多遠 */
+  reach: Readonly<Record<ArtVersion, number>>;
+}
+
 export interface WeaponDef {
   tracks: Readonly<Record<string, BladeTrack>>;
   /** 刀刃膠囊的半徑 */
@@ -102,6 +134,10 @@ export interface HitSegment {
   juggle?: number;
   /** 把打中的對手往攻方身前這個距離吸過去，ticks 步內到達 */
   draw?: { at: number; ticks: number };
+  /** 兵器招式中完全以攻擊框判定的一段（旋身終結）。沒有這個標記而有 box 的段，先看刀刃，碰不到才看 box（柄身） */
+  wide?: boolean;
+  /** 由飛鷹打出的一段：判定在鳥的攻擊中心，不看刀刃 */
+  bird?: boolean;
 }
 
 /** 按住蓄力的架式：放開時依按住步數改出 strikes[i]，達到最後一個門檻自動施放。boosted 為雷氣強化後的門檻 */
@@ -237,6 +273,14 @@ export interface MoveDef {
   dash?: { free: number };
   /** 下落時踩中對手就以這個速度反彈，每次離地最多 max 次 */
   hop?: { max: number; vx: number; vy: number };
+  /** 飛鷹就緒才能出招 */
+  needs?: 'bird';
+  /** 飛鷹在這一招的任務：離手突擊、隨主人迴旋、鎖定演出中夾擊 */
+  escort?: 'send' | 'vortex' | 'rush';
+  /** 由地面起飛：第 from 步起升到 height，結束時接 move 並取得 ticks 步飛行時間 */
+  takeoff?: { from: number; height: number; move: string; ticks: number };
+  /** 攜行飛行：四向等速移動，不受重力；拳、下＋拳、腳依強度改出分支 */
+  fly?: { speed: number; low: number; high: number; punch: Readonly<Record<string, string>>; drop: Readonly<Record<string, string>>; kick: Readonly<Record<string, string>> };
   note: string;
 }
 
@@ -317,7 +361,16 @@ export interface CharDef {
   wind?: { keys: readonly [AttackButton, AttackButton]; levels: readonly number[]; moves: readonly string[] };
   weapon?: WeaponDef;
   /** 限時強化：持續與冷卻步數、傷害倍率 */
-  surge?: { ticks: number; cool: number; rate: number };
+  surge?: { ticks: number; cool: number; rate: number;
+    /** 冷卻由啟動時起算；人物移動倍率；飛行時間倍率；飛鷹的速度、傷害與返航時間倍率 */
+    early?: boolean; haste?: number; flight?: number; bird?: { speed: number; damage: number; home: number };
+  };
+  /** 起跳初速倍率（水平與垂直）；省略為 1 */
+  spring?: number;
+  /** 指令技因資源不足被拒絕時，同一顆鍵照常出普通技 */
+  lenient?: boolean;
+  /** 隨身飛鷹 */
+  bird?: BirdDef;
   /** 舊招式編號對應的新招式 */
   alias?: Readonly<Record<string, string>>;
   /** 命中後可取消的步數；省略為 CANCEL_WINDOW */
@@ -426,6 +479,8 @@ export interface FighterState {
   wind: WindState | null;
   /** 限時強化的剩餘步數與結束後的冷卻步數 */
   surge?: number; surgeCool?: number;
+  /** 隨身飛鷹與剩餘的飛行步數 */
+  bird?: BirdState; flight?: number;
   /** 本次出招鎖定的傷害倍率；省略為 1 */
   power?: number;
   /** 反應動作的總步數 */
@@ -480,8 +535,8 @@ export interface MatchState {
 export interface ShotTag { kind: ProjectileKind; dir: 1 | -1 }
 export interface AreaTag { char: SuperId; index: number; dir: 1 | -1 }
 export type SimEvent =
-  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; combo: number; ko: boolean; /** 打中出招中的對手，傷害加成 */ counter?: boolean; /** 被抗擊吸收，對手沒有硬直 */ armor?: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
-  | { type: 'block'; attacker: 0 | 1; x: number; y: number; heavy: boolean; chip: number; move: string; shot?: ShotTag; area?: AreaTag }
+  | { type: 'hit'; attacker: 0 | 1; x: number; y: number; damage: number; heavy: boolean; move: string; /** 是否為該招的最後一段 */ last: boolean; /** 由飛鷹獨立突擊造成時的方向 */ bird?: 1 | -1; combo: number; ko: boolean; /** 打中出招中的對手，傷害加成 */ counter?: boolean; /** 被抗擊吸收，對手沒有硬直 */ armor?: boolean; /** 由飛行物造成時的種類與方向 */ shot?: ShotTag; /** 由範圍型超必殺造成時的角色與段數 */ area?: AreaTag }
+  | { type: 'block'; attacker: 0 | 1; x: number; y: number; heavy: boolean; chip: number; move: string; shot?: ShotTag; area?: AreaTag; bird?: 1 | -1 }
   /** 蓄滿的重擊打穿防禦：不扣血，守方長時間硬直 */
   | { type: 'crush'; attacker: 0 | 1; x: number; y: number }
   /** who 為招架成功的一方 */
@@ -490,6 +545,8 @@ export type SimEvent =
   | { type: 'steel'; kind: 'clash' | 'recoil'; who: 0 | 1; x: number; y: number }
   /** 限時強化開始或結束 */
   | { type: 'surge'; who: 0 | 1; on: boolean }
+  /** 飛鷹離手突擊、抓住手腕、被打斷、脫離與回到身邊 */
+  | { type: 'bird'; who: 0 | 1; on: 'launch' | 'grab' | 'stun' | 'drop' | 'ready'; x: number; y: number }
   /** who 為反射飛行物的一方 */
   | { type: 'reflect'; who: 0 | 1; x: number; y: number; kind: ProjectileKind }
   /** 蓄力達到上限 */
@@ -497,7 +554,7 @@ export type SimEvent =
   /** 範圍型超必殺的每一段打出 */
   | { type: 'beat'; who: 0 | 1; char: SuperId; index: number; x: number; dir: 1 | -1 }
   /** 資源不足或條件不符，指令被拒絕 */
-  | { type: 'deny'; who: 0 | 1; reason: 'meter' | 'boost' | 'shot' | 'charge' | 'surge'; need: number }
+  | { type: 'deny'; who: 0 | 1; reason: 'meter' | 'boost' | 'shot' | 'charge' | 'surge' | 'bird'; need: number }
   /** 雷氣凝聚完成；used 為強化被消耗 */
   | { type: 'boost'; who: 0 | 1; used: boolean }
   /** 撞上場邊反彈 */

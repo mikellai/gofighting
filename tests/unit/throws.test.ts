@@ -83,7 +83,7 @@ describe('輸入：同按容許 2 步，單鍵與必殺不受影響', () => {
   });
   it('單按輕拳、輕腳當步就出招', () => { for (const b of ['LP', 'LK'] as const) { const s = new Sim(); s.tick(B[b]); expect(s.a.move).toBe(`5${b}`); } });
   it('指令完成時必殺優先', () => {
-    for (const late of [false, true]) { const s = new Sim('akane'); s.run(2, k(2)); s.run(2, k(3)); s.tick(k(6) | Btn.LP | (late ? 0 : Btn.LK)); if (late) s.tick(k(6) | T); expect(s.a.move).toBe('akane_special1'); expect(count(s, 'throwStart')).toBe(0); }
+    for (const late of [false, true]) { const s = new Sim('sumire'); s.run(2, k(2)); s.run(2, k(3)); s.tick(k(6) | Btn.LP | (late ? 0 : Btn.LK)); if (late) s.tick(k(6) | T); expect(s.a.move).toBe('sumire_special1'); expect(count(s, 'throwStart')).toBe(0); }
     const r = new Sim('rin'); r.run(2, k(2)); r.run(2, k(3)); r.tick(k(6) | T); r.run(3); expect(r.a.move).toMatch(/^rin_s[12]_l$/); expect(count(r, 'throwStart')).toBe(0);
   });
   it('空中同按仍是空中輕攻擊；連段 LP → HP → 必殺不變', () => {

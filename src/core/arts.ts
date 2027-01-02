@@ -73,8 +73,8 @@ export function readArts(f: FighterState, mask: InputMask, pressed: number, supe
   }
   if (!pressed) return false;
   const air = f.y < 0, now = f.state === 'attack' && f.move ? CHARS[f.char].moves[f.move] : undefined;
-  // 空襲途中的按鍵全部留給分支
-  if (now?.branch) return false;
+  // 空襲與攜行飛行途中的按鍵全部留給分支
+  if (now?.branch || now?.fly) return false;
   let short = false;
   for (const a of arts) {
     // 只辨識當下允許的招式：派生窗口內只認超必殺，疾走中只認疾走能接的指令技，其餘按鍵留給派生

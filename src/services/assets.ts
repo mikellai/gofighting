@@ -71,10 +71,15 @@ export const LUNAR_TEX = 'lunar';
 export const IMPACT_TEX = 'impact';
 /** NAGI 的怒濤特效圖集：列序為素材包 FX01～FX11，格子大小與 SONIC 相同 */
 export const TORRENT_TEX = 'torrent';
-/** 以 300×300 格狀圖集載入的特效 */
-const GRID: ReadonlySet<string> = new Set([SONIC_TEX, LUNAR_TEX, IMPACT_TEX, TORRENT_TEX]);
+/** AKANE 的朱羽特效圖集：列序為素材包 FX01～FX14 */
+export const FEATHER_TEX = 'feather';
+/** 飛鷹朱羽：依配色分檔，列序見 render/vermilion.ts */
+export const hawkTex = (p: Pal): string => `hawk_${p}`;
+const HAWK_CELL = 336;
+/** 以正方格狀圖集載入的特效與每格像素 */
+const GRID: Readonly<Record<string, number>> = { [SONIC_TEX]: SONIC_CELL, [LUNAR_TEX]: SONIC_CELL, [IMPACT_TEX]: SONIC_CELL, [TORRENT_TEX]: SONIC_CELL, [FEATHER_TEX]: 290 };
 /** 六鍵角色的飛行物：只在該角色出場時載入 */
-const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp'], ['nagi', TORRENT_TEX, 'specials/nagi_tide.webp']] as const;
+const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp'], ['nagi', TORRENT_TEX, 'specials/nagi_tide.webp'], ['akane', FEATHER_TEX, 'specials/akane_feather.webp']] as const;
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
 /** 舊版氣功波的主體；目前沒有角色使用，不再載入 */
@@ -156,7 +161,11 @@ export function queueFighters(scene: Phaser.Scene, need: readonly (readonly [Cha
   for (const [c] of need) if (hasSuperFx(c) && !scene.textures.exists(superTex(c))) scene.load.image(superTex(c), `fx/supers/${c}.png`);
   for (const [who, key, file] of ORBS) {
     if (!need.some(([c]) => c === who)) { if (scene.textures.exists(key)) scene.textures.remove(key); }
-    else if (!scene.textures.exists(key)) { if (GRID.has(key)) scene.load.spritesheet(key, file, { frameWidth: SONIC_CELL, frameHeight: SONIC_CELL }); else scene.load.image(key, file); }
+    else if (!scene.textures.exists(key)) { if (GRID[key]) scene.load.spritesheet(key, file, { frameWidth: GRID[key], frameHeight: GRID[key] }); else scene.load.image(key, file); }
+  }
+  for (const p of ['p1', 'p2'] as const) {
+    const k = hawkTex(p), on = need.some(([c, q]) => CHARS[c].bird && q === p);
+    if (!on && scene.textures.exists(k)) scene.textures.remove(k); else if (on && !scene.textures.exists(k)) scene.load.spritesheet(k, `specials/akane_hawk_${p}.webp`, { frameWidth: HAWK_CELL, frameHeight: HAWK_CELL });
   }
   for (const [c, p] of need) pages(manifestOf(c), p).forEach((f, i) => { const k = fighterTex(c, p, i); if (f && !scene.textures.exists(k)) scene.load.image(k, texPath(f)); });
 }

@@ -12,8 +12,8 @@ import type { AttackButton, CharId, TideId } from '../../src/core/types';
 import { Btn, k, Sim } from './helpers';
 
 interface Clip { duration: number; air?: number[]; events: { at: number; ticks: number; damage?: number }[] }
-/** NAGI 已改為六鍵，見 nagi.test.ts */
-const FOUR = TIDE_IDS.filter((c) => c !== 'nagi');
+/** NAGI、AKANE 已改為六鍵，見 nagi.test.ts、akane.test.ts */
+const FOUR = TIDE_IDS.filter((c) => c !== 'nagi' && c !== 'akane');
 const PACK = 'provide_data/1229_2/Tide_Battle';
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 const motion = (c: TideId): TideMotion => read(`public/assets/tide/${c}/motion.json`);
@@ -69,7 +69,7 @@ describe('命中只結算一次', () => {
     }
   });
   it('超必殺全段命中時總傷害符合素材包，且只有最後一段擊倒', () => {
-    for (const [c, total] of [['akane', 314], ['ganzo', 355], ['sumire', 308], ['hayate', 320], ['nera', 327]] as const) {
+    for (const [c, total] of [['ganzo', 355], ['sumire', 308], ['hayate', 320], ['nera', 327]] as const) {
       const s = solo(c, 'rex', `${c}_super`, 70), m = moveOf(c, `${c}_super`); expect(s.hits(), c).toHaveLength(m.hits.length); expect(1000 - s.b.hp, c).toBe(total); expect(s.a.meter).toBe(0); expect(count(s, 'down')).toBe(1);
     }
   });
@@ -82,10 +82,6 @@ describe('命中只結算一次', () => {
   });
 });
 
-it('AKANE：刀尖距離傷害完整，貼身減弱', () => {
-  expect(solo('akane', 'rex', '5HP', 130).hits()[0].damage).toBe(118); expect(solo('akane', 'rex', '5HP', 60).hits()[0].damage).toBe(65);
-  const far = (c: CharId): number => { let d = 40; while (solo(c, 'rex', '5HP', d).hits().length) d += 4; return d; }; for (const c of CHAR_IDS) if (c !== 'akane') expect(far('akane'), c).toBeGreaterThan(far(c));
-});
 describe('GANZO', () => {
   const guard = (hold: number): Sim => { const s = new Sim('ganzo', 'rex').gap(80), G = k(1, -1); s.a.prevMask = Btn.HP; use(s, 'a', 'ganzo_special1', 'HP'); s.run(hold, Btn.HP, G); s.run(60, 0, G); return s; };
   it('鳴砧蓄滿可破防：不扣血、守方無法行動；沒蓄滿照常被擋', () => {
@@ -142,13 +138,13 @@ describe('NERA', () => {
 });
 
 describe('指令、同時命中與回合清理', () => {
-  it('五人的三招必殺與超必殺都能以實際指令使出，左右相同', () => {
+  it('四鍵角色的三招必殺與超必殺都能以實際指令使出，左右相同', () => {
     for (const c of FOUR) for (const q of [...CHARS[c].specials, ...CHARS[c].supers]) for (const flip of [false, true]) { const s = new Sim(c, 'rex'); if (flip) s.swap(300); else s.gap(300); s.a.meter = q.motion.length > 3 ? 300 : 0; s.seq([...q.motion], q.button); s.run(2); expect(s.a.move, `${q.move} ${flip}`).toBe(q.move); }
   });
   it('雙方同時命中各扣一次', () => { for (const c of FOUR) { const s = new Sim(c, c).gap(50); s.tick(k(5, 1, 'LP'), k(5, -1, 'LP')); s.run(40); expect([s.a.hp, s.b.hp], c).toEqual([maxHp(c) - 48, maxHp(c) - 48]); } });
   it('回合結束後清掉飛行物，新回合生命回到各自上限', () => { const s = new Sim('ganzo', 'sumire').gap(100); s.b.hp = 10; use(s, 'a', 'ganzo_special2'); s.run(330); expect(s.s.round).toBe(2); expect(s.s.shots).toHaveLength(0); expect([s.a.hp, s.b.hp]).toEqual([1100, 920]); });
   it('時間到以剩餘比例判定', () => { const s = new Sim('ganzo', 'sumire').gap(300); s.a.hp = 900; s.b.hp = 850; s.s.timer = 1; s.run(3); expect(s.s.result).toBe('p2'); });
-  it('長兵器的攻擊框不等於受擊框：刀身伸出的部分打不到', () => { const s = new Sim('akane', 'rex').gap(300); btn(s, 'HP'); while (!hitBox(s.a)) s.run(1); const b = hitBox(s.a)!, far = Math.max(...hurtBoxes(s.a).map((h) => h.x + h.w)); expect(b.x + b.w - far).toBeGreaterThan(70); });
+  it('長兵器的攻擊框不等於受擊框：刀身伸出的部分打不到', () => { const s = new Sim('hayate', 'rex').gap(300); btn(s, 'HP'); while (!hitBox(s.a)) s.run(1); const b = hitBox(s.a)!, far = Math.max(...hurtBoxes(s.a).map((h) => h.x + h.w)); expect(b.x + b.w - far).toBeGreaterThan(50); });
 });
 
 describe('假人與 CPU', () => {

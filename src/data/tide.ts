@@ -1,9 +1,10 @@
+import { AKANE } from './akane';
 import { NAGI } from './nagi';
 import { FAN, QUAKE } from '../core/tideshots';
 import type { AttackButton, CharDef, GuardClass, HitSegment, MoveDef, Rect, Stance, TideId } from '../core/types';
 
 /**
- * 五位四鍵兵器角色（NAGI 已升級為六鍵，見 nagi.ts）。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
+ * 四位四鍵兵器角色（NAGI、AKANE 已升級為六鍵，見 nagi.ts、akane.ts）。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
  * 素材包的 reach 是雙方腳底中心的距離；這裡的攻擊框對齊圖上的兵器，其餘由前移補足：框的前緣＋前移＋身體半寬 18 ≈ reach。
  * 兵器、鎖鏈與衣襬都不算受擊框，limb 只涵蓋握兵器的手臂。
  */
@@ -74,18 +75,6 @@ const IDS: CharDef['normals'] = {
   stand: { LP: '5LP', HP: '5HP', LK: '5LK', HK: '5HK' }, crouch: { LP: '2LP', HP: '2HP', LK: '2LK', HK: '2HK' }, air: { LP: 'jLP', HP: 'jHP', LK: 'jLK', HK: 'jHK' },
 };
 
-const AKANE: CharDef = {
-  id: 'akane', name: 'AKANE', style: '茜・薙刀　長距離牽制', hp: 960, walkF: 1.5, walkB: 1.2, normals: IDS,
-  ...kit('akane', { light: 118, heavy: { reach: 147, startup: 18, recovery: 29, stop: 13, sweet: { from: 88, weak: 0.55 } }, hk: 14, hkReach: 134 }, {
-    motions: [[QCF, 'LP'], [QCB, 'LK'], [DP, 'HP']],
-    s: [
-      { name: '赤帆突', command: '236+LP', ...span(12, 5, 34), guard: 'mid', box: [14, -110, 102, 34], hits: [seg(1, 5, 92, 14, false, { tip: [116, -92] })], motion: { from: 9, to: 15, dx: 24 }, sweet: { from: 84, weak: 0.7 }, note: '長刺，刀尖最痛，貼身減弱' },
-      { name: '掃潮', command: '214+LK', ...span(15, 5, 37), guard: 'low', box: [12, -36, 90, 36], hits: [seg(1, 5, 83, 10, true, { tip: [100, -14] })], motion: { from: 12, to: 18, dx: 20 }, limb: ARM_LOW, note: '低段擊倒' },
-      { name: '燕回', command: '623+HP', ...rise(9, 31, 8, 22), guard: 'mid', box: [0, -164, 80, 122], hits: [seg(1, 5, 105, 12, true, { tip: [74, -134] })], motion: { from: 7, to: 14, dx: 20 }, note: '出招無敵，向上畫弧，對空範圍大' },
-    ],
-    super: finale('朱潮千輪', 'Vermilion Wheel', [[15, 78], [22, 88], [30, 148]], [0, -160, 118, 150], [13, 28, 46], '滿能量，三道朱紅弧光', { lift: { from: 13, to: 24, height: 30 } }),
-  }),
-};
 const GANZO: CharDef = {
   id: 'ganzo', name: 'GANZO', style: '岩藏・重鎚　蓄力破防', hp: 1100, walkF: 1.35, walkB: 1, normals: IDS,
   ...kit('ganzo', { light: 88, heavy: { reach: 110, startup: 25, recovery: 35, stop: 18 }, hk: 18, hkReach: 100 }, {

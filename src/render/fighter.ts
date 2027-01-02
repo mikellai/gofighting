@@ -31,8 +31,9 @@ export class FighterView {
     if (f.state !== 'attack') this.shown = null;
     else {
       const p = this.shown;
-      // 連打演出會重複使用同一格，由關鍵格表指定
-      if (p && p.id === f.attackId && p.anim === pose.anim && !(f.move && moveOf(f.char, f.move).rush)) pose.index = Math.max(pose.index, p.index);
+      // 連打演出會重複使用同一格，由關鍵格表指定；飛行為循環動作
+      const m = f.move ? moveOf(f.char, f.move) : null;
+      if (p && p.id === f.attackId && p.anim === pose.anim && !m?.rush && !m?.fly) pose.index = Math.max(pose.index, p.index);
       this.shown = { id: f.attackId, anim: pose.anim, index: pose.index };
     }
     const x = f.x - cam;

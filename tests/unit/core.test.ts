@@ -79,14 +79,14 @@ describe('指令', () => {
     });
   }
   it('缺方向不成立', () => { const t = new Sim(); t.seq([2, 6], 'LP'); expect(t.a.move).toBe('5LP'); });
-  it('單組 236 不會觸發超必殺', () => { const t = new Sim('akane'); t.a.meter = 300; t.seq([2, 3, 6], 'LP'); expect(t.a.move).toBe('akane_special1'); });
+  it('單組 236 不會觸發超必殺', () => { const t = new Sim('sumire'); t.a.meter = 300; t.seq([2, 3, 6], 'LP'); expect(t.a.move).toBe('sumire_special1'); });
   it('超過 15 步不成立', () => { const t = new Sim(); t.seq([2, 3, 6], 'LP', 9); expect(t.a.move).toBe('5LP'); });
   it('最後方向 4 步內有效，超過則失效', () => {
-    const t = new Sim('akane'); t.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(3).tick(Btn.LP); expect(t.a.move).toBe('akane_special1');
-    const u = new Sim('akane'); u.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(5).tick(Btn.LP); expect(u.a.move).toBe('5LP');
+    const t = new Sim('sumire'); t.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(3).tick(Btn.LP); expect(t.a.move).toBe('sumire_special1');
+    const u = new Sim('sumire'); u.run(2, k(2)).run(2, k(3)).run(2, k(6)).run(5).tick(Btn.LP); expect(u.a.move).toBe('5LP');
   });
   it('成功後消耗指令', () => {
-    const t = new Sim('akane'); t.seq([2, 3, 6], 'LP', 1); expect(t.a.move).toBe('akane_special1');
+    const t = new Sim('sumire'); t.seq([2, 3, 6], 'LP', 1); expect(t.a.move).toBe('sumire_special1');
     t.run(1); t.tick(Btn.LP); expect(t.a.buffer?.special).toBeUndefined();
   });
   it('互斥方向視為中立', () => { const t = new Sim(); t.run(3, Btn.L | Btn.R); expect(t.a.state).toBe('idle'); });

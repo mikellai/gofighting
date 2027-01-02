@@ -85,7 +85,7 @@ for (const a of IDS) test(`36 種配對：${a} 對六人的前摔與背摔，畫
 test('手機：摔技鍵可按、不擋其他按鍵，搭配後方向為背摔', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [390, 844], [820, 1180]] as const) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, baseURL: 'http://127.0.0.1:5173' }), p = await c.newPage();
-    await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await open(p, 'akane', 'rin'); await place(p);
+    await p.goto('/'); await p.waitForFunction(() => (window as any).__bw?.game.scene.isActive('Title')); await open(p, 'nera', 'rin'); await place(p);
     const box = async (q: string): Promise<{ x: number; y: number; width: number; height: number }> => (await p.locator(q).boundingBox())!;
     const t = await box('.pad-throw'); expect(Math.min(t.width, t.height)).toBeGreaterThanOrEqual(44);
     for (const q of ['.pad-atk', '.pad-dir', '.pad-pause']) { const o = await box(q); expect(t.x + t.width <= o.x || o.x + o.width <= t.x || t.y + t.height <= o.y || o.y + o.height <= t.y, `${w}×${h} ${q}`).toBe(true); }

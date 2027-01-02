@@ -15,8 +15,10 @@ const STEPS = 6;
 export const weaponOf = (f: FighterState): WeaponDef | undefined => CHARS[f.char].weapon;
 
 /** 目前步數所在的影格；與畫面 attackFrame 的分配方式相同 */
-const pick = (l: readonly (Blade | null)[], k: number, len: number): Blade | null => (l.length ? l[Math.max(0, Math.min(l.length - 1, Math.floor((k * l.length) / Math.max(1, len))))] : null);
-export function bladeOf(t: BladeTrack, m: MoveDef, moveT: number): Blade | null {
+const pick = <T>(l: readonly (T | null)[], k: number, len: number): T | null => (l.length ? l[Math.max(0, Math.min(l.length - 1, Math.floor((k * l.length) / Math.max(1, len))))] : null);
+export const bladeOf = (t: BladeTrack, m: MoveDef, moveT: number): Blade | null => pickCell<Blade>(t, m, moveT);
+/** 依起手、有效、收招分段的每格資料，取出目前步數的那一格 */
+export function pickCell<T>(t: { readonly s: readonly (T | null)[]; readonly a: readonly (T | null)[]; readonly r: readonly (T | null)[] }, m: MoveDef, moveT: number): T | null {
   const k = moveT - 1;
   return k < m.startup ? pick(t.s, k, m.startup) : k < m.startup + m.active ? pick(t.a, k - m.startup, m.active) : pick(t.r, k - m.startup - m.active, m.recovery);
 }
@@ -44,7 +46,7 @@ function between(a: Edge, b: Edge, u: number): Edge {
 export function strikeOf(f: FighterState, prevX: number, prevY: number): { m: MoveDef; seg: number; sweep: Sweep[] } | null {
   const w = weaponOf(f); if (!w || f.state !== 'attack' || !f.move) return null;
   const m = moveOf(f.char, f.move), t = m.blade ? w.tracks[m.blade] : undefined, seg = activeSegment(m, f.moveT);
-  if (!t || seg < 0 || f.segHit & (1 << seg)) return null;
+  if (!t || seg < 0 || f.segHit & (1 << seg) || m.hits[seg].bird || m.hits[seg].wide) return null;
   const b = bladeOf(t, m, f.moveT); if (!b) return null;
   const now = toWorld(b, f.x, f.y, f.facing), q = activeSegment(m, f.moveT - 1) >= 0 ? bladeOf(t, m, f.moveT - 1) : null;
   if (!q) return { m, seg, sweep: [{ u: 1, e: now }] };
