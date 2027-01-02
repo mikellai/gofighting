@@ -14,7 +14,7 @@ const DEEP = 0x1f7f8c, MAIN = 0x5fe0e8, PALE = 0xe8fffb, TINTS = [0xffffff, PALE
 const FX = { slash: 0, cleave: 1, twister: 2, burst: 3, rise: 4, crack: 5, spark: 6, rage: 7, wave: 8, cross: 9, line: 10 } as const, N = 9, CELL = 148.2;
 /** 刀身 76% 處：素材的特效定位點 */
 const ANCHOR = 0.76, RAGE_SCALE = 1.15, RAGE_TINT = 0xffb46a;
-/** 海浪劍氣：從刀前起浪並往前推進；浪尾（原圖左緣約在半寬的 0.9）與 NAGI 至少相隔這麼遠 */
+/** 海浪劍氣：從刀前起浪並往前推進；浪尾（圖緣約在半寬的 0.9）與 NAGI 至少相隔這麼遠 */
 const WAVE = { gap: 18, push: 2.6, size: [0.9, 1.05, 1.25] } as const, waveX = (w: number): number => WAVE.gap + w * 0.45;
 const rnd = Phaser.Math.FloatBetween;
 /** 刀光朝向：原圖彎月由左上到右下、凸面在左下。down 翻成前方下劈，up 翻成由下往上撩 */
@@ -26,8 +26,8 @@ const SLASH: Readonly<Record<string, readonly [row: number, turn: Turn, size: nu
   nagi_thrust: [FX.slash, 'flat', 0.8], nagi_ebb: [FX.slash, 'flat', 0.9], '5HP': [FX.cleave, 'down', 0.95], jHP: [FX.cleave, 'down', 0.9], '2HP': [FX.cleave, 'up', 0.95], nagi_crash: [FX.cleave, 'down', 1.05],
 };
 interface Put { tex: string; frame?: number; x: number; y: number; w: number; h?: number; rot?: number; tint?: number; alpha?: number; flip?: boolean; flipY?: boolean; add?: boolean }
-/** push：每步往前推進的距離，且不會退到 who 身上；blade：出招期間跟著刀身定位點，之後留在角色身上；who：跟著角色；其餘固定在世界座標 */
-interface Once { row: number; x: number; y: number; w: number; dir: 1 | -1; t: number; life: number; turn: Turn | null; who?: 0 | 1; blade?: number; tint?: number; push?: number }
+/** mirror：圖左右相反，移動方向不變；push：每步往前推進的距離，且不會退到 who 身上；blade：出招期間跟著刀身定位點，之後留在角色身上；who：跟著角色；其餘固定在世界座標 */
+interface Once { row: number; x: number; y: number; w: number; dir: 1 | -1; t: number; life: number; turn: Turn | null; who?: 0 | 1; blade?: number; tint?: number; push?: number; mirror?: boolean }
 
 /** NAGI 的十一組素材特效與怒濤演出。只有龍捲與怒濤會循環，其餘由招式步數或命中事件各觸發一次；不參與任何判定。 */
 export class TorrentView {
@@ -87,7 +87,7 @@ export class TorrentView {
       if ((id === 's2' || id === 's3') && hit) at(FX.rise, m.art!.ver === 'EX' ? 1.15 : m.art!.ver === 'H' ? 1.05 : 0.95, 'rise', 18);
       if (id === 's4' && m.lift && k === m.lift.to) { const e = edgeNow(f); this.play(FX.crack, e ? e.bx : f.x + 70 * f.facing, GROUND_Y - 40, m.art!.ver === 'EX' ? 1.1 : 0.9, f.facing); this.fx.gust(f.x + 60 * f.facing, 10, 3.4); this.shake.hit(4, 11); }
       if (m.focus && k <= m.startup) { this.fx.inhale(f.x, GROUND_Y + f.y - 70, 1, 30, 90, 16, RAGE); if (k % 12 === 0) this.ring(f.x, GROUND_Y - 2, 30, 110, 16, RAGE[1], 0.2); }
-      if (m.id === 'nagi_sp1') { const w = SP1_WAVES.indexOf(k as 15); if (w >= 0) { const z = WAVE.size[w]; this.play(FX.wave, f.x + waveX(CELL * z) * f.facing, GROUND_Y + 4 - CELL * z * 0.42, z, f.facing, 22, { who: i, push: WAVE.push }); this.fx.gust(f.x + 70 * f.facing, 6, 3); } }
+      if (m.id === 'nagi_sp1') { const w = SP1_WAVES.indexOf(k as 15); if (w >= 0) { const z = WAVE.size[w]; this.play(FX.wave, f.x + waveX(CELL * z) * f.facing, GROUND_Y + 4 - CELL * z * 0.42, z, f.facing, 22, { who: i, push: WAVE.push, mirror: true }); this.fx.gust(f.x + 70 * f.facing, 6, 3); } }
       if (m.rush) {
         const y = GROUND_Y + foe.y - 72;
         if (SP2_FX.cross.includes(k as 14)) this.play(FX.cross, foe.x, y, 0.95, f.facing, 14);
@@ -125,7 +125,7 @@ export class TorrentView {
         x = f.x + o.x * o.dir; y = GROUND_Y + f.y + o.y;
       }
       if (T) { x += T.ox * o.w * o.dir; y += T.oy * o.w; }
-      this.put({ tex: TORRENT_TEX, frame: o.row * N + Math.min(N - 1, Math.floor((o.t * N) / o.life)), x, y, w: o.w, flip: o.dir === -1, flipY: T?.flipY, rot: (T?.rot ?? 0) * o.dir, tint: o.tint });
+      this.put({ tex: TORRENT_TEX, frame: o.row * N + Math.min(N - 1, Math.floor((o.t * N) / o.life)), x, y, w: o.w, flip: (o.dir === -1) !== !!o.mirror, flipY: T?.flipY, rot: (T?.rot ?? 0) * o.dir, tint: o.tint });
     }
     for (let i = this.used; i < this.pool.length; i++) this.pool[i].setVisible(false);
   }
