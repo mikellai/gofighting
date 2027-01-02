@@ -14,8 +14,8 @@ const BODY: Partial<Record<TideId, Record<string, number>>> = { nagi: { idle: 1.
 /** NAGI 待機改用同一張圖起伏（見 specials/nagi.json），走路與起身也從那張圖接起 */
 const SWAP: Partial<Record<TideId, Record<string, string>>> = { nagi: { idle: 'breathe' } };
 export const tideFx = (n: string): string => `tide_${n}`;
-/** 共用的命中、防禦、塵土；NAGI、AKANE 改用自己的特效圖集；HAYATE 另有鎖鏈與鐮頭 */
-export const tideFxNames = (c: TideId): string[] => c === 'nagi' || c === 'akane' ? [] : [c, 'hit', 'guard', 'dust', ...(c === 'hayate' ? ['chain', 'sickle'] : [])];
+/** 共用的命中、防禦、塵土；NAGI、AKANE、GANZO 改用自己的特效圖集；HAYATE 另有鎖鏈與鐮頭 */
+export const tideFxNames = (c: TideId): string[] => c === 'nagi' || c === 'akane' || c === 'ganzo' ? [] : [c, 'hit', 'guard', 'dust', ...(c === 'hayate' ? ['chain', 'sickle'] : [])];
 
 type Phase = readonly (readonly [key: string, ticks: number])[];
 /** 沒有專用時間軸的普通技：起手、有效、收招各用哪些姿勢；步數為該階段內的比例 */
@@ -41,8 +41,8 @@ export function tideManifest(d: TideMotion): FighterManifest {
     down: make([['tumble', 3], ['down', 28]]), wakeup: make([['down', 3], ['kneel', 7], ['crouch', 5], ['idle', 3]]), win: clip('victory'),
     '5LP': clip('light'), '5HP': clip('heavy'),
   };
-  // NAGI、AKANE 的指令技改由 specials 的圖集提供
-  if (c !== 'nagi' && c !== 'akane') for (const n of ['special1', 'special2', 'special3', 'super']) anims[`${c}_${n}`] = clip(n);
+  // NAGI、AKANE、GANZO 的指令技改由 specials 的圖集提供
+  if (c !== 'nagi' && c !== 'akane' && c !== 'ganzo') for (const n of ['special1', 'special2', 'special3', 'super']) anims[`${c}_${n}`] = clip(n);
   if (c === 'nera') anims.nera_riposte = make([['raise', 4], ['smash', 5], ['follow', 8], ['retract', 9]]);
   for (const [n, p] of Object.entries(normals(c))) anims[n] = { loop: false, events: [], frames: p.flatMap((q, i) => q.split(' ').map((k) => ({ f: at(k), phase: 'sar'[i] as 's' | 'a' | 'r', ticks: 4 }))) };
   // 摔技：攻方的六格是各自的專屬動作；守方被摔時也用自己的姿勢

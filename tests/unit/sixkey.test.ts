@@ -21,8 +21,8 @@ describe('舊角色四鍵回歸', () => {
     // 兩個來源同時按也只算一個鍵；觸控捷徑對四鍵角色沒有作用
     expect(commands(c, (m) => m | alias(m) | (m & 240 ? Btn.S1 | Btn.SP | Btn.CH : 0))).toBe(OLD[`commands ${c}`]);
   });
-  it('只有 REX、KENJI、RIN、VICTOR、LUNA、DIEGO、NAGI、AKANE 是六鍵，其餘沒有中拳中腳的招式、指令技或 EX', () => {
-    expect(CHAR_IDS.filter(isSix)).toEqual(['rex', 'kenji', 'rin', 'victor', 'luna', 'diego', 'nagi', 'akane']);
+  it('只有 REX、KENJI、RIN、VICTOR、LUNA、DIEGO、NAGI、AKANE、GANZO 是六鍵，其餘沒有中拳中腳的招式、指令技或 EX', () => {
+    expect(CHAR_IDS.filter(isSix)).toEqual(['rex', 'kenji', 'rin', 'victor', 'luna', 'diego', 'nagi', 'akane', 'ganzo']);
     for (const c of LEGACY) { expect(CHARS[c].layout).toBeUndefined(); expect(CHARS[c].arts).toBeUndefined(); for (const s of ['stand', 'crouch', 'air'] as const) expect(Object.keys(CHARS[c].normals[s])).toEqual(['LP', 'HP', 'LK', 'HK']); }
   });
 });
@@ -37,12 +37,8 @@ describe('有效按鍵映射', () => {
     for (const [k, n] of [[Btn[l], 20], [Btn[l] | Btn[m], 20], [Btn[m], 20], [0, 20]] as const) for (let i = 0; i < n; i++) { s.tick(k); seen.push(s.a.prevMask); }
     expect(starts(s.ev)).toEqual([move]); expect(seen).toEqual([...Array(60).fill(Btn[l]), ...Array(20).fill(0)]);
   });
-  it('蓄力招換手按住不會提前放開', () => {
-    const go = (swap: boolean): number => { const s = new Sim('ganzo', 'rin').gap(300), c = CHARS.ganzo.specials.find((q) => CHARS.ganzo.moves[q.move].hold)!, hold = Btn[c.button]; s.seq([...c.motion], c.button); const b = c.button === 'LP' ? Btn.MP : c.button === 'LK' ? Btn.MK : hold; for (let i = 0; i < 40; i++) s.tick(swap && i >= 5 ? (i === 5 ? hold | b : b) : hold); return s.a.charge; };
-    expect(go(true)).toBe(go(false)); expect(go(true)).toBeGreaterThan(10);
-  });
   const six = [...ATTACK_BUTTONS];
-  it.each([['kenji', 'rex'], ['rex', 'kenji'], ['kenji', 'kenji'], ['rin', 'rex'], ['kenji', 'rin'], ['rin', 'rin'], ['nagi', 'rex'], ['rex', 'rex'], ['rex', 'rin'], ['nagi', 'victor'], ['victor', 'kenji'], ['luna', 'rex'], ['diego', 'luna'], ['luna', 'luna'], ['diego', 'nagi'], ['diego', 'diego'], ['nagi', 'nagi'], ['victor', 'diego'], ['akane', 'nagi'], ['rex', 'akane'], ['akane', 'akane']] as [CharId, CharId][])('%s 對 %s：雙方各自解析六鍵，不互相影響', (a, b) => {
+  it.each([['kenji', 'rex'], ['rex', 'kenji'], ['kenji', 'kenji'], ['rin', 'rex'], ['kenji', 'rin'], ['rin', 'rin'], ['nagi', 'rex'], ['rex', 'rex'], ['rex', 'rin'], ['nagi', 'victor'], ['victor', 'kenji'], ['luna', 'rex'], ['diego', 'luna'], ['luna', 'luna'], ['diego', 'nagi'], ['diego', 'diego'], ['nagi', 'nagi'], ['victor', 'diego'], ['akane', 'nagi'], ['rex', 'akane'], ['akane', 'akane'], ['ganzo', 'rex'], ['akane', 'ganzo'], ['ganzo', 'ganzo']] as [CharId, CharId][])('%s 對 %s：雙方各自解析六鍵，不互相影響', (a, b) => {
     for (const k of six) for (const swap of [false, true]) {
       const s = createMatch({ p1: a, p2: b, training: true, infiniteMeter: false }); s.f[0].x = swap ? 500 : 260; s.f[1].x = swap ? 260 : 500; step(s, 0, 0);
       const ev: SimEvent[] = []; for (let i = 0; i < 12; i++) ev.push(...step(s, i === 0 ? Btn[k] : 0, i === 0 ? Btn[k] : 0).events);

@@ -11,6 +11,7 @@ import { newWind, resetWind, trackWind, windWaits } from './wind';
 import { runAirThrows } from './airthrow';
 import { advanceShots, canFire, canReflect, fire, reflect, shotCore } from './projectiles';
 import { birdHits, birdInterrupts, birdReady, birdThreat, birdTouches, moveBirds, newBird, orderBird, type BirdHit } from './bird';
+import { cutHammers, hammerReady, moveHammers, newHammer } from './hammer';
 import { edgeNow, strikeOf, surfOf, sweepHits, sweepMeets, weaponOf } from './weapon';
 import { activeSegment, hitBox, hurtBoxes, invulnerable, isAirborne, pushBox } from './boxes';
 import { intersection, overlaps } from './geometry';
@@ -33,7 +34,7 @@ export function createFighter(char: CharId, x: number, facing: 1 | -1, meter = 0
     comboHits: 0, comboDamage: 0, lastDamage: 0, maxCombo: 0,
     holdKey: 0, guardReady: false, boost: false, boosted: false, pend: null, juggle: 0, wall: false, bounced: false, raw: 0, gained: false,
     hops: 0, walled: false, wallT: 0, wallDir: 1, floor: false, follow: 0, sonic: CHARS[char].arts?.some((a) => a.charge) ? newCharge() : null, wind: CHARS[char].wind ? newWind() : null,
-    ...(CHARS[char].surge && { surge: 0, surgeCool: 0 }), ...(CHARS[char].arts?.some((a) => a.dash) && { run: 99 }), ...(CHARS[char].bird && { bird: newBird(x, facing) }),
+    ...(CHARS[char].weapon?.chains && { hammer: newHammer() }), ...(CHARS[char].surge && { surge: 0, surgeCool: 0 }), ...(CHARS[char].arts?.some((a) => a.dash) && { run: 99 }), ...(CHARS[char].bird && { bird: newBird(x, facing) }),
   };
 }
 
@@ -129,6 +130,7 @@ function startMove(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void 
   f.holdKey = b?.held ?? 0; f.guardReady = false; f.raw = 0; f.gained = false; f.boosted = false; f.pend = null;
   if (f.power) delete f.power;
   if (f.jolt) delete f.jolt;
+  if (f.haul) delete f.haul;
   // 強化倍率在出招時鎖定，途中結束或開始都不影響這一招
   if (m.fury && f.surge) f.power = CHARS[f.char].surge!.rate;
   // 指令完成到出招之間已按住的步數也算進蓄力；集氣則從架式開始算
@@ -173,9 +175,16 @@ function pickArt(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEve
   return f.boost && !def.overload && b.ver !== 'EX' && def.moves[id + '+'] ? id + '+' : id;
 }
 
+/** 緩衝中的按鍵會打出哪一招；只看招式，不檢查資源 */
+function peek(f: FighterState, stance: 'ground' | 'air', plain: boolean): string | undefined {
+  const b = f.buffer!, def = CHARS[f.char]; if (b.art) return def.arts!.find((a) => a.id === b.art)![stance]?.[b.ver!];
+  return (plain ? undefined : def.commands?.find((c) => c.button === b.button && c.dirs.includes(b.dir ?? 5) && (c.stance === 'air' ? stance === 'air' : stance === 'ground' && !b.crouch))?.move) ?? def.normals[stance === 'air' ? 'air' : b.crouch ? 'crouch' : 'stand'][b.button];
+}
 /** 依目前狀態挑出緩衝中可執行的招式。 */
 function pickMove(s: MatchState, who: 0 | 1, stance: 'ground' | 'air', ev: SimEvent[], plain = false): string | null {
   const f = s.f[who];
+  // 戰鎚還沒收回：兵器招先留在緩衝裡，不會拋出第二次
+  if (f.buffer && !hammerReady(f) && CHARS[f.char].moves[peek(f, stance, plain) ?? '']?.needs === 'hammer') return null;
   const b = f.buffer;
   if (!b) return null;
   if (b.art) { const id = pickArt(s, who, stance, ev); return id || f.buffer?.art || !f.buffer ? id : pickMove(s, who, stance, ev, plain); }
@@ -250,6 +259,9 @@ function trackTap(f: FighterState): void {
 }
 
 const LIGHT = new Set(['5LP', '5LK', '2LP', '2LK']);
+
+/** 同一次出招接到下一個動作：出招編號、傷害累計與強化倍率都保留，段數重新計算 */
+function swap(f: FighterState, id: string): void { f.move = id; f.moveT = 1; f.t = 0; f.segHit = 0; f.cancelTicks = 0; f.follow = 0; }
 
 function endAttack(f: FighterState): void {
   f.move = null; f.moveT = 0; f.cancelTicks = 0; f.segHit = 0; f.follow = 0;
@@ -383,7 +395,16 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
         const id = control && b && !b.art && !b.grab && f.moveT > m.dash.free ? pickMove(s, who, 'ground', ev, true) : null;
         if (id) { startMove(s, who, id, ev); break; }
       }
+      // 連打完成：剛起手的地面普通技直接取消成連打技
+      if (control && m.kind === 'normal' && m.stance !== 'air' && f.buffer?.art && f.moveT <= (CHARS[f.char].arts!.find((a) => a.id === f.buffer!.art)?.taps?.ticks ?? 0)) { const id = pickMove(s, who, 'ground', ev); if (id && moveOf(f.char, id).kind !== 'normal') { startMove(s, who, id, ev); break; } }
       if (control && tryCancel(s, who, ev)) break;
+      if (m.stomp && f.follow > 0) {
+        // 重壓命中後再按一次腳：沿用同一次出招彈起，傷害與折減接著算
+        const b = f.buffer;
+        if (control && b && !b.art && !b.grab && b.button[1] === 'K') { swap(f, m.stomp.up); f.y = Math.min(f.y, -0.01); f.vx = f.vy = 0; f.buffer = null; ev.push({ type: 'jump', who }); break; }
+        f.follow--;
+      }
+      if (m.fallTo && f.moveT > 4 && f.vy >= 0) { swap(f, m.fallTo); break; }
       if (control && (m.run || m.follow) && derive(s, who, m, ev)) break;
       if (control && m.branch && branchOut(s, who, m, ev)) break;
       if (f.cancelTicks > 0) f.cancelTicks--;
@@ -405,6 +426,13 @@ function updateAction(s: MatchState, who: 0 | 1, mask: InputMask, ev: SimEvent[]
         // 起飛完成：沿用同一次出招，改為自由飛行
         const q = m.takeoff; f.flight = Math.round(q.ticks * (f.surge ? CHARS[f.char].surge?.flight ?? 1 : 1));
         f.move = q.move; f.moveT = 1; f.y = -q.height; f.vx = f.vy = 0; f.airActed = true; f.buffer = null; break;
+      }
+      if (m.ghost && f.moveT === m.ghost.from) ev.push({ type: 'warp', who, on: 'out', x: f.x, y: C.GROUND_Y });
+      if (m.warp && f.moveT > m.startup) {
+        // 分身現身：背後沒有空間就改到正面。沿用同一次出招
+        const q = m.warp, side = foe.x === f.x ? f.facing : foe.x > f.x ? 1 : -1, back = foe.x + side * q.gap, room = q.side === 'back' && back >= MIN_X && back <= MAX_X;
+        f.x = clamp(room ? back : foe.x - side * q.gap, MIN_X, MAX_X); f.facing = f.x === foe.x ? f.facing : foe.x > f.x ? 1 : -1; clearInput(f);
+        swap(f, room || !q.instead ? q.move : q.instead); ev.push({ type: 'warp', who, on: 'in', x: f.x, y: C.GROUND_Y }); break;
       }
       if (m.stance !== 'air' && f.moveT > (m.react ? f.span ?? 0 : totalTicks(m))) { endAttack(f); setState(f, 'idle'); f.y = 0; }
       break;
@@ -505,9 +533,11 @@ function updatePhysics(f: FighterState, foe: FighterState, who: 0 | 1, ev: SimEv
       f.vx = g.vx * f.facing; f.vy = f.vy * 0.8 + C.GRAVITY * g.gravity - C.GRAVITY;
     } else if (g && f.moveT === g.to + 1) f.vx = 1.2 * f.facing;
     const room = (foe.x - f.x) * f.facing;
+    const steer = f.state === 'attack' && f.move ? moveOf(f.char, f.move).steer : undefined; if (steer) { const d = toDir(f.prevMask, 1) % 3; f.vx = steer * (d === 1 ? -1 : d === 0 ? 1 : 0); }
     f.x += leap?.near !== undefined && room > 0 ? f.facing * Math.min(Math.abs(f.vx), Math.max(0, room - leap.near)) : f.vx;
     f.y += f.vy;
-    f.vy += C.GRAVITY;
+    // 較重的角色自己下墜得快；被打飛時與其他人相同，連段才不會失準
+    f.vy += C.GRAVITY * (f.vy > 0 && f.state !== 'airhit' && f.state !== 'ko' ? CHARS[f.char].fall ?? 1 : 1);
     if (f.wall && f.state === 'airhit' && (f.x <= MIN_X || f.x >= MAX_X)) {
       f.x = clamp(f.x, MIN_X, MAX_X); f.y = Math.min(f.y, -1); f.vx = (f.x <= MIN_X ? 1 : -1) * C.BOUNCE.vx; f.vy = C.BOUNCE.vy;
       f.wall = false; f.bounced = true; f.juggle = C.BOUNCE.juggle;
@@ -687,6 +717,7 @@ const awayFrom = (f: FighterState, foe: FighterState): number => (f.x === foe.x 
 
 function setKnock(f: FighterState, foe: FighterState, push: number, shotDir?: 1 | -1): void {
   const dir = shotDir ?? awayFrom(f, foe);
+  push *= CHARS[f.char].sturdy ?? 1;
   const room = dir > 0 ? MAX_X - f.x : f.x - MIN_X;
   const own = Math.min(push, Math.max(0, room));
   f.knock = (own / C.KNOCK_TICKS) * dir; f.knockTicks = C.KNOCK_TICKS;
@@ -756,6 +787,7 @@ function reel(a: FighterState, d: FighterState, to: number): void {
 /** 命中第一段後把雙方鎖進演出；沿用同一次出招的編號與折減 */
 function lock(s: MatchState, who: 0 | 1, id: string, ev: SimEvent[]): void {
   const a = s.f[who], d = s.f[1 - who];
+  if (moveOf(a.char, id).rush?.reel) a.haul = { gap: Math.abs(d.x - a.x), lift: -d.y };
   a.move = id; a.moveT = 1; a.segHit = 0; a.follow = 0; a.cancelTicks = 0; a.vx = 0; a.knockTicks = 0;
   resetWind(d); setState(d, 'thrown'); d.throwPose = 'recoil'; d.vx = d.vy = 0; d.knockTicks = 0; d.stun = 0; d.wall = false;
   ev.push({ type: 'lock', who });
@@ -770,7 +802,9 @@ function openFollow(a: FighterState, m: MoveDef): void {
 
 /** 起手抗擊：時限內、還沒用過，而且打來的是普通攻擊 */
 function soaks(d: FighterState, m: MoveDef): boolean {
-  const n = d.state === 'attack' && d.move ? moveOf(d.char, d.move).armor : undefined;
+  const q = d.state === 'attack' && d.move ? moveOf(d.char, d.move) : undefined, n = q?.armor;
+  // 爆氣中的重攻擊：起手只扛一次輕、中攻擊
+  if (q?.heavy && d.power && CHARS[d.char].surge?.armor && m.kind === 'normal' && !/H[PK]$/.test(m.command) && d.moveT <= q.startup && d.armored !== d.attackId) return true;
   return n !== undefined && m.kind === 'normal' && d.moveT <= n && d.armored !== d.attackId;
 }
 
@@ -799,7 +833,7 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
       continue;
     }
     if (c.guarded) {
-      const chip = c.m.kind === 'normal' ? 0 : Math.min(Math.floor((raw + harm) * C.CHIP_RATE) - Math.floor(raw * C.CHIP_RATE), Math.max(0, d.hp - 1));
+      const rate = C.CHIP_RATE * (a.power ? CHARS[a.char].surge?.chip ?? 1 : 1), chip = c.m.kind === 'normal' ? 0 : Math.min(Math.floor((raw + harm) * rate) - Math.floor(raw * rate), Math.max(0, d.hp - 1));
       d.hp -= chip;
       if (earn) gain(a, C.METER.blocked);
       if (first) gain(d, C.METER.guard);
@@ -829,6 +863,7 @@ function applyContacts(s: MatchState, contacts: Contact[], ev: SimEvent[]): void
       if (h.draw && d.state === 'airhit' && d.hp > 0) d.vx = (a.x + h.draw.at * a.facing - d.x) / h.draw.ticks;
       if (c.m.slam && d.state === 'airhit' && !d.bounced && d.hp > 0) d.floor = true;
       openFollow(a, c.m);
+      if (c.m.stomp && a.state === 'attack' && a.move === c.m.id) { a.follow = c.m.stomp.ticks; a.buffer = null; a.pend = null; }
       if (c.m.lockTo && d.hp > 0 && a.state === 'attack' && a.move === c.m.id) lock(s, who, c.m.lockTo, ev);
       if (c.m.pull && grounded && d.state === 'hitstun') reel(a, d, c.m.pull);
       if (a.state === 'attack' && (a.cancelTicks === 0 || cancelsOf(a.char)[c.m.id]?.supers)) a.cancelTicks = CHARS[a.char].cancelWindow ?? C.CANCEL_WINDOW;
@@ -962,6 +997,7 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
   updatePhysics(s.f[0], s.f[1], 0, ev); updatePhysics(s.f[1], s.f[0], 1, ev);
   resolveSpace(s, prevX);
   if (s.f[0].bird || s.f[1].bird) moveBirds(s, ev);
+  if (s.f[0].hammer || s.f[1].hammer) moveHammers(s, ev);
 
   // 收招時已在空中交換位置者，回到中立才轉身（面向於攻擊中鎖定）
   s.f.forEach((f, i) => {
@@ -987,6 +1023,13 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
       if (m.blade) f.emitted = true; else f.segHit = 1;
       reflect(q, who, m.rate); gain(f, C.METER.hitNormal); s.hitstop = Math.max(s.hitstop, 6);
       ev.push({ type: 'reflect', who, x: q.x, y: q.y + C.GROUND_Y, kind: q.kind });
+    });
+    // 狂輪與火焰：有效期內抵消前方的普通飛行物
+    s.f.forEach((f, i) => {
+      const who = i as 0 | 1, m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null, q = m?.quench; if (!m || !q || activeSegment(m, f.moveT) < 0 || (q.once && f.emitted)) return;
+      const hit = s.shots.filter((x) => canReflect(x, who, f.x, f.facing, q.reach * (m.chain && f.power ? CHARS[f.char].surge?.chain ?? 1 : 1))).slice(0, q.once ? 1 : undefined); if (!hit.length) return;
+      if (q.once) f.emitted = true;
+      s.shots = s.shots.filter((x) => !hit.includes(x)); for (const x of hit) ev.push({ type: 'chain', who, on: 'quench', x: x.x, y: x.y + C.GROUND_Y });
     });
     const shotHits = advanceShots(s, (q, m) => {
       const id = (1 - q.owner) as 0 | 1, d = s.f[id];
@@ -1016,13 +1059,13 @@ export function step(s: MatchState, p1: InputMask, p2: InputMask): { state: Matc
       gain(a, C.METER.hitNormal); gain(d, C.METER.hurt); lock(s, who, id, ev); d.buffer = null; d.move = null; d.moveT = 0;
     });
     runRush(s, (who, id, i) => {
-      const a = s.f[who], d = s.f[1 - who], m = moveOf(a.char, id), n = m.rush!.damage[i], last = i === m.rush!.damage.length - 1, dmg = dealDamage(s, who, n, a.chainBase, a.raw);
+      const a = s.f[who], d = s.f[1 - who], m = moveOf(a.char, id), base = m.rush!.damage[i], n = a.power ? Math.round(base * a.power) : base, last = i === m.rush!.damage.length - 1, dmg = dealDamage(s, who, n, a.chainBase, a.raw);
       a.raw += n; s.hitstop = Math.max(s.hitstop, last ? 14 : i === m.rush!.damage.length - 2 ? 8 : 3);
       ev.push({ type: 'hit', attacker: who, x: d.x - a.facing * 8, y: d.y - (last ? 30 : 88) + C.GROUND_Y, damage: dmg, heavy: true, move: id, last, combo: d.comboHits, ko: d.hp <= 0 });
       if (d.hp <= 0 && !last) enterHit(d, a, m, 0, true, a.attackId);
       else if (last && !m.rush!.blast) ev.push({ type: 'down', who: (1 - who) as 0 | 1 });
     });
-    dropInterrupted(s);
+    dropInterrupted(s); cutHammers(s, ev);
     // 蓄力者在同一步被打斷時不進入停頓
     if (s.freeze > 0 && !s.f.some((f) => f.state === 'attack' && f.move && moveOf(f.char, f.move).freeze)) s.freeze = 0;
     if (!s.cfg.training) s.timer--;

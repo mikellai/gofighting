@@ -27,6 +27,8 @@ export const toWorld = (b: Blade, x: number, y: number, facing: 1 | -1): Edge =>
 /** 畫面上的刀刃位置（世界座標）；看不到刀身時為 null */
 export function edgeNow(f: FighterState): Edge | null {
   const w = weaponOf(f); if (!w || f.state !== 'attack' || !f.move) return null;
+  // 鎚頭離手時，兵器就是鎖鏈末端的鎚頭
+  if (f.hammer?.mode === 'out') { const h = f.hammer; return { ax: h.x, ay: h.y, bx: h.x, by: h.y }; }
   const m = moveOf(f.char, f.move), t = w.tracks[m.blade ?? m.anim ?? m.id], b = t && bladeOf(t, m, f.moveT);
   return b ? toWorld(b, f.x, f.y, f.facing) : null;
 }
@@ -45,7 +47,14 @@ function between(a: Edge, b: Edge, u: number): Edge {
  */
 export function strikeOf(f: FighterState, prevX: number, prevY: number): { m: MoveDef; seg: number; sweep: Sweep[] } | null {
   const w = weaponOf(f); if (!w || f.state !== 'attack' || !f.move) return null;
-  const m = moveOf(f.char, f.move), t = m.blade ? w.tracks[m.blade] : undefined, seg = activeSegment(m, f.moveT);
+  const m = moveOf(f.char, f.move), seg = activeSegment(m, f.moveT), h = m.chain && f.hammer;
+  if (h) {
+    // 離手的鎚頭：上一步與這一步之間掃過的圓；第一步由手邊甩出，貼身的對手也打得到。鎖鏈沒有判定
+    if (h.mode !== 'out' || seg < 0 || f.segHit & (1 << seg) || m.hits[seg].wide) return null;
+    const on = activeSegment(m, f.moveT - 1) >= 0, n = STEPS, fx = on ? h.px : h.sx, fy = on ? h.py : h.sy;
+    return { m, seg, sweep: Array.from({ length: n }, (_, i) => { const u = (i + 1) / n, x = fx + (h.x - fx) * u, y = fy + (h.y - fy) * u; return { u, e: { ax: x, ay: y, bx: x, by: y } }; }) };
+  }
+  const t = m.blade ? w.tracks[m.blade] : undefined;
   if (!t || seg < 0 || f.segHit & (1 << seg) || m.hits[seg].bird || m.hits[seg].wide) return null;
   const b = bladeOf(t, m, f.moveT); if (!b) return null;
   const now = toWorld(b, f.x, f.y, f.facing), q = activeSegment(m, f.moveT - 1) >= 0 ? bladeOf(t, m, f.moveT - 1) : null;

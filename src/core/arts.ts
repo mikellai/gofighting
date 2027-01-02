@@ -38,7 +38,13 @@ function matchDuo(hist: readonly HistEntry[], a: ArtDef): boolean {
   const near = hist.slice(-C.EX_TICKS), now = near[near.length - 1];
   return !!now && now.dir === a.motion[0] && a.duo!.some((b) => now.pressed & Btn[b]) && a.duo!.every((b) => near.some((h) => h.pressed & Btn[b]));
 }
+/** 連打：時限內按住同一方向按下夠多次，最後一次就是這一步 */
+function matchTaps(hist: readonly HistEntry[], a: ArtDef): boolean {
+  const q = a.taps!, keys = a.key === 'P' ? PUNCH : KICK, hit = (h: HistEntry | undefined): boolean => !!h && h.dir === a.motion[0] && (h.pressed & keys) !== 0;
+  return hit(hist[hist.length - 1]) && hist.slice(-q.ticks).filter(hit).length >= q.n;
+}
 function matches(hist: readonly HistEntry[], a: ArtDef, run = 0): boolean {
+  if (a.taps) return matchTaps(hist, a);
   if (a.duo) return matchDuo(hist, a);
   if (a.motion.includes(5)) return matchTwice(hist);
   if (a.dash && (!matchMotion(hist, a.motion, C.SPECIAL_WINDOW) || firstAge(hist, a.motion) < run)) return false;
@@ -102,7 +108,7 @@ export function inputOf(c: CharId, move: string): { motion: readonly number[]; b
   for (const a of def.arts) for (const t of [a.ground, a.air ?? {}]) for (const v of ['M', 'L', 'H', 'EX'] as const) {
     if (a.duo && t[v] === id) return { motion: a.motion, buttons: a.duo };
     if (t[v] !== id && !(t[v] && def.moves[t[v]].charge?.strikes.includes(id))) continue;
-    return { motion: a.motion, buttons: v === 'EX' ? (a.key === 'P' ? ['LP', 'MP'] : ['LK', 'MK']) : [`${v}${a.key}` as AttackButton] };
+    return { motion: a.motion, buttons: v === 'EX' ? (a.key === 'P' ? (a.taps ? ['MP', 'HP'] : ['LP', 'MP']) : ['LK', 'MK']) : [`${v}${a.key}` as AttackButton] };
   }
   return null;
 }

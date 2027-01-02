@@ -56,7 +56,7 @@ test('人物比例、腳底與左右鏡像', async ({ page: p }) => {
 
 const KEY: Record<string, string> = { LP: 'KeyJ', HP: 'KeyL', LK: 'KeyU', HK: 'KeyO' }, STICK: Record<number, string[]> = { 1: ['KeyS', 'KeyA'], 2: ['KeyS'], 3: ['KeyS', 'KeyD'], 4: ['KeyA'], 6: ['KeyD'] };
 // NAGI 已改為六鍵，由 nagi.spec 檢查
-for (const c of TIDE.filter((x) => x !== 'nagi' && x !== 'akane')) test(`${c}：以鍵盤打出三招必殺與超必殺，每招只結算應有的次數`, async ({ page: p }) => {
+for (const c of TIDE.filter((x) => x !== 'nagi' && x !== 'akane' && x !== 'ganzo')) test(`${c}：以鍵盤打出三招必殺與超必殺，每招只結算應有的次數`, async ({ page: p }) => {
   const moves = await p.evaluate(async (id) => { const m = await import('/src/data/moves.ts' as string), d = m.CHARS[id]; return [...d.specials, ...d.supers].map((x: any) => ({ id: x.move, motion: x.motion, button: x.button, hits: d.moves[x.move].hits.map((h: any) => h.damage), hold: d.moves[x.move].hold, none: !!(d.moves[x.move].parry || d.moves[x.move].reflect) })); }, c);
   await open(p, c, 'kenji'); await p.evaluate(() => { __bw.game.scene.getScene('Battle').state.cfg.infiniteMeter = false; });
   for (const m of moves) {

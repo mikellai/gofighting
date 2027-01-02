@@ -53,8 +53,8 @@ export class Hud {
         + `${s.f[i].char === 'victor' ? `<g class="bolt sonic" transform="translate(${x(66)} 846)"><polygon points="0,-22 17,0 0,22 -17,0"/><text x="${i ? -26 : 26}" y="9" text-anchor="${a}">超載</text></g>` : ''}`
         + `${s.f[i].char === 'luna' ? `<g class="bolt lunar" transform="translate(${x(170)} 846)"><path d="M6,-20 A20,20 0 1 0 6,20 A15,15 0 1 1 6,-20 Z"/><text x="${i ? -24 : 24}" y="9" text-anchor="${a}">月影</text></g>` : ''}`
         + `${s.f[i].char === 'diego' ? `<g class="bolt spirit" transform="translate(${x(66)} 846)"><path d="M0,-24 C14,-12 18,-2 12,12 C8,22 -8,22 -12,12 C-16,2 -8,-4 -6,-12 C-2,-8 0,-14 0,-24 Z"/><text x="${i ? -26 : 26}" y="9" text-anchor="${a}">鬥氣</text></g>` : ''}`
-        // NAGI 的怒濤、AKANE 的共鳴：剩餘秒數與冷卻，不是另一條氣量
-        + `${s.f[i].surge !== undefined ? `<g class="surge"><text x="${i ? W - 190 : 190}" y="855" text-anchor="${a}">${s.f[i].bird ? '共鳴' : '怒濤'}</text><rect class="rail" x="${i ? W - 250 - WIND_W : 250}" y="839" width="${WIND_W}" height="15"/><rect class="gain" x="${i ? W - 250 - WIND_W : 250}" y="839" width="0" height="15"/><text class="lv" x="${i ? W - 250 - WIND_W - 8 : 250 + WIND_W + 8}" y="855" text-anchor="${a}"></text></g>` : ''}`
+        // NAGI 的怒濤、AKANE 的共鳴、GANZO 的爆氣：剩餘秒數與冷卻，不是另一條氣量
+        + `${s.f[i].surge !== undefined ? `<g class="surge"><text x="${i ? W - 190 : 190}" y="855" text-anchor="${a}">${s.f[i].bird ? '共鳴' : s.f[i].hammer ? '爆氣' : '怒濤'}</text><rect class="rail" x="${i ? W - 250 - WIND_W : 250}" y="839" width="${WIND_W}" height="15"/><rect class="gain" x="${i ? W - 250 - WIND_W : 250}" y="839" width="0" height="15"/><text class="lv" x="${i ? W - 250 - WIND_W - 8 : 250 + WIND_W + 8}" y="855" text-anchor="${a}"></text></g>` : ''}`
         // AKANE：朱羽目前能不能接令
         + `${s.f[i].bird ? `<g class="surge hawk"><text class="lv" x="${i ? W - 190 : 190}" y="828" text-anchor="${a}"></text></g>` : ''}`
         // DIEGO：極限迴旋拳的雙鍵蓄力，刻度為各等級

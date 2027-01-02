@@ -3,6 +3,7 @@ import { shotCore } from '../core/projectiles';
 import { castBoxes } from '../core/casts';
 import { activeSegment, hitBox, hurtBoxes, pushBox } from '../core/boxes';
 import { birdBody, birdDef, birdStrike } from '../core/bird';
+import { chainNow } from '../core/hammer';
 import { edgeNow, strikeOf, surfOf, weaponOf } from '../core/weapon';
 import { GROUND_Y } from '../data/constants';
 import { moveOf } from '../data/moves';
@@ -25,12 +26,14 @@ export function drawDebug(g: Phaser.GameObjects.Graphics, s: MatchState, cam: nu
     if (h && !(w && m!.blade && !m!.hits[k]?.box)) box(h, 0xff4040);
     // 飛鷹：可被打斷的範圍（橘）與攻擊半徑（突擊中為紅）
     if (f.bird) { const body = birdBody(f), c = birdStrike(f), hot = !!f.bird.job && f.bird.job.t >= f.bird.job.n1, col = hot ? 0xff4040 : 0xffa040; if (body) box(body, 0xffa040); g.lineStyle(1, col, 1).strokeCircle(c.x - cam, c.y + GROUND_Y, hot ? birdDef(f)!.r : 4); }
+    // 離手的鎖鏈（灰）：只標示位置，沒有判定
+    const link = f.hammer?.mode === 'out' ? chainNow(f, s.f[1 - i]) : null; if (link) g.lineStyle(1, 0xc0c0c0, 1).lineBetween(link.sx - cam, link.sy + GROUND_Y, link.hx - cam, link.hy + GROUND_Y).strokeCircle(link.hx - cam, link.hy + GROUND_Y, w!.radius);
     if (w && e) {
       const c = live ? 0xff4040 : 0x50ff90, ax = e.ax - cam, ay = e.ay + GROUND_Y, bx = e.bx - cam, by = e.by + GROUND_Y;
       if (live) g.lineStyle(w.radius * 2, c, 0.45).lineBetween(ax, ay, bx, by).fillStyle(c, 0.45).fillCircle(ax, ay, w.radius).fillCircle(bx, by, w.radius);
       g.lineStyle(1, c, 1).lineBetween(ax, ay, bx, by);
     }
     g.fillStyle(0xffffff).fillRect(Math.round(f.x - cam) - 4, GROUND_Y + Math.round(f.y), 9, 1).fillRect(Math.round(f.x - cam), GROUND_Y + Math.round(f.y) - 4, 1, 9);
-    labels[i].set(`${f.state}${f.move ? ` ${f.move}` : ''}\n步 ${f.move ? f.moveT : f.t}　硬直 ${f.stun}\nx ${f.x.toFixed(1)}　y ${f.y.toFixed(1)}`);
+    labels[i].set(`${f.state}${f.move ? ` ${f.move}` : ''}\n步 ${f.move ? f.moveT : f.t}　硬直 ${f.stun}\nx ${f.x.toFixed(1)}　y ${f.y.toFixed(1)}${f.hammer ? `\n鎚 ${({ held: '在手', out: '離手', back: '收回' } as const)[f.hammer.mode]}` : ''}`);
   });
 }

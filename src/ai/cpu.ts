@@ -1,5 +1,6 @@
 import { inputOf, isSix } from '../core/arts';
 import { birdReady, birdThreat } from '../core/bird';
+import { hammerReady } from '../core/hammer';
 import { superSkill } from '../core/casts';
 import { charged } from '../core/charge';
 import { windLevel } from '../core/wind';
@@ -46,7 +47,7 @@ export const PLANS: Record<CharId, Plan> = {
   luna: { rush: 'luna_s1_m', mix: 'luna_s1_m', antiAir: 'luna_s2_h', skills: [['luna_s1_m', 2], ['luna_s1_l', 1], ['luna_s3_m', 2], ['luna_s5_l', 0.6]], near: 0.18, poke: 0.42, space: [105, 170], retreat: 0.4, grab: 1 },
   nagi: { rush: 'nagi_s1_m', mix: 'nagi_s2_h', antiAir: 'nagi_s2_h', skills: [['nagi_s1_m', 3], ['nagi_s1_h', 2], ['nagi_s4_m', 1.5]], near: 0.16, poke: 0.25, space: [100, 160], retreat: 0.6, grab: 0.9, arm: 10, zone: 'nagi_s1_m', zoneRate: 0.3, gap: 150 },
   akane: { rush: 'akane_s1_m', mix: 'akane_s2_h', antiAir: 'akane_s2_h', skills: [['akane_s1_m', 2], ['akane_s1_l', 2], ['akane_s3_m', 1]], near: 0.12, poke: 0.18, space: [112, 185], retreat: 0.55, grab: 0.9, arm: 10, zone: 'akane_s3_m', zoneRate: 0.26, gap: 170 },
-  ganzo: { rush: 'ganzo_special1', mix: 'ganzo_special1', antiAir: 'ganzo_special3', skills: [['ganzo_special1', 4], ['ganzo_special2', 3]], near: 0.22, poke: 0.6, space: [125, 175], retreat: 0.4, grab: 1.5, arm: 12, zone: 'ganzo_special2', zoneRate: 0.9, gap: 115 },
+  ganzo: { rush: 'ganzo_s6_m', mix: 'ganzo_s1_m', antiAir: 'ganzo_s1_m', skills: [['ganzo_s1_m', 2.5], ['ganzo_s3_m', 2], ['ganzo_s6_l', 1.5], ['ganzo_s5_m', 1.5]], near: 0.17, poke: 0.25, space: [105, 165], retreat: 0.5, grab: 1.0, arm: 8, zone: 'ganzo_s6_h', zoneRate: 0.24, rushZone: 0.1, gap: 180 },
   sumire: { rush: 'sumire_special1', mix: 'sumire_special3', antiAir: 'sumire_special3', skills: [['sumire_special1', 2], ['sumire_special3', 1.6]], near: 0.3, poke: 0.45, space: [118, 180], retreat: 0.36, grab: 1, zone: 'sumire_special1', zoneRate: 0.65, gap: 95 },
   hayate: { rush: 'hayate_special2', mix: 'hayate_special2', antiAir: 'hayate_special3', skills: [['hayate_special2', 1], ['hayate_special1', 3]], near: 0.2, poke: 0.35, space: [115, 165], retreat: 0.3, grab: 1, arm: 14, zone: 'hayate_special1', zoneRate: 0.4, rushZone: 0.25, gap: 95 },
   nera: { rush: 'nera_special1', mix: 'nera_special1', antiAir: 'nera_special3', skills: [['nera_special1', 3], ['nera_special2', 0.6]], near: 0.3, poke: 0.6, space: [90, 135], retreat: 0.17, grab: 1.4 },
@@ -55,7 +56,7 @@ export const PLANS: Record<CharId, Plan> = {
 /** 剛用過的必殺再次被選中的比重折扣，避免一直重複同一招 */
 const REPEAT = 0.35;
 /** 必殺從多遠出手還打得到：攻擊框前緣＋前移＋對手身體；飛行物不受限 */
-const reachOf = (c: CharId, id: string): number => { const m = moveOf(c, id); if (m.parry) return 105; return m.box ? m.box[0] + m.box[2] + (m.motion?.dx ?? 0) + 8 : Infinity; };
+const reachOf = (c: CharId, id: string): number => { const m = moveOf(c, id); if (m.parry) return 105; if (m.airGrab?.stand) return m.airGrab.reach; return m.box ? m.box[0] + m.box[2] + (m.motion?.dx ?? 0) + 8 : Infinity; };
 
 const ZONE_MID = 0.6;
 /** 對手的可觀測快照；只取畫面上看得到的資訊。 */
@@ -77,13 +78,13 @@ const SUPER_USE: Partial<Record<CharId, (o: Seen, d: number) => number>> = {
   nagi: (o, d) => (d > 150 || !grounded(o) ? 0 : open(o) ? 0.4 : 0.02),
   // 朱羽先突襲再六斬，打得比較遠；滿氣時改用朱雀天翔陣
   akane: (o, d) => (d > 155 || !grounded(o) ? 0 : open(o) ? 0.4 : 0.02),
+  // 六圈接爆炸涵蓋中距離；滿氣時改用天崩熔界，鎖鏈首擊打中才鎖定
+  ganzo: (o, d) => (d > 190 || !grounded(o) ? 0 : open(o) ? 0.15 : 0.03),
   // 旋風在中距離成形，只有打中才吸得住；滿氣時改用天空破滅閃抓破綻
   victor: (o, d) => (d > 170 || !grounded(o) ? 0 : open(o) ? 0.6 : 0.04),
 };
 /** 兵器角色的超必殺都是身前的多段斬擊：打得到才用，對手出招或落地時優先 */
 const useSuper = (c: CharId): ((o: Seen, d: number) => number) | undefined => SUPER_USE[c] ?? (isTide(c) ? (o, d) => (d > reachOf(c, `${c}_super`) - 6 ? 0 : !grounded(o) ? 0.15 : open(o) ? 0.55 : 0.2) : undefined);
-/** 起手太慢，抓收招破綻多半來不及的超必殺 */
-const SLOW: ReadonlySet<CharId> = new Set(['ganzo']);
 /** 相對面向的方向（九宮格）＋按鍵 */
 interface Key { dir: number; btn?: AttackButton; /** 與 btn 同時按下的另一鍵，用於 EX */ also?: AttackButton; /** 輕拳＋輕腳同按 */ grab?: boolean }
 /** 出手時的距離上限：略小於抓取距離，留給對手後退的空間 */
@@ -155,7 +156,7 @@ export class CpuPlayer {
       return toMask(this.queue.shift() ?? { dir: 5 }, me.facing);
     }
 
-    if (me.char === 'kenji') this.azure(s, me, foe); else if (me.char === 'rin') this.violet(me, foe); else if (me.char === 'rex') this.blaze(me, foe, obs); else if (me.char === 'victor') this.sentry(me, foe); else if (me.char === 'luna') this.raider(me, foe, obs); else if (me.char === 'diego') this.slugger(me, foe); else if (me.char === 'nagi') this.ronin(me, foe); else if (me.char === 'akane') this.falconer(me, foe, obs); else this.followUp(s, me);
+    if (me.char === 'kenji') this.azure(s, me, foe); else if (me.char === 'rin') this.violet(me, foe); else if (me.char === 'rex') this.blaze(me, foe, obs); else if (me.char === 'victor') this.sentry(me, foe); else if (me.char === 'luna') this.raider(me, foe, obs); else if (me.char === 'diego') this.slugger(me, foe); else if (me.char === 'nagi') this.ronin(me, foe); else if (me.char === 'akane') this.falconer(me, foe, obs); else if (me.char === 'ganzo') this.smith(me, foe); else this.followUp(s, me);
     if (this.queue.length === 0) this.think(s, me, foe, obs);
     // VICTOR 站著不動時改成蹲防，順便累積後與下的蓄力；前方有敵方刃盾時不走進去
     if ((me.char === 'victor' || me.char === 'diego') && this.hold === 5) this.hold = 1;
@@ -391,11 +392,33 @@ export class CpuPlayer {
       default: return;
     }
   }
+  /** GANZO 的命中確認、重壓續踩與跳躍中的震落。續踩只看自己有沒有打中，和玩家同一個窗口 */
+  private smith(me: FighterState, foe: FighterState): void {
+    const r = this.rng, d = Math.abs(me.x - foe.x), ex = me.meter >= 50 && me.meter < 100, move = me.state === 'attack' ? me.move : null;
+    // 爆氣還沒完成就被逼近時放開
+    if (move === 'ganzo_ch' && d < 135) this.queue = [];
+    // 跳到對手頭上時改用震落；每次跳躍只決定一次
+    if (me.y >= 0) this.judged = false;
+    else if (me.state === 'air' && !me.airActed && !this.judged && me.vy > -1.5 && me.y < -36 && d < 58 && foe.y > -20 && foe.state !== 'down' && foe.state !== 'wakeup') { this.judged = true; if (r.chance(0.6)) { this.queue = []; this.command(ex && r.chance(0.3) ? 'ganzo_s2_ex' : r.pick(['ganzo_s2_m', 'ganzo_s2_h'] as const), me, 1); } }
+    if (this.queue.length) return;
+    if (move?.startsWith('ganzo_s2') && me.follow > 0 && moveOf(me.char, move).stomp && me.t % 6 === 5) { if (r.chance(this.t.combo)) this.queue = [{ dir: 5, btn: 'LK' }]; return; }
+    if (me.cancelTicks <= 0 || !this.wantCombo || !move) return;
+    switch (move) {
+      case '5LP': this.queue = [{ dir: 5, btn: 'MP' }]; return;
+      case '5LK': this.queue = [{ dir: 5, btn: 'MK' }]; return;
+      case '2LP': this.queue = [{ dir: 2, btn: 'MP' }]; return;
+      case '2LK': this.queue = [{ dir: 2, btn: 'MK' }]; return;
+      case '5MP': case '5MK': case '5HP': case '5HK': case '2MP': case '2MK': case 'ganzo_belly': case 'ganzo_stomp':
+        this.wantCombo = false;
+        this.command(me.meter >= MAX_METER && foe.y === 0 ? 'ganzo_sp2' : me.meter >= 100 && r.chance(0.3) ? 'ganzo_sp1' : ex && r.chance(0.35) ? 'ganzo_s6_ex' : d < 110 && r.chance(0.4) ? 'ganzo_s1_l' : 'ganzo_s6_m', me, 1, 0); return;
+      default: return;
+    }
+  }
   /** 前衝途中輸入昇龍指令，派生疾風破浪斬 */
   private gale(move: string, me: FighterState): void { this.dash(6); const q = this.queue.slice(0, 5); this.command(move, me, 1); this.queue = [...q, ...this.queue]; this.hold = 5; }
   /** 看到普通刀刃斬擊的起手：推算剩餘步數，趕得上才以精準彈刀迎擊，每次出招只判斷一次 */
   private deflect(me: FighterState, foe: FighterState, o: Seen): boolean {
-    if ((me.char !== 'nagi' && me.char !== 'akane') || !o.move || this.guardedMove === o.move || me.y < 0) return false;
+    if ((me.char !== 'nagi' && me.char !== 'akane' && me.char !== 'ganzo') || !o.move || this.guardedMove === o.move || me.y < 0) return false;
     const m = moveOf(foe.char, o.move); if (!m.blade || m.kind !== 'normal') return false;
     const left = m.startup - o.moveT - this.t.delay; if (left < 4 || left > 9 || !this.rng.chance(this.t.antiAir * 0.5)) return false;
     this.guardedMove = o.move; this.blockFor = 0; this.queue = [{ dir: 6, btn: 'LP', also: 'MP' }]; this.lastSkill = `${me.char}_parry`; return true;
@@ -414,9 +437,9 @@ export class CpuPlayer {
   }
 
   /** 這一招現在能不能輸入：蓄力技要已經蓄滿，朱羽的招式要牠在身邊 */
-  private primed(me: FighterState, move: string): boolean { if (moveOf(me.char, move).needs === 'bird' && !birdReady(me)) return false; const a = CHARS[me.char].arts?.find((x) => Object.values(x.ground).includes(move)); return !a || charged(me, a); }
+  private primed(me: FighterState, move: string): boolean { const need = moveOf(me.char, move).needs; if ((need === 'bird' && !birdReady(me)) || (need === 'hammer' && !hammerReady(me))) return false; const a = CHARS[me.char].arts?.find((x) => Object.values(x.ground).includes(move)); return !a || charged(me, a); }
   /** 角色目前要用的超必殺：RIN 滿氣且夠近時用鳳凰亂舞 */
-  private ultimate(me: FighterState, dist: number): string { return me.char === 'rin' && me.meter >= MAX_METER && dist < 130 ? 'rin_sp2' : me.char === 'rex' && me.meter >= MAX_METER && dist < 170 ? 'rex_sp2' : me.char === 'victor' && me.meter >= MAX_METER && dist < 150 ? 'victor_sp2' : me.char === 'luna' && me.meter >= MAX_METER && dist < 150 ? 'luna_sp2' : me.char === 'diego' && me.meter >= MAX_METER && dist < 140 && this.primed(me, 'diego_sp2') ? 'diego_sp2' : me.char === 'nagi' && me.meter >= MAX_METER && dist < 150 ? 'nagi_sp2' : me.char === 'akane' && me.meter >= MAX_METER && dist < 120 ? 'akane_sp2' : CHARS[me.char].supers[0].move; }
+  private ultimate(me: FighterState, dist: number): string { return me.char === 'rin' && me.meter >= MAX_METER && dist < 130 ? 'rin_sp2' : me.char === 'rex' && me.meter >= MAX_METER && dist < 170 ? 'rex_sp2' : me.char === 'victor' && me.meter >= MAX_METER && dist < 150 ? 'victor_sp2' : me.char === 'luna' && me.meter >= MAX_METER && dist < 150 ? 'luna_sp2' : me.char === 'diego' && me.meter >= MAX_METER && dist < 140 && this.primed(me, 'diego_sp2') ? 'diego_sp2' : me.char === 'nagi' && me.meter >= MAX_METER && dist < 150 ? 'nagi_sp2' : me.char === 'akane' && me.meter >= MAX_METER && dist < 120 ? 'akane_sp2' : me.char === 'ganzo' && me.meter >= MAX_METER && dist < 200 ? 'ganzo_sp2' : CHARS[me.char].supers[0].move; }
 
   /** 能量已滿，且沒有自己的超必殺飛行物在場上 */
   private hasSuper(s: MatchState, me: FighterState): boolean { return this.primed(me, CHARS[me.char].supers[0].move) && me.meter >= (moveOf(me.char, CHARS[me.char].supers[0].move).cost ?? MAX_METER) && canFire(s, this.who, moveOf(me.char, CHARS[me.char].supers[0].move)); }
@@ -452,6 +475,12 @@ export class CpuPlayer {
       const at = 30 / shotSkill(o.shot).speed + 7;
       if (eta > at + 3) return false;
       if (eta >= at - 5 && this.rng.chance(this.t.block)) { this.shotJudged = true; this.blockFor = 0; this.command(me.meter >= 50 && me.meter < 100 ? 'diego_s4_ex' : 'diego_s4_h', me, 1); return true; }
+    }
+    // 鍛影分身：隱身的幾步裡讓飛行物穿過，或以狂輪抵消
+    if (me.char === 'ganzo' && moveOf(o.shot.move.split('_')[0] as CharId, o.shot.move).kind !== 'super') {
+      const far = Math.abs(me.x - o.x), at = far > 110 ? 18 : 15 + 90 / shotSkill(o.shot).speed;
+      if (eta > at + 3 && eta < at + 14) return false;
+      if (eta >= at - 5 && eta <= at + 3 && this.rng.chance(this.t.block * 0.8)) { this.shotJudged = true; this.blockFor = 0; this.command(me.meter >= 50 && me.meter < 100 && this.rng.chance(0.4) ? 'ganzo_s4_ex' : this.rng.pick(['ganzo_s4_m', 'ganzo_s4_h'] as const), me, 1); return true; }
     }
     this.shotJudged = true;
     if (eta > 14 && this.rng.chance(this.t.antiAir * 0.6)) { this.blockFor = 0; this.jumpIn(); return true; }
@@ -541,6 +570,8 @@ export class CpuPlayer {
       if (!me.surge && !me.surgeCool && idle && this.rng.chance(0.4)) { this.command('akane_ch', me, 2, 1); return; }
       if (dist > 130 && dist < 260 && o.state !== 'down' && this.rng.chance(0.1)) { this.glide = 0; this.command(me.meter >= 50 && me.meter < 100 && this.rng.chance(0.25) ? 'akane_s5_ex' : this.rng.pick(['akane_s5_l', 'akane_s5_m', 'akane_s5_h'] as const), me); return; }
     }
+    // 對手倒地或隔著整個畫面時才爆氣
+    if (me.char === 'ganzo' && !me.surge && !me.surgeCool && !o.shot && ((o.state === 'down' && dist > 120) || (dist > 220 && o.state !== 'attack')) && this.rng.chance(0.4)) { this.command('ganzo_ch', me, 2, 1); return; }
     if (me.char === 'diego') {
       const down = o.state === 'down', safe = !o.shot && o.state !== 'attack';
       if (!me.boost && safe && !this.windGoal && ((down && dist > 120) || dist > 230) && this.rng.chance(0.35)) { this.command('diego_ch', me, 2, 1); return; }
@@ -583,7 +614,7 @@ export class CpuPlayer {
     if (!move || dist <= 108 || o.y < 0 || o.state === 'prejump' || o.state === 'airhit' || dist > (moveOf(me.char, move).projectile === 'quake' ? 270 : reachOf(me.char, move))) return false;
     const far = dist > 175, still = o.state === 'idle' || o.state === 'crouch' || o.state === 'walkB' || o.state === 'attack' || o.state === 'land';
     // KENJI 的蒼雷轟滅砲只要一格能量，克制使用次數，把能量留給 EX 與第二招超必殺
-    if (me.char !== 'rin' && me.char !== 'rex' && me.char !== 'victor' && me.char !== 'luna' && me.char !== 'diego' && me.char !== 'nagi' && me.char !== 'akane' && this.hasSuper(s, me) && this.rng.chance((me.char === 'kenji' ? 0.4 : 1) * this.t.punish * (o.state === 'attack' || o.state === 'land' ? 0.5 : far ? 0.25 : 0.15))) { this.command(CHARS[me.char].supers[0].move, me); return true; }
+    if (me.char !== 'rin' && me.char !== 'rex' && me.char !== 'victor' && me.char !== 'luna' && me.char !== 'diego' && me.char !== 'nagi' && me.char !== 'akane' && me.char !== 'ganzo' && this.hasSuper(s, me) && this.rng.chance((me.char === 'kenji' ? 0.4 : 1) * this.t.punish * (o.state === 'attack' || o.state === 'land' ? 0.5 : far ? 0.25 : 0.15))) { this.command(CHARS[me.char].supers[0].move, me); return true; }
     if (me.char === 'victor') {
       // 遠處先放刃盾，蓄滿後讓氣彈穿過去；更遠且沒有威脅時凝聚超載
       if (dist > 215 && !me.boost && !o.shot && o.state !== 'attack' && this.rng.chance(0.35)) { this.command('victor_ch', me, 2, 1); return true; }
@@ -604,6 +635,8 @@ export class CpuPlayer {
     else if (me.char === 'nagi') this.command(this.rng.chance(0.22) ? 'nagi_s5_l' : this.rng.pick(['nagi_s1_l', 'nagi_s1_m', 'nagi_s1_m', 'nagi_s1_h'] as const), me);
     // 依距離派出朱羽：中距斜衝、遠距滑翔，偶爾用迴旋連擊
     else if (me.char === 'akane') this.command(me.meter >= 50 && me.meter < 100 && this.rng.chance(0.2) ? 'akane_s3_ex' : dist < 125 ? 'akane_s3_l' : dist < 220 ? 'akane_s3_m' : 'akane_s3_h', me);
+    // 依距離選擲鎚的強度，偶爾用分身切入
+    else if (me.char === 'ganzo') this.command(this.rng.chance(0.16) ? this.rng.pick(['ganzo_s4_l', 'ganzo_s4_m', 'ganzo_s4_h'] as const) : me.meter >= 50 && me.meter < 100 && this.rng.chance(0.25) ? 'ganzo_s6_ex' : dist < 130 ? 'ganzo_s6_l' : dist < 205 ? 'ganzo_s6_m' : 'ganzo_s6_h', me);
     else this.command(move, me);
     this.covered = true; this.zoneWait = gap + Math.floor(this.rng.next() * gap);
     return true;
@@ -611,8 +644,8 @@ export class CpuPlayer {
 
   /** 依比重選一招搆得到的必殺；沒有可用的就回傳 false。 */
   private skill(s: MatchState, me: FighterState, dist: number): boolean {
-    // 岩藏面對一直防禦的對手：蓄滿破防
-    if (this.turtle >= TURTLE && dist < 120) { const c = CHARS[me.char].specials.find((x) => moveOf(me.char, x.move).hold?.crush); if (c && this.rng.chance(0.6)) { this.command(c.move, me, 2, 1); this.turtle *= 0.3; return true; } }
+    // GANZO 面對一直防禦的對手：爆爐重摔，搆不到時用開山重鎚
+    if (me.char === 'ganzo' && this.turtle >= TURTLE && dist < 100 && this.rng.chance(0.55)) { this.command(dist <= 62 ? (me.meter >= 50 && me.meter < 100 && this.rng.chance(0.4) ? 'ganzo_s5_ex' : 'ganzo_s5_h') : dist <= 70 ? 'ganzo_s5_h' : 'ganzo_split', me); this.turtle *= 0.4; return true; }
     // KENJI 面對一直防禦的對手：蓄滿的震地雷掌破防
     if (me.char === 'kenji' && this.turtle >= TURTLE && dist < 105 && this.rng.chance(0.5)) { this.command('kenji_s4_2', me, 2, 1); this.turtle *= 0.3; return true; }
     // REX 面對一直防禦的對手：飛龍烈焰踢從上方破蹲防
@@ -673,6 +706,8 @@ export class CpuPlayer {
     }
     // 長刺與中斬在對手搆不到的距離先出手
     if (me.char === 'akane' && dist > 84 && dist < 124 && r.chance(atk * 0.28)) { this.queue = [dist < 106 && r.chance(0.5) ? { dir: 5, btn: 'MP' } : { dir: 6, btn: 'MP' }]; return; }
+    // 巨腹突進與鎖鏈逆掃切入
+    if (me.char === 'ganzo' && dist > 84 && dist < 135 && r.chance(atk * 0.3)) { this.queue = [dist < 108 && r.chance(0.6) ? { dir: 6, btn: 'MP' } : { dir: 4, btn: 'MP' }]; return; }
     // 烈焰疾走切入，途中再依距離選派生
     if (me.char === 'rex' && dist > 105 && dist < 185 && r.chance(0.16)) { this.command('rex_ch', me); return; }
     if (dist > 82 + arm) {
@@ -710,6 +745,10 @@ export class CpuPlayer {
       const [dir, btn] = dist < 62 ? r.pick([[5, 'LP'], [5, 'LP'], [2, 'LK'], [5, 'LK'], [4, 'MK'], [2, 'MK'], [4, 'MP']] as const) : r.pick([[5, 'MP'], [5, 'MP'], [2, 'MP'], [4, 'MP'], [5, 'HK'], [2, 'HP'], [6, 'MP']] as const);
       this.queue = [{ dir, btn }]; return;
     }
+    if (me.char === 'ganzo') {
+      const [dir, btn] = dist < 62 ? r.pick([[5, 'LP'], [5, 'LK'], [2, 'LK'], [2, 'LP'], [5, 'MK'], [5, 'MP'], [6, 'MK']] as const) : r.pick([[5, 'MP'], [5, 'MP'], [2, 'MP'], [6, 'MP'], [2, 'MK'], [5, 'HP'], [2, 'HP'], [5, 'HK']] as const);
+      this.queue = [{ dir, btn }]; return;
+    }
     if (me.char === 'rex') {
       const [dir, btn] = dist < 56 ? r.pick([[5, 'LP'], [5, 'LP'], [5, 'MP'], [2, 'LK'], [2, 'MK'], [5, 'HP']] as const) : r.pick([[5, 'MK'], [2, 'MK'], [5, 'HK'], [5, 'HP'], [2, 'HK']] as const);
       this.queue = [{ dir, btn }]; return;
@@ -730,8 +769,7 @@ export class CpuPlayer {
   }
 
   private punish(s: MatchState, me: FighterState, dist: number): void {
-    // 崩城起手 22 步，抓收招破綻多半來不及，留給迎擊跳躍與連段
-    if (!SLOW.has(me.char) && this.hasSuper(s, me) && this.rng.chance((me.char === 'rin' || me.char === 'rex' || me.char === 'victor' || me.char === 'luna' || me.char === 'diego' || me.char === 'nagi' || me.char === 'akane') && me.meter < MAX_METER ? 0.2 : 0.6)) { this.command(this.ultimate(me, dist), me); return; }
+    if (this.hasSuper(s, me) && this.rng.chance((me.char === 'rin' || me.char === 'rex' || me.char === 'victor' || me.char === 'luna' || me.char === 'diego' || me.char === 'nagi' || me.char === 'akane' || me.char === 'ganzo') && me.meter < MAX_METER ? 0.2 : 0.6)) { this.command(this.ultimate(me, dist), me); return; }
     if (dist < 60) { this.wantCombo = this.rng.chance(this.t.combo); this.queue = [{ dir: 5, btn: dist < 48 || isTide(me.char) ? 'LP' : 'HP' }]; }
     else this.command(this.rush(s, me), me);
   }
@@ -758,12 +796,15 @@ export class CpuPlayer {
   /** charge：可蓄力的招式要蓄多少（0～1），省略時隨機；放開的時機與玩家一樣由按鍵決定 */
   private command(move: string, me: FighterState, each: 1 | 2 = 2, charge?: number): void {
     const own = CHARS[me.char].commands?.find((x) => x.move === move);
-    if (own && (me.char === 'victor' || me.char === 'diego' || me.char === 'nagi' || me.char === 'akane')) { this.queue = [{ dir: own.dirs[0], btn: own.button }]; return; }
+    if (own && (me.char === 'victor' || me.char === 'diego' || me.char === 'nagi' || me.char === 'akane' || me.char === 'ganzo')) { this.queue = [{ dir: own.dirs[0], btn: own.button }]; return; }
     // 蓄力不足：對空改用上挑重拳，其餘繼續蹲防蓄力
     if (!this.primed(me, move)) { this.hold = 1; if (move.startsWith('victor_s2')) this.queue = [{ dir: 1, btn: 'HP' }]; else if (move.startsWith('diego_s3')) this.queue = [{ dir: 5, btn: 'HK' }]; return; }
     const c = inputOf(me.char, move);
     if (!c) return;
     this.lastSkill = move;
+    // 連打技：按住方向，隔步按下指定次數
+    const tap = CHARS[me.char].arts?.find((x) => x.taps && Object.values(x.ground).includes(move))?.taps;
+    if (tap) { const k: Key = { dir: c.motion[0], btn: c.buttons[0], also: c.buttons[1] }; this.queue = Array.from({ length: tap.n * 2 - 1 }, (_, i) => (i % 2 ? { dir: c.motion[0] } : k)); return; }
     const q: Key[] = [], hold = CHARS[me.char].arts?.find((x) => Object.values(x.ground).includes(move))?.charge;
     // 最初的方向已經蓄滿，只輸入其餘方向
     const path = hold ? c.motion.slice(1) : c.motion;

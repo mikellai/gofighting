@@ -7,7 +7,7 @@ import { Sim } from './helpers';
 
 const charOf = (id: string): CharId => id.split('_')[0] as CharId;
 const buffer = (t: Sim, id: string): void => { t.a.buffer = { special: id, button: moveOf(t.a.char, id).command.slice(-2) as 'LP', ttl: 5, crouch: false }; };
-const ANTI_AIR = ['ganzo_special3', 'sumire_special3', 'hayate_special3', 'nera_special3'];
+const ANTI_AIR = ['sumire_special3', 'hayate_special3', 'nera_special3'];
 // 六鍵角色的指令技依強度分版本，只有 EX 對空技無敵；見 kenji.test.ts、rin.test.ts、rex.test.ts
 const SPECIALS = CHAR_IDS.filter((c) => !isSix(c)).flatMap((c) => CHARS[c].specials.map((s) => s.move)).filter((id) => { const m = moveOf(charOf(id), id); return !m.parry && !m.reflect; });
 

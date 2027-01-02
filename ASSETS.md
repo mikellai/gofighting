@@ -50,6 +50,9 @@ python3 tools/art/build.py
 | `specials/akane_{p1,p2}.webp`、`akane_arts_{p1,p2}.webp` | 30 組 270 格，單頁不超過 4096 | AKANE 的普通技、方向技、特殊技、翔空分支、超必殺與勝利動作，兩配色；其中 8 格未播放，編號在 `akane.json` 的 `spare` | 正式（取自 `provide_data/0102/AKANE_Full.zip`） |
 | `specials/akane_hawk_{p1,p2}.webp` | 12 列 9 欄，每格 336×336 | 飛鷹朱羽十二組動作 108 格，兩配色 | 正式（同上） |
 | `specials/akane_feather.webp` | 14 列 9 欄，每格 290×290 | AKANE 十四組特效 126 格：斬光、飛羽、反射、飛行風、俯衝、共鳴、旋風與朱翼 | 正式（同上） |
+| `specials/ganzo_{p1,p2}.webp`、`ganzo_arts_{p1,p2}.webp` | 32 組 288 格，單頁不超過 4096 | GANZO 的普通技、方向技、特殊技、爆氣、反跳與超必殺，兩配色；其中 8 格未播放，編號在 `ganzo.json` 的 `spare` | 正式（取自 `provide_data/0102/GANZO_Claude_Kit.zip`） |
+| `specials/ganzo_hammer.webp` | 8 列 9 欄，每格 250×250 | 離手的鎚頭與鎖鏈 W01～W08，72 格 | 正式（同上） |
+| `specials/ganzo_forge.webp` | 16 列 9 欄，每格 290×290 | GANZO 十六組特效 FX01～FX16，144 格 | 正式（同上） |
 | `specials/nagi_tide.webp` | 11 列 9 欄，每格 300×300 | NAGI 十一組特效 99 格：刀光、龍捲、昇月、裂地、火花、怒濤、海浪與交叉斬 | 正式（同上素材包） |
 | `specials/rex_flame.webp` | 透明 | 烈焰氣功彈本體，裁自 S1 第 7 格 | 正式（同上） |
 | `specials/rin_moon.webp` | 透明 | 紫月氣功彈本體 | 正式（同上） |
@@ -126,6 +129,13 @@ python3 tools/art/build.py
 | AKANE 語音、朱羽鳴叫與振翅音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
 | AKANE 輕攻擊、站蹲跳的重腳、摔技、受擊、倒地 | 沿用原本兵器角色圖集 | `public/assets/tide/akane/` |
 
+## GANZO 待補素材
+
+| 項目 | 目前做法 | 位置 |
+|---|---|---|
+| GANZO 語音、鎖鏈與鍛鎚音效 | 沿用共用音效 | `public/assets/audio/`、`src/scenes/battle.ts` |
+| GANZO 輕攻擊、站蹲跳的重腳、摔技、受擊、倒地、勝利 | 沿用原本兵器角色圖集 | `public/assets/tide/ganzo/` |
+
 ## 兵器角色（NAGI、AKANE、GANZO、SUMIRE、HAYATE、NERA）
 
 | 檔案 | 內容 |
@@ -179,6 +189,7 @@ python3 tools/art/build.py
 - DIEGO 六鍵圖頁：`tools/art/painted/diego6.py`，由 `specials.py diego` 一併產生；`SEQ` 的步數要與 `src/data/diego.ts` 對應，各組倍率在 `HEAD`，把離地高度畫進定位點的格列在 `GROUND`。輸出時會清掉出拳格周圍的淡色雜點。輕拳與重拳沿用原本圖頁。
 - NAGI 六鍵圖頁：單獨執行 `python3 tools/art/painted/nagi6.py`（不經 `specials.py`），同時輸出 `src/data/nagiblades.ts`（每格刀根與刀尖座標，請勿手改）；`SEQ` 的步數要與 `src/data/nagi.ts` 對應。
 - AKANE 六鍵圖頁：單獨執行 `python3 tools/art/painted/akane6.py`（約 25 秒），同時輸出飛鷹、特效圖集與 `src/data/akaneblades.ts`（刀刃、手腕、鳥爪座標，請勿手改）；`SEQ` 的步數要與 `src/data/akane.ts` 對應。
+- GANZO 六鍵圖頁：單獨執行 `python3 tools/art/painted/ganzo6.py`（約 25 秒），同時輸出兵器、特效圖集與 `src/data/ganzohammer.ts`（鎚頭、鎖鏈、口部、抓取與落地座標，請勿手改）；`SEQ` 的步數要與 `src/data/ganzo.ts` 對應。
 - REX `special1` 與 RIN `special2` 的補間格（mid-18～23）與步數取自 `provide_data/Breakwater_Duo/`，請勿移動或改名。
 - 載入時由 `src/services/specials.ts` 接在基本圖集後面。這些動作標示 `exact`，影格步數與 `src/data/moves.ts` 的起手／有效／收招逐步對應；改時間時兩邊要一起改，測試會檢查。
 - 超必殺六張圖的時間重新分配過：部分角色的第三張其實是蓄力或騰空，平均分配會在蓄力時就命中。

@@ -1,10 +1,11 @@
 import { AKANE } from './akane';
+import { GANZO } from './ganzo';
 import { NAGI } from './nagi';
-import { FAN, QUAKE } from '../core/tideshots';
+import { FAN } from '../core/tideshots';
 import type { AttackButton, CharDef, GuardClass, HitSegment, MoveDef, Rect, Stance, TideId } from '../core/types';
 
 /**
- * 四位四鍵兵器角色（NAGI、AKANE 已升級為六鍵，見 nagi.ts、akane.ts）。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
+ * 三位四鍵兵器角色（NAGI、AKANE、GANZO 已升級為六鍵，見 nagi.ts、akane.ts、ganzo.ts）。起手、有效、收招、傷害與總步數取自素材包 Tide_Battle 的 motion.json／roster.json，由測試把關。
  * 素材包的 reach 是雙方腳底中心的距離；這裡的攻擊框對齊圖上的兵器，其餘由前移補足：框的前緣＋前移＋身體半寬 18 ≈ reach。
  * 兵器、鎖鏈與衣襬都不算受擊框，limb 只涵蓋握兵器的手臂。
  */
@@ -75,18 +76,6 @@ const IDS: CharDef['normals'] = {
   stand: { LP: '5LP', HP: '5HP', LK: '5LK', HK: '5HK' }, crouch: { LP: '2LP', HP: '2HP', LK: '2LK', HK: '2HK' }, air: { LP: 'jLP', HP: 'jHP', LK: 'jLK', HK: 'jHK' },
 };
 
-const GANZO: CharDef = {
-  id: 'ganzo', name: 'GANZO', style: '岩藏・重鎚　蓄力破防', hp: 1100, walkF: 1.35, walkB: 1, normals: IDS,
-  ...kit('ganzo', { light: 88, heavy: { reach: 110, startup: 25, recovery: 35, stop: 18 }, hk: 18, hkReach: 100 }, {
-    motions: [[QCF, 'HP'], [QCB, 'LP'], [DP, 'HP']],
-    s: [
-      { name: '鳴砧', command: '236+HP', ...span(16, 5, 38), guard: 'mid', box: [12, -124, 98, 72], hits: [seg(1, 5, 136, 18, true, { tip: [108, -88] })], motion: { from: 17, to: 21, dx: 16 }, hitstop: 18, hold: { at: 15, max: 42, min: 0.85, full: 1.2, crush: true }, note: '按住蓄力，蓄滿可破防' },
-      { name: QUAKE.name, command: QUAKE.command, ...span(QUAKE.release, 5, QUAKE.duration), guard: 'low', box: null, hits: [seg(1, 5, QUAKE.damage, 12)], projectile: 'quake', limb: ARM_LOW, note: '地面震波，低段，可跳過' },
-      { name: '鐵塔', command: '623+HP', ...rise(13, 35, 12, 26), guard: 'mid', box: [0, -156, 64, 124], hits: [seg(1, 5, 115, 14, true, { tip: [54, -124] })], motion: { from: 10, to: 18, dx: 32 }, hitstop: 14, note: '出招無敵，上撈對空，起手較慢' },
-    ],
-    super: finale('熔港落星', 'Molten Starfall', [[25, 355]], [0, -96, 150, 96], [13, 24, 32], '滿能量，躍起砸地，熔金裂紋', { lift: { from: 13, to: 24, height: 48 } }),
-  }),
-};
 const SUMIRE: CharDef = {
   id: 'sumire', name: 'SUMIRE', style: '菫・雙鐵扇　誘敵反射', hp: 920, walkF: 1.85, walkB: 1.45, normals: IDS,
   ...kit('sumire', { light: 70, heavy: { reach: 88, startup: 11, recovery: 20, stop: 10 }, hk: 10, hkReach: 94 }, {

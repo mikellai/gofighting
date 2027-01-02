@@ -76,10 +76,12 @@ export const FEATHER_TEX = 'feather';
 /** 飛鷹朱羽：依配色分檔，列序見 render/vermilion.ts */
 export const hawkTex = (p: Pal): string => `hawk_${p}`;
 const HAWK_CELL = 336;
+/** GANZO 的爐火特效圖集（FX01～FX16）與兵器圖集（W01～W08）：列序與素材包相同，格子大小見 tools/art/painted/ganzo6.py */
+export const FORGE_TEX = 'forge', HAMMER_TEX = 'hammer';
 /** 以正方格狀圖集載入的特效與每格像素 */
-const GRID: Readonly<Record<string, number>> = { [SONIC_TEX]: SONIC_CELL, [LUNAR_TEX]: SONIC_CELL, [IMPACT_TEX]: SONIC_CELL, [TORRENT_TEX]: SONIC_CELL, [FEATHER_TEX]: 290 };
+const GRID: Readonly<Record<string, number>> = { [SONIC_TEX]: SONIC_CELL, [LUNAR_TEX]: SONIC_CELL, [IMPACT_TEX]: SONIC_CELL, [TORRENT_TEX]: SONIC_CELL, [FEATHER_TEX]: 290, [FORGE_TEX]: 290, [HAMMER_TEX]: 250 };
 /** 六鍵角色的飛行物：只在該角色出場時載入 */
-const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp'], ['nagi', TORRENT_TEX, 'specials/nagi_tide.webp'], ['akane', FEATHER_TEX, 'specials/akane_feather.webp']] as const;
+const ORBS = [['kenji', PULSE_TEX, 'specials/kenji_pulse.webp'], ['rin', MOON_TEX, 'specials/rin_moon.webp'], ['rex', FLAME_TEX, 'specials/rex_flame.webp'], ['victor', SONIC_TEX, 'specials/victor_sonic.webp'], ['luna', LUNAR_TEX, 'specials/luna_moonlight.webp'], ['diego', IMPACT_TEX, 'specials/diego_impact.webp'], ['nagi', TORRENT_TEX, 'specials/nagi_tide.webp'], ['akane', FEATHER_TEX, 'specials/akane_feather.webp'], ['ganzo', FORGE_TEX, 'specials/ganzo_forge.webp'], ['ganzo', HAMMER_TEX, 'specials/ganzo_hammer.webp']] as const;
 /** 範圍型超必殺的主體特效（素材包原圖） */
 export const superTex = (c: CharId): string => `super_${c}`;
 /** 舊版氣功波的主體；目前沒有角色使用，不再載入 */

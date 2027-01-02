@@ -57,6 +57,14 @@ export interface BladeTrack { s: readonly (Blade | null)[]; a: readonly (Blade |
 /** 與 BladeTrack 相同的分段，每格一個點；null 為沒有綁定 */
 export type PointTrack = { readonly [K in 's' | 'a' | 'r']: readonly (readonly [number, number] | null)[] };
 
+/** 離手的鎚頭每格的 [鎚頭x, 鎚頭y, 鏈首x, 鏈首y, 控制點x, 控制點y]；null 為鎚頭還在手中 */
+export type Link = readonly [number, number, number, number, number, number];
+export interface ChainTrack { s: readonly (Link | null)[]; a: readonly (Link | null)[]; r: readonly (Link | null)[] }
+/** 鎚頭離手的招式：軌跡、最遠飛到身前多遠，以及伸到最遠時鎚頭離地的高度（負值；省略時照軌跡） */
+export interface ChainSpec { track: string; reach: number; level?: number; /** 鎚頭用哪一種圖，只供畫面使用 */ art: 'spin' | 'fly' | 'blaze' }
+/** 鎖鏈戰鎚：held 為握在手中、out 為離手、back 為被打斷後收回中。x、y 為鎚頭中心的世界座標，px、py 為上一步的位置。使用方式見 core/hammer.ts */
+export interface HammerState { mode: 'held' | 'out' | 'back'; x: number; y: number; px: number; py: number; /** 手邊的鏈首 */ sx: number; sy: number; /** 進入這個狀態後的步數 */ t: number }
+
 /** 飛鷹的動作。idle 為就緒，其餘期間都不能再接令；grab、carry、perch 的位置由主人的手腕決定 */
 export type BirdMode = 'idle' | 'fly' | 'glide' | 'dive' | 'attack' | 'return' | 'grab' | 'carry' | 'stun' | 'land' | 'perch' | 'super';
 /** 獨立突擊：發令時鎖定的路線，先飛到 x1、y1，再直線掃到 x2、y2，途中不再追蹤 */
@@ -88,6 +96,8 @@ export interface BirdDef {
 
 export interface WeaponDef {
   tracks: Readonly<Record<string, BladeTrack>>;
+  /** 離手鎚頭的軌跡 */
+  chains?: Readonly<Record<string, ChainTrack>>;
   /** 刀刃膠囊的半徑 */
   radius: number;
   /** 刀刃互擊：雙方停頓、後退與接續的反應動作 */
@@ -147,6 +157,8 @@ export type RushKey = readonly [at: number, cel: number, lift: number, foe: Grap
 export interface RushSpec { track: readonly RushKey[]; /** 各段傷害的步數 */ beats: readonly number[]; damage: readonly number[]; free: number;
   /** 在空中鎖定時，原本的高度由第 from 步到第 to 步逐漸歸零 */
   sink?: { from: number; to: number; /** 只有攻方在空中，守方維持 track 指定的高度 */ own?: boolean };
+  /** 鎖定時對手還在遠處：以這麼多步拉到 track 指定的位置 */
+  reel?: number;
   /** 守方沒有專屬連打受擊圖時，輪流使用既有的各種受擊姿勢 */
   vary?: boolean;
   /** 第 from～to 步攻方由守方身旁穿過，停在對面 past 處；場邊沒有空間時留在原側 */
@@ -232,7 +244,7 @@ export interface MoveDef {
   /** 融合動作：由融合那一步起，以剩下的收招時間播完整組圖 */
   resume?: boolean;
   /** 空中摔：水平距離、高低差上限與抓住後的鎖定演出。ground 為由空中抓站在地面的對手 */
-  airGrab?: { reach: number; height: number; hold: string; ground?: boolean };
+  airGrab?: { reach: number; height: number; hold: string; ground?: boolean; /** 攻方站在地面的指令投；reach 由雙方中心計算，不可防，離地的對手抓不到 */ stand?: boolean };
   /** 第 1～armor 步能吸收一次普通攻擊：照樣扣血，但不會被打斷；擋不了摔技、特殊技與超必殺 */
   armor?: number;
   /** 第 from～to 步（含）飛行物打不到；拳腳、摔技與範圍招仍然有效，飛行物也不會被銷毀 */
@@ -273,8 +285,20 @@ export interface MoveDef {
   dash?: { free: number };
   /** 下落時踩中對手就以這個速度反彈，每次離地最多 max 次 */
   hop?: { max: number; vx: number; vy: number };
-  /** 飛鷹就緒才能出招 */
-  needs?: 'bird';
+  /** 飛鷹就緒、戰鎚已收回才能出招；戰鎚還沒收回時按鍵留在緩衝裡等待 */
+  needs?: 'bird' | 'hammer';
+  /** 鎚頭離手：判定為鎖鏈末端的鎚頭掃過的圓，鎖鏈本身沒有判定 */
+  chain?: ChainSpec;
+  /** 有效期內抵消前方這個距離內的普通飛行物；once 為每次出招只抵消一顆 */
+  quench?: { reach: number; once?: boolean };
+  /** 重壓命中後 ticks 步內再按一次腳，改出 up 彈起；被防禦或落空不成立 */
+  stomp?: { ticks: number; up: string };
+  /** 空中可以左右微調的速度；開始下墜時接 fallTo */
+  steer?: number; fallTo?: string;
+  /** 起手結束時移到對手前方或背後 gap 處，接 move。背後沒有空間時改到前方並接 instead */
+  warp?: { side: 'front' | 'back'; gap: number; move: string; instead?: string };
+  /** 第 from～to 步隱身，沒有受擊框 */
+  ghost?: { from: number; to: number };
   /** 飛鷹在這一招的任務：離手突擊、隨主人迴旋、鎖定演出中夾擊 */
   escort?: 'send' | 'vortex' | 'rush';
   /** 由地面起飛：第 from 步起升到 height，結束時接 move 並取得 ticks 步飛行時間 */
@@ -314,6 +338,8 @@ export interface ArtDef {
   dash?: boolean;
   /** 按住 motion 的方向時同按這兩鍵 */
   duo?: readonly [AttackButton, AttackButton];
+  /** 連打：按住 motion 的方向，ticks 步內按下 n 次。剛起手的普通技可直接取消成這一招 */
+  taps?: { n: number; ticks: number };
   ground: Partial<Record<ArtVersion, string>>;
   air?: Partial<Record<ArtVersion, string>>;
 }
@@ -364,7 +390,11 @@ export interface CharDef {
   surge?: { ticks: number; cool: number; rate: number;
     /** 冷卻由啟動時起算；人物移動倍率；飛行時間倍率；飛鷹的速度、傷害與返航時間倍率 */
     early?: boolean; haste?: number; flight?: number; bird?: { speed: number; damage: number; home: number };
+    /** 防禦傷害與鎖鏈距離的倍率；重攻擊起手可扛一次輕、中攻擊 */
+    chip?: number; chain?: number; armor?: boolean;
   };
+  /** 下墜的重力倍率、被擊退距離的倍率；省略為 1 */
+  fall?: number; sturdy?: number;
   /** 起跳初速倍率（水平與垂直）；省略為 1 */
   spring?: number;
   /** 指令技因資源不足被拒絕時，同一顆鍵照常出普通技 */
@@ -481,6 +511,10 @@ export interface FighterState {
   surge?: number; surgeCool?: number;
   /** 隨身飛鷹與剩餘的飛行步數 */
   bird?: BirdState; flight?: number;
+  /** 鎖鏈戰鎚 */
+  hammer?: HammerState;
+  /** 鎖定演出開始時對手的距離與高度，供鎖鏈拉近 */
+  haul?: { gap: number; lift: number };
   /** 本次出招鎖定的傷害倍率；省略為 1 */
   power?: number;
   /** 反應動作的總步數 */
@@ -547,6 +581,10 @@ export type SimEvent =
   | { type: 'surge'; who: 0 | 1; on: boolean }
   /** 飛鷹離手突擊、抓住手腕、被打斷、脫離與回到身邊 */
   | { type: 'bird'; who: 0 | 1; on: 'launch' | 'grab' | 'stun' | 'drop' | 'ready'; x: number; y: number }
+  /** 戰鎚離手、被打斷而收回、抵消飛行物 */
+  | { type: 'chain'; who: 0 | 1; on: 'throw' | 'recall' | 'quench'; x: number; y: number }
+  /** 分身：在煙霧中消失與現身 */
+  | { type: 'warp'; who: 0 | 1; on: 'out' | 'in'; x: number; y: number }
   /** who 為反射飛行物的一方 */
   | { type: 'reflect'; who: 0 | 1; x: number; y: number; kind: ProjectileKind }
   /** 蓄力達到上限 */

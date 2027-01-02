@@ -160,6 +160,15 @@
 - 電腦每次起飛先決定打法，約四分之一飛到正上方用落刃，其餘俯衝。
 - 普通難度電腦互打（528 場），AKANE 整體勝率約 47%；最低為對 REX 14 勝 34 敗，最高為對 NERA 30 勝 18 敗。
 
+## GANZO 岩藏與鎖鏈重鎚（六鍵）
+
+- 素材與規格在 `provide_data/0102/GANZO_Claude_Kit.zip`；招式在 `src/data/ganzo.ts`，圖頁由 `tools/art/painted/ganzo6.py` 產生，鎚頭、鎖鏈與特效在 `src/render/forge.ts`。
+- 鎖鏈核心在 `src/core/hammer.ts`，狀態存在各自的 `FighterState.hammer`（手中／離手／收回）。離手與否只看當格軌跡，鎚頭不是在人物圖上就是另外畫，不會同時出現；判定只在鎚頭。
+- 被打斷的同一步鎚頭就失去判定並收回，打擊停頓期間不會停在半空。擲鎚第一個有效步從手中掃到鎚頭，貼身也打得到。
+- 熔鐵狂輪的 EX 用 MP＋HP：→＋LP＋MP 已是精準彈刀。爆氣冷卻 15 秒由啟動時起算。
+- 規格未定的初值都在 `ganzo.ts`。四招舊招式（鳴砧、爐火、鐵塔、熔港落星）已移除，舊編號對應到新招。
+- 普通難度電腦互打，GANZO 整體勝率約 54%。鎖鏈破城鎚收招加長到 22／31／38 步，並降低電腦出遠距招與超必殺的頻率，原本勝率約 80%。
+
 ## 五位角色的超必殺
 
 （RIN 已改用六鍵超必殺，以下 RIN 部分為舊版紀錄。）
@@ -210,7 +219,7 @@
 - 選角擴為十二人：桌機 6×2、手機 3×4。素材、數值來自 `provide_data/1229_2/Tide_Battle/`，起手／有效／收招與傷害由 `tests/unit/tide.test.ts` 對照素材包。
 - 機制都在純模擬：蓄力、反擊、刀尖、破防、反射、拉近、招架（`src/core/sim.ts`、`tideshots.ts`）。十二人的摔技軌跡在 `grapple.mjs`。
 - 與素材包不同：NERA 船首撞命中後可接站姿 HK，否則輸出不足；體力不同，時間到時改以剩餘比例判定勝負。
-- 普通難度 12 人互打勝率（每人 1056 場）：REX 57、KENJI 60、RIN 58、VICTOR 52、LUNA 49、DIEGO 49、NAGI 37、AKANE 48、GANZO 44、SUMIRE 48、HAYATE 53、NERA 46（%）。`tests/unit/balance.test.ts` 把關 35～65%。
+- 普通難度 12 人互打勝率：REX 53、KENJI 47、RIN 46、VICTOR 52、LUNA 51、DIEGO 50、NAGI 58、AKANE 48、GANZO 54、SUMIRE 50、HAYATE 48、NERA 42（%）。`tests/unit/balance.test.ts` 把關 35～65%。
 - 訓練假人新增定時重擊、定時氣功波，用來練招架與反射。
 - Apple M 系列 GPU、1920×1080：連續必殺與超必殺約 60 幀。首次開啟時量到一次約 0.5 秒停頓，之後無法重現。
 

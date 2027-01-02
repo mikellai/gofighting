@@ -29,8 +29,10 @@ export function runRush(s: MatchState, hit: (who: 0 | 1, move: string, index: nu
       if (d.state === 'thrown' && !s.grips[who] && !s.grips[1 - who]) free(d);
       continue;
     }
-    const q = rushAt(r, a.moveT);
+    const at = rushAt(r, a.moveT), q = { ...at };
     if (d.state !== 'thrown') continue;
+    // 由遠處拉到面前：距離與高度都從鎖定那一刻開始遞減，不會瞬間移動
+    if (r.reel && a.haul) { const k = Math.max(0, 1 - a.moveT / r.reel), e = k * k * (3 - 2 * k); q.gap += (a.haul.gap - q.gap) * e; q.foeLift += (a.haul.lift - q.foeLift) * e; if (!k) delete a.haul; }
     const h = r.sink ? (a.sonic?.base ?? a.lockY ?? 0) * Math.max(0, 1 - Math.max(0, a.moveT - r.sink.from) / (r.sink.to - r.sink.from)) : 0;
     a.y = q.lift + h > 0 ? -q.lift - h : 0;
     const over = r.cross && a.moveT >= r.cross.from;

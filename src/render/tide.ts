@@ -8,8 +8,8 @@ import type { ChiView } from './chi';
 import type { ScreenShake } from './shake';
 import { VFX } from './vfxtex';
 
-/** 這裡負責的四鍵兵器角色；NAGI 由 torrent.ts、AKANE 由 vermilion.ts 繪製 */
-const mine = (c: CharId): c is Exclude<TideId, 'nagi' | 'akane'> => isTide(c) && c !== 'nagi' && c !== 'akane';
+/** 這裡負責的四鍵兵器角色；NAGI 由 torrent.ts、AKANE 由 vermilion.ts、GANZO 由 forge.ts 繪製 */
+const mine = (c: CharId): c is Exclude<TideId, 'nagi' | 'akane' | 'ganzo'> => isTide(c) && c !== 'nagi' && c !== 'akane' && c !== 'ganzo';
 const TAU = Math.PI * 2, rnd = Phaser.Math.FloatBetween;
 /** 主色、深色、亮色、招名筆刷用色 */
 export const TIDE_TONE: Record<TideId, { main: number; deep: number; pale: number; brush: readonly [string, string]; ink: string; glow: string }> = {
@@ -27,7 +27,7 @@ const HAND_BACK = 24;
 interface Swing { id: TideId; f: FighterState; attack: number; x: number; y: number; size: number; rot: number; t: number; life: number; flip: boolean }
 interface Put { tex: string; x: number; y: number; w: number; h?: number; rot?: number; alpha?: number; tint?: number; flip?: boolean; add?: boolean; ox?: number; crop?: number }
 
-/** 四位四鍵兵器角色的刀光、飛扇、震波、鎖鏈、反射與招架。主體都是素材包的特效原圖；判定只在核心，這裡不造成傷害。 */
+/** 三位四鍵兵器角色的刀光、飛扇、震波、鎖鏈、反射與招架。主體都是素材包的特效原圖；判定只在核心，這裡不造成傷害。 */
 export class TideView {
   readonly layer: Phaser.GameObjects.Container;
   dark = 0;

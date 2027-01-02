@@ -98,8 +98,8 @@ describe('逆潮返', () => {
   const shot = (foe: CharId, id: string, v: (typeof V)[number]): Duel => {
     for (let w = 2; w < 80; w += 2) { const q = new Duel(foe, 230, [[0, w], ...QCB, [L | K2[v], 1]], [], { meter: 60 }); q.b.buffer = { special: id, button: moveOf(foe, id).command.includes('K') ? 'LK' : 'LP', ttl: 5, crouch: false }; q.run(w + 30); if (q.of('reflect').length) return q.run(170); } throw new Error(`${id} 沒有反射成功`);
   };
-  it.each([['kenji', 'kenji_s1_m'], ['rin', 'rin_s1_m'], ['rex', 'rex_s1_m'], ['victor', 'victor_s1_m'], ['ganzo', 'ganzo_special2'], ['sumire', 'sumire_special1'], ['nagi', 'nagi_s1_m']] as const)('彈回 %s 的 %s，只反射一次，傷害算反射者', (foe, id) => {
-    const q = shot(foe, id, 'm'); expect(q.of('reflect')).toHaveLength(1); expect(q.a.hp).toBe(CHARS.nagi.hp); const h = q.of('hit'); if (foe !== 'ganzo') expect(h.length).toBeGreaterThan(0);      // 爐火射程短，彈回後沿用剩下的射程，可能到不了
+  it.each([['kenji', 'kenji_s1_m'], ['rin', 'rin_s1_m'], ['rex', 'rex_s1_m'], ['victor', 'victor_s1_m'], ['sumire', 'sumire_special1'], ['nagi', 'nagi_s1_m']] as const)('彈回 %s 的 %s，只反射一次，傷害算反射者', (foe, id) => {
+    const q = shot(foe, id, 'm'); expect(q.of('reflect')).toHaveLength(1); expect(q.a.hp).toBe(CHARS.nagi.hp); const h = q.of('hit'); expect(h.length).toBeGreaterThan(0);
     expect(h.every((x) => x.attacker === 0)).toBe(true);
   });
   it('傷害倍率 1／1.05／1.1／1.25', () => {
