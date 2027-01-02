@@ -1,5 +1,5 @@
 import { bladeBounds } from '../core/weapon';
-import { Btn, type ArtDef, type ArtVersion, type AttackButton, type Blade, type BladeTrack, type CancelRule, type CharDef, type GuardClass, type HitSegment, type MoveDef, type Rect, type RushSpec, type Stance, type WeaponDef } from '../core/types';
+import { Btn, type ArtDef, type ArtVersion, type AttackButton, type Blade, type BladeTrack, type CancelRule, type CharDef, type GuardClass, type HitSegment, type MoveDef, type Rect, type RushSpec, type Stance, type WeaponDef, Surf } from '../core/types';
 import { NAGI_BLADES } from './nagiblades';
 import { split } from './kenji';
 
@@ -122,14 +122,17 @@ const parry = special({ id: 'nagi_parry', name: '精準彈刀', en: 'Blade Parry
 const reaction = (id: string, name: string, recovery: number, o: Partial<MoveDef> = {}): MoveDef => special({ id, name, command: '', startup: 0, active: 0, recovery, box: null, hits: [], react: true, note: '', ...o });
 
 // ── 超必殺 ──
+/** SP1 的海浪劍氣：與三段斬擊同步，一道比一道大。cels 量自 nagi_tide.webp 第 9 列左右翻轉後的水體，不含飛濺的水珠 */
+const SP1_SURF: Surf = {
+  at: [15, 30, 53], size: [0.9, 1.05, 1.25], cell: 148.2, gap: 18, push: 1.6, life: 22, live: [2, 17],
+  cels: [[-0.23, 0.21, 0.07, 0.29], [-0.23, 0.29, -0.07, 0.29], [-0.36, 0.32, -0.22, 0.29], [-0.42, 0.36, -0.32, 0.3], [-0.46, 0.46, -0.44, 0.32], [-0.42, 0.45, -0.29, 0.32], [-0.39, 0.43, -0.28, 0.3], [-0.37, 0.43, -0.15, 0.3], [0, 0.36, -0.1, 0.29]],
+};
 /** SP1：橫斬、挑斬、落斬；開場停頓 20 步＋動作 100 步 */
 const sp1 = special({
   id: 'nagi_sp1', name: '天海霸斬', en: 'Heaven Sea Sovereign', command: '236236+P', kind: 'super', startup: 14, active: 52, recovery: 34, cost: 100, hitstun: 34, blockstun: 18, hitstop: 7, freeze: { at: 0, ticks: 20 },
-  ...blade('nagi_sp1'), limb: [12, -108, 34, 40], motion: { from: 5, to: 42, dx: 96 }, near: 44,
-  hits: [seg(1, 13, 60, 2, { stop: 7, stand: true }), seg(16, 22, 80, 2, { stop: 8 }), seg(39, 46, 150, 22, { stop: 14, knockdown: true, launch: [3, -4.4] })], note: '跨步三段斬',
+  ...blade('nagi_sp1'), surf: SP1_SURF, limb: [12, -108, 34, 40], motion: { from: 5, to: 42, dx: 96 }, near: 44,
+  hits: [seg(1, 13, 60, 2, { stop: 7, stand: true }), seg(16, 22, 80, 2, { stop: 8 }), seg(39, 46, 150, 22, { stop: 14, knockdown: true, launch: [3, -4.4] })], note: '跨步三段斬，海浪也有判定',
 });
-/** 海浪劍氣出現的步數，與三段斬擊同步 */
-export const SP1_WAVES = [15, 30, 53] as const;
 /** SP2：首擊命中才鎖定。連同首擊共 9 段：前八段各 40，收刀後的終結 150 */
 const sp2 = special({
   id: 'nagi_sp2', name: '海天一線・極', en: 'Horizon Sever Zero', command: '214214+P', kind: 'super', startup: 8, active: 10, recovery: 36, cost: 300, hitstun: 30, blockstun: 18, hitstop: 8, freeze: { at: 0, ticks: 24 },

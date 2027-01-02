@@ -71,6 +71,17 @@ export type GuardClass = 'mid' | 'overhead' | 'low';
 export type MoveKind = 'normal' | 'special' | 'super';
 export type Stance = 'stand' | 'crouch' | 'air';
 
+
+/** 跟著攻方往前推的浪：第 i 道在招式第 at[i] 步出現，打的是第 i 段 */
+export interface Surf {
+  at: readonly number[]; size: readonly number[];
+  /** 一格的邏輯寬度、浪尾離攻方的距離、每步再往前推多少 */
+  cell: number; gap: number; push: number;
+  /** 畫面持續步數；有效步數 [從, 到]（以出現那一步為 0） */
+  life: number; live: readonly [number, number];
+  /** 每格水體的範圍 [左, 右, 上, 下]，以格寬為 1、格心為原點、正 x 朝前 */
+  cels: readonly (readonly [number, number, number, number])[];
+}
 export interface HitSegment {
   /** 有效期內第幾步開始／結束（1 起算，含兩端） */
   from: number; to: number;
@@ -147,6 +158,8 @@ export interface MoveDef {
   reflect?: number;
   /** 有效期以刀刃幾何判定，值為 WeaponDef.tracks 的動作名；box 只作為距離估計 */
   blade?: string;
+  /** 隨各段斬擊推出的浪；畫面與攻擊框都由 weapon.ts 的 surfOf 算出，與刀刃共用同一段傷害 */
+  surf?: Surf;
   /** 重斬：被防禦時刀身彈開，增加收招 */
   heavy?: boolean;
   /** 有效期內彈開一次普通的刀刃攻擊：對手硬直 stun 步，自己接 win */

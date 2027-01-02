@@ -3,7 +3,9 @@ import { CpuPlayer } from '../../src/ai/cpu';
 import { TrainingDummy } from '../../src/ai/dummy';
 import { createMatch, resetRound, step } from '../../src/core/sim';
 import { Btn, type CharId, type InputMask, type MatchState, type SimEvent } from '../../src/core/types';
-import { edgeGap, edgeHits, strikeOf } from '../../src/core/weapon';
+import { hurtBoxes } from '../../src/core/boxes';
+import { overlaps } from '../../src/core/geometry';
+import { edgeGap, edgeHits, strikeOf, surfOf } from '../../src/core/weapon';
 import { CHARS, CHAR_IDS, moveOf } from '../../src/data/moves';
 import { NAGI_DAMAGE, NAGI_PARRY, NAGI_SURGE } from '../../src/data/nagi';
 import { Ring } from './kenjikit';
@@ -149,6 +151,17 @@ describe('彈刀、碰撞與反彈', () => {
 describe('超必殺', () => {
   const SP1: Plan = [...QCF, [R, 2], ...QCF, [R | HP, 1]], SP2: Plan = [...QCB, [L, 2], ...QCB, [L | HP, 1]];
   it('天海霸斬三段 60／80／150，耗 100', () => { for (const left of [false, true]) { const q = new Duel('kenji', 80, SP1, [], { meter: 100, left }).run(200); expect(q.of('hit').map((h) => h.damage)).toEqual([60, 80, 150]); expect(q.a.meter).toBe(0); expect(q.b.state === 'down' || q.b.state === 'wakeup' || q.b.state === 'idle').toBe(true); } });
+  it('海浪碰到對手就會受傷：任何距離、站蹲、左右，畫面上的浪不會穿過對手卻沒傷害，且每段只算一次', () => {
+    for (const foe of ['kenji', 'ganzo', 'rin'] as const) for (const left of [false, true]) for (const low of [false, true]) for (let gap = 40; gap <= 260; gap += 10) {
+      const q = new Duel(foe, gap, SP1, low ? [[D, 200]] : [], { meter: 100, left, x: 200 }); const touched = new Set<number>(); const tag = `${foe} ${gap} ${left} ${low}`;
+      for (let i = 0; i < 130; i++) { q.run(1); for (const w of surfOf(q.a)) if (w.box && q.b.state !== 'airhit' && hurtBoxes(q.b).some((h) => overlaps(w.box!, h))) touched.add(w.seg); }
+      expect([...touched], tag).toEqual([]); const d = q.of('hit').map((h) => h.damage); expect(d.length, tag).toBeLessThanOrEqual(3); expect(new Set(d).size, tag).toBe(d.length); if (gap <= 200) expect(d.reduce((a, b) => a + b, 0), tag).toBe(290);
+    }
+  });
+  it('海浪可以防禦；出招被打斷時浪一起消失', () => {
+    const q = new Duel('kenji', 170, SP1, [[R, 200]], { meter: 100 }); q.run(130); expect(q.of('hit')).toHaveLength(0); expect(q.of('block').length).toBeGreaterThan(0);
+    q.a.state = 'attack'; q.a.move = 'nagi_sp1'; q.a.moveT = 24; q.a.segHit = 0; expect(surfOf(q.a)).toHaveLength(1); q.a.state = 'hitstun'; expect(surfOf(q.a)).toEqual([]);
+  });
   it('海天一線・極：九段 470，只扣一次 300；角落與左右都完整，結束後沒有卡住', () => {
     for (const left of [false, true]) for (const x of [300, 650]) { const q = new Duel('kenji', 90, SP2, [], { meter: 300, left, x }).run(420); expect(q.of('hit').map((h) => h.damage)).toEqual([...Array(8).fill(40), 150]); expect(q.a.meter).toBe(0); expect(q.of('moveStart').filter((e) => e.kind === 'super').length).toBeLessThanOrEqual(2); expect([q.a.state, q.b.state]).toEqual(['idle', 'idle']); for (const f of q.s.f) { expect(f.x).toBeGreaterThanOrEqual(20); expect(f.x).toBeLessThanOrEqual(748); } expect(Math.abs(q.a.x - q.b.x)).toBeGreaterThan(20); }
   });

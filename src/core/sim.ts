@@ -10,7 +10,7 @@ import { newCharge, trackCharge, turnCharge } from './charge';
 import { newWind, resetWind, trackWind, windWaits } from './wind';
 import { runAirThrows } from './airthrow';
 import { advanceShots, canFire, canReflect, fire, reflect } from './projectiles';
-import { edgeNow, strikeOf, sweepHits, sweepMeets, weaponOf } from './weapon';
+import { edgeNow, strikeOf, surfOf, sweepHits, sweepMeets, weaponOf } from './weapon';
 import { activeSegment, hitBox, hurtBoxes, invulnerable, isAirborne, pushBox } from './boxes';
 import { intersection, overlaps } from './geometry';
 import {
@@ -545,7 +545,7 @@ function resolveSpace(s: MatchState, prevX: readonly [number, number]): void {
 const shotproof = (f: FighterState): boolean => { const q = f.state === 'attack' && f.move ? moveOf(f.char, f.move).shotproof : undefined; return !!q && f.moveT >= q.from && f.moveT <= q.to; };
 
 /** 攻擊框特別長的招式，擺出防禦姿勢的距離也要跟著加長 */
-const wide = (f: FighterState): number => { const b = f.move ? moveOf(f.char, f.move).box : null; return b && b[2] > 150 ? b[0] + b[2] : 0; };
+const wide = (f: FighterState): number => { const m = f.move ? moveOf(f.char, f.move) : null, b = m?.box; if (m?.surf) return m.surf.gap + m.surf.cell * Math.max(...m.surf.size) + m.surf.push * m.surf.life; return b && b[2] > 150 ? b[0] + b[2] : 0; };
 
 function canGuard(f: FighterState): boolean {
   return !isAirborne(f) && (isNeutral(f) || f.state === 'blockstun' || (f.state === 'land' && f.landLag <= C.LAND_TICKS));
@@ -568,16 +568,23 @@ export function guards(def: FighterState, attackerX: number, m: MoveDef): boolea
 interface Contact { atk: 0 | 1; m: MoveDef; seg: number; x: number; y: number; guarded: boolean; parried: boolean; counter: boolean; /** 刀刃在這一步內碰到的時間比例 */ u?: number }
 type Strike = ReturnType<typeof strikeOf>;
 
+/** 浪碰到對手：與刀刃共用同一段，先碰到的算，每段只算一次 */
+function findSurf(s: MatchState, atk: 0 | 1, m: MoveDef): Contact | null {
+  const a = s.f[atk], d = s.f[1 - atk]; if (d.state === 'airhit' && d.juggleBy !== a.attackId && d.juggle <= 0) return null;
+  for (const q of surfOf(a)) if (q.box) for (const h of hurtBoxes(d)) if (overlaps(q.box, h)) { const i = intersection(q.box, h); return { atk, m, seg: q.seg, guarded: guards(d, a.x, m), parried: parries(d, a.x, m), counter: false, x: i.x + i.w / 2, y: i.y + i.h / 2 }; }
+  return null;
+}
+
 function findContact(s: MatchState, atk: 0 | 1, dx: number, strike: Strike = null): Contact | null {
   const a = s.f[atk], d = s.f[1 - atk];
   if (a.state !== 'attack' || !a.move || invulnerable(d)) return null;
   const m = moveOf(a.char, a.move);
-  const seg = activeSegment(m, a.moveT);
-  if (seg < 0 || (a.segHit & (1 << seg)) || (m.hop && a.vy < 0)) return null;
+  const seg = activeSegment(m, a.moveT), surf = m.surf && findSurf(s, atk, m);
+  if (seg < 0 || (a.segHit & (1 << seg)) || (m.hop && a.vy < 0)) return surf ?? null;
   if (d.state === 'airhit' && d.juggleBy !== a.attackId && d.juggle <= 0) return null;
   const facts = { atk, m, seg, guarded: guards(d, a.x, m), parried: parries(d, a.x, m), counter: !!m.counter && d.state === 'attack' };
   // 兵器招式只看刀刃，不看攻擊框
-  if (m.blade && weaponOf(a)) { const p = strike && sweepHits(strike.sweep, weaponOf(a)!.radius, hurtBoxes(d)); return p ? { ...facts, ...p } : null; }
+  if (m.blade && weaponOf(a)) { const p = strike && sweepHits(strike.sweep, weaponOf(a)!.radius, hurtBoxes(d)); return p ? { ...facts, ...p } : surf ?? null; }
   const box = hitBox(a, dx);
   if (!box) return null;
   const q = m.hits[seg].tip, tip = q && [a.x + q[0] * a.facing, a.y + q[1]];

@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { shotCore } from '../core/projectiles';
 import { castBoxes } from '../core/casts';
 import { hitBox, hurtBoxes, pushBox } from '../core/boxes';
-import { edgeNow, strikeOf, weaponOf } from '../core/weapon';
+import { edgeNow, strikeOf, surfOf, weaponOf } from '../core/weapon';
 import { GROUND_Y } from '../data/constants';
 import { moveOf } from '../data/moves';
 import type { MatchState, WorldRect } from '../core/types';
@@ -18,6 +18,7 @@ export function drawDebug(g: Phaser.GameObjects.Graphics, s: MatchState, cam: nu
   s.f.forEach((f, i) => {
     const p = pushBox(f); if (p) box(p, 0xffe060);
     hurtBoxes(f).forEach((h) => box(h, 0x50a0ff));
+    for (const q of surfOf(f)) if (q.box) box(q.box, 0xff4040);
     const h = hitBox(f), w = weaponOf(f), e = edgeNow(f), live = strikeOf(f, f.x, f.y); if (h && !(w && moveOf(f.char, f.move!).blade)) box(h, 0xff4040);
     if (w && e) {
       const c = live ? 0xff4040 : 0x50ff90, ax = e.ax - cam, ay = e.ay + GROUND_Y, bx = e.bx - cam, by = e.by + GROUND_Y;

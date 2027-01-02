@@ -52,6 +52,16 @@ export function strikeOf(f: FighterState, prevX: number, prevY: number): { m: Mo
   return { m, seg, sweep: Array.from({ length: STEPS }, (_, i) => { const u = (i + 1) / STEPS; return { u, e: u === 1 ? now : between(was, now, u) }; }) };
 }
 
+/** 場上的浪：中心（世界座標）、寬度、第幾格，以及有效期間的攻擊框 */
+export function surfOf(f: FighterState): { seg: number; x: number; y: number; w: number; cel: number; box: WorldRect | null }[] {
+  const q = f.state === 'attack' && f.move ? moveOf(f.char, f.move).surf : undefined; if (!q) return [];
+  return q.at.flatMap((at, seg) => {
+    const t = f.moveT - at; if (t < 0 || t >= q.life) return [];
+    const w = q.cell * q.size[seg], cel = Math.min(q.cels.length - 1, Math.floor((t * q.cels.length) / q.life)), x = f.x + (q.gap + w * 0.45 + q.push * t) * f.facing, y = f.y + 4 - w * 0.42, [l, r, top, low] = q.cels[cel];
+    return [{ seg, x, y, w, cel, box: t >= q.live[0] && t <= q.live[1] && !(f.segHit & (1 << seg)) ? { x: x + (f.facing === 1 ? l : -r) * w, y: y + top * w, w: (r - l) * w, h: (low - top) * w } : null }];
+  });
+}
+
 const DOTS = 12;
 /** 膠囊與矩形的交疊；回傳交疊部分的中點 */
 export function edgeHits(e: Edge, r: number, b: WorldRect): { x: number; y: number } | null {
