@@ -565,7 +565,7 @@ export class CpuPlayer {
     // REX 面對一直防禦的對手：飛龍烈焰踢從上方破蹲防
     if (me.char === 'rex' && this.turtle >= TURTLE && dist < 170 && this.rng.chance(0.4)) { this.command(dist < 110 ? 'rex_s4_l' : 'rex_s4_m', me); this.turtle *= 0.5; return true; }
     // NAGI 面對蹲防：裂地斬或斷浪重斬從上方打
-    if (me.char === 'nagi' && this.turtle >= TURTLE && dist < 118 && this.rng.chance(0.5)) { this.command(dist < 84 && this.rng.chance(0.4) ? 'nagi_crash' : me.meter >= 50 && me.meter < 100 && this.rng.chance(0.3) ? 'nagi_s4_ex' : 'nagi_s4_m', me); this.turtle *= 0.4; return true; }
+    if (me.char === 'nagi' && this.turtle >= TURTLE && dist < 170 && this.rng.chance(0.5)) { this.command(dist < 84 && this.rng.chance(0.4) ? 'nagi_crash' : me.meter >= 50 && me.meter < 100 && this.rng.chance(0.3) ? 'nagi_s4_ex' : 'nagi_s4_m', me); this.turtle *= 0.4; return true; }
     const list = PLANS[me.char].skills.filter(([m]) => dist <= reachOf(me.char, m) && this.primed(me, m) && canFire(s, this.who, moveOf(me.char, m)))
       .map(([m, w]) => [m, m === this.lastSkill ? w * REPEAT : w] as const);
     let x = this.rng.next() * list.reduce((n, [, w]) => n + w, 0);

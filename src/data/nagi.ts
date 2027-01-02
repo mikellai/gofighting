@@ -100,12 +100,17 @@ const s3 = (v: ArtVersion): MoveDef => special({
   ...base('s3', v), name: `${LABEL[v]}疾風破浪斬`, en: 'Gale Wavebreaker', command: '前衝中 623+P', anim: 'nagi_s3', startup: 9, active: 8, recovery: at(v, [24, 25, 27, 23]), blockstun: 15, hitstop: 9, ...blade('nagi_s3'), limb: [10, -112, 30, 40],
   hits: [seg(1, 8, at(v, [100, 130, 160, 195]), 10, { knockdown: true, launch: [1.7, -4.3] })], motion: { from: 3, to: 15, dx: Math.round(BODY * at(v, [0.7, 1.2, 1.7, 2.2])) }, near: 34, lift: { from: 10, to: 21, height: at(v, [16, 20, 24, 28]) }, note: '前衝派生，命中擊倒',
 });
-/** S4 震海裂地斬：小跳後重劈。起跳到落地前都算空中，可以被對空攔下 */
+/** S4 落地的裂地衝擊：與刀刃共用同一段。cels 量自 nagi_tide.webp 第 6 列，不含飛石 */
+const S4_SURF = (at: number, size: number): Surf => ({
+  art: 'crack', sit: 0.33, at: [at], size: [size], cell: 148.2, gap: 16, push: 0, life: 18, live: [2, 9],
+  cels: [[-0.04, 0.07, 0.16, 0.23], [-0.16, 0.13, 0.08, 0.23], [-0.23, 0.23, -0.02, 0.25], [-0.31, 0.29, -0.09, 0.31], [-0.43, 0.41, -0.23, 0.35], [-0.36, 0.4, -0.16, 0.33], [-0.37, 0.33, -0.11, 0.33], [-0.31, 0.29, 0.05, 0.32], [-0.25, 0.27, 0.15, 0.31]],
+});
+/** S4 震海裂地斬：向前躍出後重劈，打中距離。起跳到落地前都算空中，可以被對空攔下 */
 const s4 = (v: ArtVersion): MoveDef => {
   const startup = at(v, [18, 20, 22, 18]), down = v === 'H' || v === 'EX';
   return special({
-    ...base('s4', v), name: `${LABEL[v]}震海裂地斬`, en: 'Seaquake Cleaver', command: '421+P', anim: 'nagi_s4', guard: 'overhead', startup, active: 6, recovery: at(v, [25, 26, 28, 23]), hitstun: at(v, [26, 28, 28, 28]), blockstun: 16, hitstop: 10, ...blade('nagi_s4'), limb: [10, -80, 30, 36],
-    hits: [seg(1, 6, at(v, [100, 130, 165, 200]), 12, down ? { knockdown: true, launch: [1.8, -3.4] } : {})], motion: { from: 5, to: startup + 2, dx: at(v, [26, 36, 48, 52]) }, near: 40, lift: { from: 5, to: startup + 3, height: 30 }, note: `破蹲防，須站防${down ? '；命中擊倒' : ''}`,
+    ...base('s4', v), name: `${LABEL[v]}震海裂地斬`, en: 'Seaquake Cleaver', command: '421+P', anim: 'nagi_s4', guard: 'overhead', startup, active: 6, recovery: at(v, [25, 26, 28, 23]), hitstun: at(v, [26, 28, 28, 28]), blockstun: 16, hitstop: 10, ...blade('nagi_s4'), surf: S4_SURF(startup + 3, v === 'EX' ? 1.1 : 0.9), limb: [10, -80, 30, 36],
+    hits: [seg(1, 6, at(v, [100, 130, 165, 200]), 12, down ? { knockdown: true, launch: [1.8, -3.4] } : {})], motion: { from: 5, to: startup + 2, dx: at(v, [34, 54, 76, 64]) }, near: 40, lift: { from: 5, to: startup + 3, height: 30 }, note: `中距離，破蹲防，須站防${down ? '；命中擊倒' : ''}`,
   });
 };
 /** S5 虛嵐之構：前三格與時間都和 S1 相同，之後直接收刀。沒有判定與飛行物 */
@@ -124,7 +129,7 @@ const reaction = (id: string, name: string, recovery: number, o: Partial<MoveDef
 // ── 超必殺 ──
 /** SP1 的海浪劍氣：與三段斬擊同步，一道比一道大。cels 量自 nagi_tide.webp 第 9 列左右翻轉後的水體，不含飛濺的水珠 */
 const SP1_SURF: Surf = {
-  at: [15, 30, 53], size: [0.9, 1.05, 1.25], cell: 148.2, gap: 18, push: 1.6, life: 22, live: [2, 17],
+  art: 'wave', sit: 0.42, at: [15, 30, 53], size: [0.9, 1.05, 1.25], cell: 148.2, gap: 18, push: 1.6, life: 22, live: [2, 17],
   cels: [[-0.23, 0.21, 0.07, 0.29], [-0.23, 0.29, -0.07, 0.29], [-0.36, 0.32, -0.22, 0.29], [-0.42, 0.36, -0.32, 0.3], [-0.46, 0.46, -0.44, 0.32], [-0.42, 0.45, -0.29, 0.32], [-0.39, 0.43, -0.28, 0.3], [-0.37, 0.43, -0.15, 0.3], [0, 0.36, -0.1, 0.29]],
 };
 /** SP1：橫斬、挑斬、落斬；開場停頓 20 步＋動作 100 步 */

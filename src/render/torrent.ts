@@ -83,9 +83,9 @@ export class TorrentView {
       const at = (row: number, size: number, turn: Turn, life = 16): void => { const g = f.power && f.power > 1; this.play(row, 0, 0, size * (g ? RAGE_SCALE : 1), f.facing, life, { who: i, blade: f.attackId, turn, ...(g && { tint: RAGE_TINT }) }); }, hit = k === m.startup + 1, sl = SLASH[m.id], id = m.art?.id;
       if (hit && sl) at(...[sl[0], sl[2], sl[1]] as const, m.heavy ? 18 : 14);
       if ((id === 's2' || id === 's3') && hit) at(FX.rise, m.art!.ver === 'EX' ? 1.15 : m.art!.ver === 'H' ? 1.05 : 0.95, 'rise', 18);
-      if (id === 's4' && m.lift && k === m.lift.to) { const e = edgeNow(f); this.play(FX.crack, e ? e.bx : f.x + 70 * f.facing, GROUND_Y - 40, m.art!.ver === 'EX' ? 1.1 : 0.9, f.facing); this.fx.gust(f.x + 60 * f.facing, 10, 3.4); this.shake.hit(4, 11); }
+      if (id === 's4' && m.lift && k === m.lift.to) { this.fx.gust(f.x + 60 * f.facing, 10, 3.4); this.shake.hit(4, 11); }
       if (m.focus && k <= m.startup) { this.fx.inhale(f.x, GROUND_Y + f.y - 70, 1, 30, 90, 16, RAGE); if (k % 12 === 0) this.ring(f.x, GROUND_Y - 2, 30, 110, 16, RAGE[1], 0.2); }
-      if (m.surf?.at.includes(k)) this.fx.gust(f.x + 70 * f.facing, 6, 3);
+      if (m.surf?.art === 'wave' && m.surf.at.includes(k)) this.fx.gust(f.x + 70 * f.facing, 6, 3);
       if (m.rush) {
         const y = GROUND_Y + foe.y - 72;
         if (SP2_FX.cross.includes(k as 14)) this.play(FX.cross, foe.x, y, 0.95, f.facing, 14);
@@ -105,8 +105,8 @@ export class TorrentView {
       const m = f.state === 'attack' && f.move ? moveOf(f.char, f.move) : null; if (!m) return;
       const fast = m.art?.id === 's3' && m.art.ver === 'EX' && m.motion && f.moveT >= m.motion.from && f.moveT <= m.startup + m.active + 4;
       if (fast || (m.lockTo && f.moveT > 2 && f.moveT < m.startup + m.active)) for (let k = 3; k > 0; k--) this.ghost(sprites[i], -k * 13 * f.facing, (0.4 - 0.1 * k) * q);
-      // 海浪劍氣：位置與攻擊框同一套計算；圖左右相反，浪尾接到刀尖
-      for (const w of surfOf(f)) this.put({ tex: TORRENT_TEX, frame: FX.wave * N + w.cel, x: w.x, y: GROUND_Y + w.y, w: w.w, flip: f.facing === 1 });
+      // 海浪劍氣與裂地衝擊：位置與攻擊框同一套計算；海浪的圖左右相反，浪尾接到刀尖
+      for (const w of surfOf(f)) this.put({ tex: TORRENT_TEX, frame: FX[w.art] * N + w.cel, x: w.x, y: GROUND_Y + w.y, w: w.w, flip: (f.facing === 1) === (w.art === 'wave') });
       // 反射與彈刀有效期間，刀身前的水光
       const e = f.moveT - m.startup;
       if ((m.reflect || m.deflect) && e >= 1 && e <= m.active && !f.segHit) this.put({ tex: VFX.glow, x: f.x + 46 * f.facing, y: GROUND_Y - 84, w: 110, tint: m.reflect ? MAIN : GOLD[1], alpha: 0.6 * q, add: true });

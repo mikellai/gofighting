@@ -1,6 +1,6 @@
 import { CHARS, moveOf } from '../data/moves';
 import { activeSegment } from './boxes';
-import type { Blade, BladeTrack, FighterState, MoveDef, Rect, WeaponDef, WorldRect } from './types';
+import type { Blade, BladeTrack, FighterState, MoveDef, Rect, Surf, WeaponDef, WorldRect } from './types';
 
 /**
  * 武器角色共用的刀刃判定：只看刀根到刀尖的膠囊，與畫面上的刀身一致。
@@ -53,12 +53,12 @@ export function strikeOf(f: FighterState, prevX: number, prevY: number): { m: Mo
 }
 
 /** 場上的浪：中心（世界座標）、寬度、第幾格，以及有效期間的攻擊框 */
-export function surfOf(f: FighterState): { seg: number; x: number; y: number; w: number; cel: number; box: WorldRect | null }[] {
+export function surfOf(f: FighterState): { art: Surf['art']; seg: number; x: number; y: number; w: number; cel: number; box: WorldRect | null }[] {
   const q = f.state === 'attack' && f.move ? moveOf(f.char, f.move).surf : undefined; if (!q) return [];
   return q.at.flatMap((at, seg) => {
     const t = f.moveT - at; if (t < 0 || t >= q.life) return [];
-    const w = q.cell * q.size[seg], cel = Math.min(q.cels.length - 1, Math.floor((t * q.cels.length) / q.life)), x = f.x + (q.gap + w * 0.45 + q.push * t) * f.facing, y = f.y + 4 - w * 0.42, [l, r, top, low] = q.cels[cel];
-    return [{ seg, x, y, w, cel, box: t >= q.live[0] && t <= q.live[1] && !(f.segHit & (1 << seg)) ? { x: x + (f.facing === 1 ? l : -r) * w, y: y + top * w, w: (r - l) * w, h: (low - top) * w } : null }];
+    const w = q.cell * q.size[seg], cel = Math.min(q.cels.length - 1, Math.floor((t * q.cels.length) / q.life)), x = f.x + (q.gap + w * 0.45 + q.push * t) * f.facing, y = f.y + 4 - w * q.sit, [l, r, top, low] = q.cels[cel];
+    return [{ art: q.art, seg, x, y, w, cel, box: t >= q.live[0] && t <= q.live[1] && !(f.segHit & (1 << seg)) ? { x: x + (f.facing === 1 ? l : -r) * w, y: y + top * w, w: (r - l) * w, h: (low - top) * w } : null }];
   });
 }
 

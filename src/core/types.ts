@@ -72,9 +72,11 @@ export type MoveKind = 'normal' | 'special' | 'super';
 export type Stance = 'stand' | 'crouch' | 'air';
 
 
-/** 跟著攻方往前推的浪：第 i 道在招式第 at[i] 步出現，打的是第 i 段 */
+/** 攻方身前的浪或裂地衝擊：第 i 道在招式第 at[i] 步出現，打的是第 i 段 */
 export interface Surf {
-  at: readonly number[]; size: readonly number[];
+  art: 'wave' | 'crack'; at: readonly number[]; size: readonly number[];
+  /** 圖的中心離地多高，以格寬為 1 */
+  sit: number;
   /** 一格的邏輯寬度、浪尾離攻方的距離、每步再往前推多少 */
   cell: number; gap: number; push: number;
   /** 畫面持續步數；有效步數 [從, 到]（以出現那一步為 0） */

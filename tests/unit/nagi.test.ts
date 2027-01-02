@@ -77,6 +77,15 @@ describe('特殊技', () => {
     expect(new Duel('kenji', 200, [...RUN, ...DP, [D | R | HP, 1]]).run(30).moves()).toEqual(['nagi_s3_h']); expect(new Duel('kenji', 200, [...DP, [D | R | HP, 1]]).run(30).moves()).toEqual(['nagi_s2_h']);
     expect(moveOf('nagi', 'nagi_s2_ex').invuln).toBe(5); expect(moveOf('nagi', 'nagi_s2_h').invuln).toBeUndefined();
   });
+  it('裂地斬打得到中距離；裂地衝擊碰到就受傷，只算一次，也守得住', () => {
+    const run = (v: 'l' | 'm' | 'h', foe: 'kenji' | 'ganzo' | 'rin', gap: number, left = false, low = false): Duel => new Duel(foe, gap, keys('s4', v), low ? [[D, 200]] : [], { left, x: 200 });
+    for (const [v, far, dmg] of [['l', 150, 100], ['m', 180, 130], ['h', 200, 165]] as const) for (const foe of ['kenji', 'ganzo', 'rin'] as const) for (const left of [false, true]) for (const low of [false, true]) for (let gap = 40; gap <= 260; gap += 10) {
+      const q = run(v, foe, gap, left, low), tag = `${v} ${foe} ${gap} ${left} ${low}`; let touch = false;
+      for (let i = 0; i < 90; i++) { q.run(1); if (surfOf(q.a).some((w) => w.box && hurtBoxes(q.b).some((h) => overlaps(w.box!, h)))) touch = true; }
+      const d = q.of('hit').map((h) => h.damage); expect(touch, tag).toBe(false); if (gap <= far) expect(d, tag).toEqual([dmg]); else expect(d.length, tag).toBeLessThan(2); if (gap >= 250) expect(d, tag).toEqual([]);
+    }
+    const g = new Duel('kenji', 130, keys('s4', 'm'), [[R, 90]]).run(90); expect(g.of('hit')).toHaveLength(0); expect(g.of('block')).toHaveLength(1);
+  });
   it('裂地斬破蹲防、站防擋得住', () => { const go = (g: InputMask): number => new Duel('kenji', 60, keys('s4', 'm'), [[g, 90]]).run(90).of('hit').length; expect(go(D | R)).toBe(1); expect(go(R)).toBe(0); });
   it('虛招：起手和 S1 同樣的前三格時間，沒有判定與飛行物，不耗氣', () => {
     for (const v of ['l', 'm', 'h'] as const) { const q = new Duel('kenji', 60, [...QCF, [R | K2[v], 1]], [], { meter: 60 }).run(60); expect(q.moves()).toEqual([`nagi_s5_${v}`]); expect([q.of('launch').length, q.of('hit').length, q.a.meter]).toEqual([0, 0, 60]); }
